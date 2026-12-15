@@ -4,7 +4,7 @@ process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
 delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN;
 const assert = require('assert');
-const { start, PLANS, PAYMENTS, adminOrderNotification, buyerOrderNotification } = require('../server');
+const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
@@ -170,6 +170,27 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(css.includes('.installbtn'), 'install button style');
   const fs = require('fs'); const path = require('path');
   ok(mani.icons.every(i => { const b = Buffer.from(fs.readFileSync(path.join(__dirname, '..', 'public', i.src + '.b64'), 'utf8').trim(), 'base64'); return b[0] === 0x89 && b[1] === 0x50; }), 'icons stored base64 png in git');
+  // dark / night mode + hero star + single green dot
+  ok(appjs.includes('toggleTheme') && appjs.includes("localStorage.setItem('hp-theme'") && appjs.includes('🌙') && appjs.includes('☀️'), 'dark mode toggle in header persisted');
+  ok(idx.includes('prefers-color-scheme: dark') && idx.includes("localStorage.getItem('hp-theme')") && idx.includes('dataset.theme'), 'theme default from system preference, no flash');
+  ok(css.includes('html[data-theme="dark"] .card') && css.includes('html[data-theme="dark"] #bottomnav') && css.includes('html[data-theme="dark"] .searchbar'), 'dark theme cards/nav/search');
+  ok(css.includes('left:50%!important') && css.includes('translateX(-50%)!important'), 'bottom nav shop dead-center preserved');
+  ok(css.includes('.hero .bigstar{font-size:52px') && css.includes('.hero h1{font-size:27px;max-width:calc(100% - 58px)}'), 'hero star does not overlap headline mobile');
+  ok(!appjs.includes('🟢 ဆိုင်အမြဲဖွင့်ပါသည်') && !appjs.includes('🟢 Always Open') && appjs.includes('open-dot'), 'always open single green dot');
+  // telegram login widget
+  ok(cfg.d.telegramLoginBot === 'h_premiumstorebot' && cfg.d.telegramLoginDomain === 'h-premium-store.onrender.com', 'config telegram login bot+domain');
+  ok(appjs.includes('telegram-widget.js') && appjs.includes('data-telegram-login') && appjs.includes('onTelegramAuth') && appjs.includes('/api/auth/telegram-widget') && appjs.includes('window.logout'), 'telegram login widget + logout UI');
+  ok(idx.includes('id="authbar"'), 'auth bar mount');
+  const crypto2 = require('crypto');
+  const fakeToken = '123456:fake-test-token';
+  const wuser = { id: 424242, first_name: 'Test', username: 'testuser', auth_date: Math.floor(Date.now() / 1000) };
+  const checkStr = Object.keys(wuser).sort().map(k => k + '=' + wuser[k]).join('\n');
+  wuser.hash = crypto2.createHmac('sha256', crypto2.createHash('sha256').update(fakeToken).digest()).update(checkStr).digest('hex');
+  const wv = validateTelegramWidget(wuser, fakeToken);
+  ok(wv && wv.id === '424242' && wv.username === 'testuser', 'widget hash verification valid');
+  ok(validateTelegramWidget({ ...wuser, username: 'hacker' }, fakeToken) === null, 'widget tampered data rejected');
+  ok(validateTelegramWidget({ ...wuser, auth_date: Math.floor(Date.now() / 1000) - 90000 }, fakeToken) === null, 'widget stale auth rejected');
+  ok((await j('/api/auth/telegram-widget', { method: 'POST', body: JSON.stringify({ user: wuser }) })).s === 401, 'widget endpoint rejects when bot token unset/invalid');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

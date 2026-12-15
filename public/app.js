@@ -3,7 +3,8 @@ const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!(tg && tg.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#020b18'); tg.setBackgroundColor('#041830'); } catch (e) {} }
 let lang = localStorage.getItem('lang') || 'my';
-let token = sessionStorage.getItem('token') || '';
+let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+let token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
 let me = null, config = null, view = 'home', category = 'mmk-vip', filter = 'all', query = '';
 let detailPlan = null, screenshot = '', payMethod = 'kbzpay', lastOrders = [], submitting = false;
 let cart = []; let homeReviews = null, detailReviews = null; const reviewRating = {};
@@ -42,7 +43,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', alwaysOpen:'🟢 ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', alwaysOpen:'ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
   },
   en: {
     searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
@@ -75,7 +76,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', alwaysOpen:'🟢 Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', alwaysOpen:'Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
   },
 };
 const t = k => T[lang][k];
@@ -97,7 +98,7 @@ async function api(path, opts = {}) {
   return data;
 }
 async function login() {
-  if (token) { try { me = await api('/api/me'); return; } catch (e) { token = ''; sessionStorage.removeItem('token'); } }
+  if (token) { try { me = await api('/api/me'); return; } catch (e) { token = ''; sessionStorage.removeItem('token'); localStorage.removeItem('token'); } }
   if (inTelegram) {
     const d = await api('/api/auth/telegram', { method: 'POST', body: JSON.stringify({ initData: tg.initData }) });
     token = d.token; me = d.user; sessionStorage.setItem('token', token); return;
@@ -161,11 +162,52 @@ function chrome() {
     ${deferredInstall && !isStandalone() ? `<button class="installbtn" onclick="installApp()">📲 ${lang === 'my' ? 'App ရယူရန်' : 'Install App'}</button>` : ''}
     <button class="iconbtn" onclick="go('orders')" aria-label="notifications">🔔</button>
     <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>
+    <button class="iconbtn themebtn" onclick="toggleTheme()" aria-label="dark mode" title="Dark / Night Mode">${theme === 'dark' ? '☀️' : '🌙'}</button>
     <button class="lang" onclick="toggleLang()">${lang === 'my' ? 'EN' : 'မြန်မာ'}</button></div>`;
   $('#bottomnav').innerHTML = navItems().map(([v, ic, l]) =>
     `<button class="${v === 'shop' || (me && me.isAdmin && v === 'list') ? 'center' : ''} ${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')"><span class="ic">${ic}</span><span class="lbl">${l}</span>${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
 }
-window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); };
+window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); updateAuthBar(); };
+// ---------- dark / night mode ----------
+window.toggleTheme = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('hp-theme', theme); } catch (e) {}
+  chrome(); updateAuthBar();
+};
+// ---------- Telegram Login Widget (web only) ----------
+function updateAuthBar() {
+  const bar = $('#authbar'); if (!bar) return;
+  if (inTelegram) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
+  bar.style.display = '';
+  if (me) {
+    const name = esc(me.firstName || me.username || 'Telegram');
+    bar.innerHTML = `<div class="authin"><span class="authuser">${me.photoUrl ? `<img src="${esc(me.photoUrl)}" alt="">` : '👤'}<b>${name}</b>${me.username ? `<small>@${esc(me.username)}</small>` : ''}</span><button class="logoutbtn" onclick="logout()">${lang === 'my' ? 'ထွက်မယ်' : 'Logout'}</button></div>`;
+    return;
+  }
+  bar.innerHTML = `<div class="authin"><span class="authhint">${lang === 'my' ? 'Telegram နဲ့ ဝင်ပြီး အော်ဒါတွေ ကြည့်ပါ' : 'Log in with Telegram to see your orders'}</span><span id="tg-login-widget"></span></div>`;
+  const mount = $('#tg-login-widget');
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://telegram.org/js/telegram-widget.js?22';
+  s.setAttribute('data-telegram-login', (config && config.telegramLoginBot) || 'h_premiumstorebot');
+  s.setAttribute('data-size', 'medium'); s.setAttribute('data-radius', '12');
+  s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+  mount.appendChild(s);
+}
+window.onTelegramAuth = async user => {
+  try {
+    const d = await api('/api/auth/telegram-widget', { method: 'POST', body: JSON.stringify({ user }) });
+    token = d.token; localStorage.setItem('token', token); me = d.user;
+    toast(lang === 'my' ? '✅ Telegram နဲ့ ဝင်ပြီးပါပြီ' : '✅ Logged in with Telegram');
+    updateAuthBar(); render();
+  } catch (e) { toast(lang === 'my' ? 'Login မအောင်မြင်ပါ' : 'Login failed'); }
+};
+window.logout = () => {
+  token = ''; me = null;
+  localStorage.removeItem('token'); sessionStorage.removeItem('token');
+  toast(lang === 'my' ? 'ထွက်ပြီးပါပြီ' : 'Logged out');
+  updateAuthBar(); render();
+};
 window.go = v => { view = v; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); };
 window.copyText = async s => { try { await navigator.clipboard.writeText(s); } catch (e) {} toast(t('copied')); };
 window.setCategory = c => { category = c; filter = c; view = 'list'; window.scrollTo(0, 0); render(); };
@@ -765,7 +807,7 @@ async function render() {
   try {
     config = await api('/api/config');
     cart = cart.filter(i => planById(i.planId) && i.qty > 0);
-    await login(); render(); loadReviews();
+    await login(); render(); updateAuthBar(); loadReviews();
   } catch (e) {
     $('#app').innerHTML = `<main class="wrap narrow"><div class="empty"><span class="ic">⭐</span>H-Premium Store<br>${esc(e.message)}</div></main>`;
   }

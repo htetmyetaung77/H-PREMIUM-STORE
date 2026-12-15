@@ -183,7 +183,7 @@ async function updateReviewStatus(id, status) {
 // ---------- auth ----------
 function signSession(user) {
   const payload = Buffer.from(JSON.stringify({ id: String(user.id), username: user.username || null,
-    first_name: user.first_name || null, exp: Date.now() + 7 * 864e5 })).toString('base64url');
+    first_name: user.first_name || null, photo_url: user.photo_url || null, exp: Date.now() + 7 * 864e5 })).toString('base64url');
   const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
   return payload + '.' + sig;
 }
@@ -209,6 +209,24 @@ function validateInitData(initData) {
   try { return JSON.parse(params.get('user') || 'null'); } catch { return null; }
 }
 const isAdmin = u => !!u && ADMIN_IDS.has(String(u.id));
+// Telegram Login Widget verification: secret = SHA256(bot_token),
+// hash = HMAC_SHA256(data_check_string, secret) hex. See core.telegram.org/widgets/login
+function validateTelegramWidget(data, botToken = BOT_TOKEN) {
+  if (!botToken || !data || typeof data !== 'object' || !data.hash || !data.id) return null;
+  const fields = {};
+  for (const k of ['id','first_name','last_name','username','photo_url','auth_date']) {
+    if (data[k] !== undefined && data[k] !== null && data[k] !== '') fields[k] = String(data[k]);
+  }
+  const check = Object.keys(fields).sort().map(k => `${k}=${fields[k]}`).join('\n');
+  const secret = crypto.createHash('sha256').update(botToken).digest();
+  const calc = crypto.createHmac('sha256', secret).update(check).digest('hex');
+  const hash = String(data.hash);
+  if (calc.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hash))) return null;
+  const authDate = Number(data.auth_date || 0);
+  if (!authDate || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
+  return { id: String(data.id), username: data.username || null, first_name: data.first_name || null,
+    last_name: data.last_name || null, photo_url: data.photo_url || null };
+}
 
 // ---------- helpers ----------
 function send(res, code, body, type) {
@@ -360,13 +378,20 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN' });
+      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: 'h-premium-store.onrender.com' });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
       const { initData } = await readBody(req);
       const user = validateInitData(initData);
       if (!user) return send(res, 401, { error: 'invalid telegram auth' });
       await upsertUser(user);
       return send(res, 200, { token: signSession(user), user: { id: String(user.id), username: user.username || null, firstName: user.first_name || null, isAdmin: isAdmin(user) } });
+    }
+    if (p === '/api/auth/telegram-widget' && req.method === 'POST') {
+      const b = await readBody(req);
+      const user = validateTelegramWidget(b && b.user ? b.user : b);
+      if (!user) return send(res, 401, { error: 'invalid telegram login' });
+      await upsertUser(user);
+      return send(res, 200, { token: signSession(user), user: { id: user.id, username: user.username, firstName: user.first_name, photoUrl: user.photo_url, isAdmin: isAdmin(user) } });
     }
     if (p === '/api/auth/dev' && req.method === 'POST') {
       if (!ALLOW_DEV_AUTH) return send(res, 403, { error: 'dev auth disabled' });
@@ -435,7 +460,7 @@ async function handler(req, res) {
     if (p.startsWith('/api/orders') || p.startsWith('/api/admin') || p === '/api/me' || p === '/api/reviews/mine' || (p === '/api/reviews' && req.method === 'POST')) {
       if (!authUser) return send(res, 401, { error: 'unauthorized' });
     }
-    if (p === '/api/me') return send(res, 200, { id: authUser.id, username: authUser.username, firstName: authUser.first_name, isAdmin: isAdmin(authUser) });
+    if (p === '/api/me') return send(res, 200, { id: authUser.id, username: authUser.username, firstName: authUser.first_name, photoUrl: authUser.photo_url || null, isAdmin: isAdmin(authUser) });
     if (p === '/api/orders' && req.method === 'POST') {
       if (rateLimited('order:' + authUser.id, 10)) return send(res, 429, { error: 'too many orders' });
       const b = await readBody(req);
@@ -545,4 +570,4 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, PLANS, PAYMENTS, validateInitData, adminOrderNotification, buyerOrderNotification };
+module.exports = { start, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification };
