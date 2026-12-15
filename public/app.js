@@ -1,7 +1,7 @@
 'use strict';
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!(tg && tg.initData);
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#ffffff'); tg.setBackgroundColor('#f3f7fc'); } catch (e) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#020b18'); tg.setBackgroundColor('#041830'); } catch (e) {} }
 let lang = localStorage.getItem('lang') || 'my';
 let token = sessionStorage.getItem('token') || '';
 let me = null, config = null, view = 'home', category = 'premium', filter = 'all', query = '';

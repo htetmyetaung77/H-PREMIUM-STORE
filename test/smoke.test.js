@@ -61,6 +61,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(css.includes('.cats') && css.includes('.checkwrap') && css.includes('#229ed9'), 'wireframe styles categories/check/blue');
   ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
+  ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
