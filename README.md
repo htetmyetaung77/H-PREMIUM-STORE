@@ -3,8 +3,11 @@
 Telegram Mini App + Web App storefront (same URL works in Telegram and any browser) for Telegram Premium. Owner: @player00h.
 
 ## Features
-- Catalog: Premium 1 month 26,000 / 45 days 35,000 / 2 months 47,000 / 3 months 72,000 / 6 months 92,000 / 1 year 172,000 MMK
-- Gift Link: 3 months 65,000 / 6 months 86,000 / 1 year 155,000 MMK (full boost, warranty)
+- MMK VIP: first month 26,000 / monthly renewal 16,000 MMK (first purchase by MMK required, error-free)
+- RP Service: RP fill + Premium 1 month — No Login 23,000 / Login 26,000 MMK (RP-restricted accounts)
+- Premium MMK (Myanmar/Android): 1m 20,000 / 3m 50,000 / 6m 75,000 / 1y 130,000 MMK
+- Premium USD (iOS/other country): 1m login 24,000 MMK
+- Gift Plan: 3m 63,000 / 6m 83,000 / 1y 150,000 MMK. Prices may change.
 - Manual payment: KBZPay / WavePay / AYA Pay with screenshot upload + preview
 - Order status tracking (PENDING → APPROVED → DELIVERED / REJECTED)
 - Admin inbox: approve/reject/delivered, stats, buyer notified via bot

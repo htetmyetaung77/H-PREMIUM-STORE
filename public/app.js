@@ -4,7 +4,7 @@ const inTelegram = !!(tg && tg.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#020b18'); tg.setBackgroundColor('#041830'); } catch (e) {} }
 let lang = localStorage.getItem('lang') || 'my';
 let token = sessionStorage.getItem('token') || '';
-let me = null, config = null, view = 'home', category = 'premium', filter = 'all', query = '';
+let me = null, config = null, view = 'home', category = 'mmk-vip', filter = 'all', query = '';
 let detailPlan = null, screenshot = '', payMethod = 'kbzpay', lastOrders = [], submitting = false;
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch (e) { cart = []; }
@@ -12,9 +12,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = {
   my: {
-    searchPh: 'Premium plan ရှာရန်… (ဥပမာ 3 လ, gift)', search: 'ရှာ',
-    sub: 'Telegram Premium ကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ၊ မြန်ဆန်စွာ ဝယ်ယူနိုင်ပါပြီ။ Boost အပြည့်ပါပြီး အာမခံချက်လည်း ရှိပါတယ်။',
-    premium: 'Premium', gift: 'Gift Link', stories: 'Stories', boost: 'Boost', all: 'အားလုံး',
+    searchPh: 'Plan ရှာရန်… (ဥပမာ VIP, RP, 3 လ, gift)', search: 'ရှာ',
+    sub: 'MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -42,12 +42,12 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'GIFT LINK DEAL', promoTitle: 'Gift Link နဲ့<br><span class="blue">17,000 MMK အထိ</span> သက်သာ', promoSub: 'Gift Link plan တွေက ပုံမှန် Premium ထက် ဈေးသက်သာပါတယ်။ Boost အပြည့်ပါ၊ အာမခံပါသည်။', explore: 'EXPLORE DEALS',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်',
   },
   en: {
-    searchPh: 'Search Premium plans… (e.g. 3 months, gift)', search: 'Search',
-    sub: 'Buy Telegram Premium safely and quickly with Myanmar payments. Full boost included, warranty covered.',
-    premium: 'Premium', gift: 'Gift Link', stories: 'Stories', boost: 'Boost', all: 'All',
+    searchPh: 'Search plans… (e.g. VIP, RP, 3 months, gift)', search: 'Search',
+    sub: 'Buy MMK VIP, RP Service, Premium MMK/USD and Gift Plans safely with Myanmar payments.',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -75,13 +75,17 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'GIFT LINK DEAL', promoTitle: 'SAVE UP TO<br><span class="blue">17,000 MMK</span>', promoSub: 'Gift Link plans cost less than regular Premium. Full boost included, warranty covered.', explore: 'EXPLORE DEALS',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP',
   },
 };
 const t = k => T[lang][k];
-const BADGES = { 'premium-3m': 'popular', 'premium-1y': 'best', 'gift-6m': 'popular', 'gift-1y': 'best' };
+const BADGES = { 'mmk-vip-renewal-1m': 'best', 'premium-mmk-1m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular' };
+const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁' };
+const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
+const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
 const CATS = [
-  ['premium', '⭐', 'premium'], ['gift', '🎁', 'gift'], ['stories', '📸', 'stories'], ['boost', '🚀', 'boost'],
+  ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
+  ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
 ];
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
@@ -146,7 +150,7 @@ function chrome() {
 window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); };
 window.go = v => { view = v; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); };
 window.copyText = async s => { try { await navigator.clipboard.writeText(s); } catch (e) {} toast(t('copied')); };
-window.setCategory = c => { category = c; filter = c === 'gift' ? 'gift' : 'premium'; view = 'list'; window.scrollTo(0, 0); render(); };
+window.setCategory = c => { category = c; filter = c; view = 'list'; window.scrollTo(0, 0); render(); };
 window.setFilter = f => { filter = f; render(); };
 window.doSearch = fromId => {
   const el = document.getElementById(fromId);
@@ -164,7 +168,7 @@ function filteredPlans() {
   if (filter !== 'all') plans = plans.filter(p => p.type === filter);
   if (query) {
     const q = query.toLowerCase();
-    plans = plans.filter(p => (p.labelMy + ' ' + p.labelEn + ' ' + p.type + ' ' + p.price).toLowerCase().includes(q));
+    plans = plans.filter(p => (p.labelMy + ' ' + p.labelEn + ' ' + p.type + ' ' + (p.noteMy || '') + ' ' + (p.noteEn || '') + ' ' + (p.search || '') + ' ' + p.price).toLowerCase().includes(q));
   }
   return plans;
 }
@@ -175,11 +179,11 @@ function planCard(p, i) {
   const label = lang === 'my' ? p.labelMy : p.labelEn;
   return `<div class="card ${p.type === 'gift' ? 'gift' : ''}" style="animation-delay:${i * 60}ms">
     ${badge ? `<span class="ribbon ${badge === 'best' ? 'violet' : ''}">${t(badge)}</span>` : ''}
-    <div class="visual" onclick="openDetail('${p.id}')">${p.type === 'gift' ? '🎁' : '⭐'}<span class="dur">${esc(label)}</span></div>
+    <div class="visual" onclick="openDetail('${p.id}')">${planIcon(p)}<span class="dur">${esc(t(p.type))}</span></div>
     <div class="body">
-      <h3 onclick="openDetail('${p.id}')">${p.type === 'gift' ? '🎁' : '⭐'} ${esc(label)}</h3>
+      <h3 onclick="openDetail('${p.id}')">${planIcon(p)} ${esc(label)}</h3>
       <div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>
-      <div class="boostline">⭐ ${t('f1')} · ${t('f2')}</div>
+      <div class="boostline">${esc(planNote(p))}</div>
       <div class="price-row">
         <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
         <button class="cart-circle" onclick="addToCart('${p.id}')" aria-label="add to cart">🛒</button>
@@ -192,7 +196,8 @@ const gridOrEmpty = plans => plans.length
   : `<div class="empty"><span class="ic">🔍</span>${t('noResults')}<br><span class="muted">${t('noResultsSub')}</span></div>`;
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
-  const plans = config.plans.filter(p => p.type === 'premium');
+  const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'rp-no-login', 'premium-usd-1m', 'gift-3m'];
+  const plans = featured.map(id => planById(id)).filter(Boolean);
   return `<main class="wrap">
   ${searchBar('home-search')}
   <section class="hero">
@@ -215,11 +220,11 @@ function renderHome() {
     ${gridOrEmpty(plans)}
   </section>
   <section class="promo">
-    <span class="bigstar">🎁</span>
+    <span class="bigstar">👑</span>
     <div class="eyebrow">${t('promoEyebrow')}</div>
     <h2>${t('promoTitle')}</h2>
     <p>${t('promoSub')}</p>
-    <button class="shopnow" onclick="setCategory('gift')">${t('explore')} <span class="arr">→</span></button>
+    <button class="shopnow" onclick="setCategory('mmk-vip')">${t('explore')} <span class="arr">→</span></button>
   </section>
   <section class="sec">
     <h2>${t('how')}</h2><p class="sub">${t('howSub')}</p>
@@ -229,13 +234,14 @@ function renderHome() {
       <div class="step"><div class="n">3</div><h4>${t('s3t')}</h4><p>${t('s3p')}</p></div>
     </div>
   </section>
+  <p class="hint" style="text-align:center">⚠️ ${t('priceNote')}</p>
   <footer>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
   </main>`;
 }
 // ---------- PRODUCT LIST (wireframe: search, filter chips, 2-col grid) ----------
 function renderList() {
   const plans = filteredPlans();
-  const chips = [['all', t('all')], ['premium', '⭐ ' + t('premium')], ['gift', '🎁 ' + t('gift')]];
+  const chips = [['all', t('all')], ...CATS.map(([c, ic, key]) => [c, ic + ' ' + t(key)])];
   return `<main class="wrap">
   ${searchBar('list-search')}
   <section class="sec" style="margin-top:22px">
@@ -260,12 +266,13 @@ function renderDetail() {
   <button class="backbtn" onclick="go('list')">← ${t('back')}</button>
   <div class="detail-visual ${p.type === 'gift' ? 'gift' : ''}">
     ${badge ? `<span class="ribbon ${badge === 'best' ? 'violet' : ''}">${t(badge)}</span>` : ''}
-    <span class="floatstar">${p.type === 'gift' ? '🎁' : '⭐'}</span>
+    <span class="floatstar">${planIcon(p)}</span>
     <span class="dur">${esc(label)}</span>
   </div>
   <div class="panel detail-panel">
-    <h1>${p.type === 'gift' ? '🎁 Gift Link' : '⭐ Telegram Premium'} · ${esc(label)}</h1>
-    <p class="muted" style="margin:8px 0 0">${t('detailSub')}</p>
+    <h1>${planIcon(p)} ${esc(label)}</h1>
+    <p class="muted" style="margin:8px 0 0">${esc(planNote(p))}</p>
+    <p class="muted" style="margin:4px 0 0">⚠️ ${t('priceNote')}</p>
     <div class="detail-price"><span class="amount">${p.price.toLocaleString()} MMK</span>
     <span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span></div>
     <ul class="feat-lines">
@@ -301,9 +308,9 @@ function renderCart() {
     if (!p) return '';
     const label = lang === 'my' ? p.labelMy : p.labelEn;
     return `<div class="cart-row ${p.type === 'gift' ? 'gift' : ''}">
-      <div class="thumb">${p.type === 'gift' ? '🎁' : '⭐'}</div>
+      <div class="thumb">${planIcon(p)}</div>
       <div class="info"><b>${esc(label)}</b>
-        <div class="muted">${p.price.toLocaleString()} MMK · ${t('f1')}</div>
+        <div class="muted">${p.price.toLocaleString()} MMK · ${esc(planNote(p))}</div>
         <div class="qty"><button onclick="setQty('${p.id}',-1)">−</button><b>${i.qty}</b>
         <button onclick="setQty('${p.id}',1)">+</button></div>
       </div>

@@ -14,15 +14,18 @@ const ALLOW_DEV_AUTH = process.env.ALLOW_DEV_AUTH === 'true' && process.env.NODE
 const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || '';
 
 const PLANS = [
-  { id: 'premium-1m', type: 'premium', labelMy: '၁ လ', labelEn: '1 month', months: 1, price: 26000 },
-  { id: 'premium-45d', type: 'premium', labelMy: '၄၅ ရက်', labelEn: '45 days', months: 1.5, price: 35000 },
-  { id: 'premium-2m', type: 'premium', labelMy: '၂ လ', labelEn: '2 months', months: 2, price: 47000 },
-  { id: 'premium-3m', type: 'premium', labelMy: '၃ လ', labelEn: '3 months', months: 3, price: 72000 },
-  { id: 'premium-6m', type: 'premium', labelMy: '၆ လ', labelEn: '6 months', months: 6, price: 92000 },
-  { id: 'premium-1y', type: 'premium', labelMy: '၁ နှစ်', labelEn: '1 year', months: 12, price: 172000 },
-  { id: 'gift-3m', type: 'gift', labelMy: 'Gift Link ၃ လ', labelEn: 'Gift Link 3 months', months: 3, price: 65000 },
-  { id: 'gift-6m', type: 'gift', labelMy: 'Gift Link ၆ လ', labelEn: 'Gift Link 6 months', months: 6, price: 86000 },
-  { id: 'gift-1y', type: 'gift', labelMy: 'Gift Link ၁ နှစ်', labelEn: 'Gift Link 1 year', months: 12, price: 155000 },
+  { id: 'mmk-vip-first-1m', type: 'mmk-vip', icon: '👑', labelMy: 'MMK VIP Premium ၁ လ (ပထမလ ဝင်ကြေး)', labelEn: 'MMK VIP Premium 1 month (first month)', months: 1, price: 26000, noteMy: 'ပထမဆုံး MMK ဖြင့် ဝယ်ယူမှ MMK VIP ဝင်နိုင်ပါသည် · Error ကင်းသည်', noteEn: 'First purchase by MMK required to join MMK VIP · error-free', search: 'vip mmk vip first entry' },
+  { id: 'mmk-vip-renewal-1m', type: 'mmk-vip', icon: '👑', labelMy: 'MMK VIP Premium ၁ လ (လစဉ် သက်တမ်းတိုး)', labelEn: 'MMK VIP Premium 1 month (monthly renewal)', months: 1, price: 16000, noteMy: 'MMK VIP အဖွဲ့ဝင်များအတွက် လစဉ်ဈေး · Error ကင်းသည်', noteEn: 'Monthly price for MMK VIP members · error-free', search: 'vip mmk vip renewal monthly' },
+  { id: 'rp-no-login', type: 'rp', icon: '🛡️', labelMy: 'RP ဖြည့် + Premium ၁ လ (No Login)', labelEn: 'RP fill + Premium 1 month (No Login)', months: 1, price: 23000, noteMy: 'RP မိနေသော account များအတွက် · Login မလိုပါ', noteEn: 'For RP-restricted accounts · no login needed', search: 'rp restricted no login' },
+  { id: 'rp-login', type: 'rp', icon: '🛡️', labelMy: 'RP ဖြည့် + Premium ၁ လ (Login)', labelEn: 'RP fill + Premium 1 month (Login)', months: 1, price: 26000, noteMy: 'RP မိနေသော account များအတွက် · Login ဖြင့်', noteEn: 'For RP-restricted accounts · with login', search: 'rp restricted login' },
+  { id: 'premium-mmk-1m', type: 'premium-mmk', icon: '💎', labelMy: 'Premium MMK ၁ လ', labelEn: 'Premium MMK 1 month', months: 1, price: 20000, noteMy: 'Myanmar / Android အတွက်', noteEn: 'For Myanmar / Android', search: 'premium mmk myanmar android' },
+  { id: 'premium-mmk-3m', type: 'premium-mmk', icon: '💎', labelMy: 'Premium MMK ၃ လ', labelEn: 'Premium MMK 3 months', months: 3, price: 50000, noteMy: 'Myanmar / Android အတွက်', noteEn: 'For Myanmar / Android', search: 'premium mmk myanmar android' },
+  { id: 'premium-mmk-6m', type: 'premium-mmk', icon: '💎', labelMy: 'Premium MMK ၆ လ', labelEn: 'Premium MMK 6 months', months: 6, price: 75000, noteMy: 'Myanmar / Android အတွက်', noteEn: 'For Myanmar / Android', search: 'premium mmk myanmar android' },
+  { id: 'premium-mmk-1y', type: 'premium-mmk', icon: '💎', labelMy: 'Premium MMK ၁ နှစ်', labelEn: 'Premium MMK 1 year', months: 12, price: 130000, noteMy: 'Myanmar / Android အတွက်', noteEn: 'For Myanmar / Android', search: 'premium mmk myanmar android' },
+  { id: 'premium-usd-1m', type: 'premium-usd', icon: '🌍', labelMy: 'Premium USD ၁ လ (Login)', labelEn: 'Premium USD 1 month (Login)', months: 1, price: 24000, noteMy: 'iOS / အခြားနိုင်ငံများအတွက် · Login ဖြင့်', noteEn: 'For iOS / other countries · with login', search: 'premium usd ios other country login' },
+  { id: 'gift-3m', type: 'gift', icon: '🎁', labelMy: 'Gift Plan ၃ လ', labelEn: 'Gift Plan 3 months', months: 3, price: 63000, noteMy: 'Gift အဖြစ် ပေးပို့နိုင်သည်', noteEn: 'Send as a gift', search: 'gift plan' },
+  { id: 'gift-6m', type: 'gift', icon: '🎁', labelMy: 'Gift Plan ၆ လ', labelEn: 'Gift Plan 6 months', months: 6, price: 83000, noteMy: 'Gift အဖြစ် ပေးပို့နိုင်သည်', noteEn: 'Send as a gift', search: 'gift plan' },
+  { id: 'gift-1y', type: 'gift', icon: '🎁', labelMy: 'Gift Plan ၁ နှစ်', labelEn: 'Gift Plan 1 year', months: 12, price: 150000, noteMy: 'Gift အဖြစ် ပေးပို့နိုင်သည်', noteEn: 'Send as a gift', search: 'gift plan' },
 ];
 const PAYMENTS = [
   { id: 'kbzpay', name: 'KBZPay', number: '09420236393', accountName: 'MG Htet MYET Aung' },
@@ -194,7 +197,7 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'Boost အပြည့်ပါ၊ အာမခံပါသည်', noteEn: 'Full boost included, warranty covered', devAuth: ALLOW_DEV_AUTH, webGuest: true });
+      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: true });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
       const { initData } = await readBody(req);
       const user = validateInitData(initData);
@@ -319,8 +322,8 @@ async function start() {
     await telegramApi('setWebhook', wh);
     await telegramApi('setChatMenuButton', { menu_button: { type: 'web_app', text: '🛒 Store', web_app: { url: WEBAPP_URL } } });
     await telegramApi('setMyCommands', [{ command: 'start', description: 'Open H-Premium Store' }]);
-    await telegramApi('setMyDescription', { description: '⭐ H-Premium Store — Telegram Premium ကို စိတ်ချစွာ ဝယ်ယူပါ။ 1 လ မှ 1 နှစ် အထိ၊ Gift Link လည်း ရပါတယ်။ Boost အပြည့်ပါ၊ အာမခံပါသည်။ ဆက်သွယ်ရန် @player00h' });
-    await telegramApi('setMyShortDescription', { short_description: '⭐ Telegram Premium Store — Boost အပြည့်ပါ၊ အာမခံပါသည်' });
+    await telegramApi('setMyDescription', { description: '⭐ H-Premium Store — MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို စိတ်ချစွာ ဝယ်ယူပါ။ ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ ဆက်သွယ်ရန် @player00h' });
+    await telegramApi('setMyShortDescription', { short_description: '⭐ MMK VIP · RP Service · Premium · Gift Plan' });
     console.log('bot webhook + menu configured');
   }
   return server;

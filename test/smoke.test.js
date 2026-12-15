@@ -8,21 +8,26 @@ const { start, PLANS, PAYMENTS } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
-  ok(PLANS.length === 9 && PLANS[0].price === 26000 && PLANS[8].price === 155000, 'catalog 9 plans prices');
+  const EXPECTED = { 'mmk-vip-first-1m': 26000, 'mmk-vip-renewal-1m': 16000, 'rp-no-login': 23000, 'rp-login': 26000,
+    'premium-mmk-1m': 20000, 'premium-mmk-3m': 50000, 'premium-mmk-6m': 75000, 'premium-mmk-1y': 130000,
+    'premium-usd-1m': 24000, 'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000 };
+  ok(PLANS.length === 12 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 12 products exact new prices');
+  ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
+  ok(new Set(PLANS.map(x => x.type)).size === 5, '5 categories vip/rp/premium-mmk/premium-usd/gift');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   const server = await start();
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 9, 'config H-Premium');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 12 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok((await j('/api/orders')).s === 401, 'unauth orders 401');
   const buyer = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '555', username: 'buyer1' }) });
   ok(buyer.d.token && !buyer.d.user.isAdmin, 'buyer login');
   const bh = { Authorization: 'Bearer ' + buyer.d.token };
-  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-1m', recipient: 'buyer1', paymentMethod: 'kbzpay', screenshot: 'bad' }) })).s === 400, 'bad screenshot 400');
+  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'buyer1', paymentMethod: 'kbzpay', screenshot: 'bad' }) })).s === 400, 'bad screenshot 400');
   const ord = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'gift-3m', recipient: '@buyer1', paymentMethod: 'wavepay', screenshot: PNG }) });
-  ok(ord.s === 201 && ord.d.order.status === 'PENDING' && ord.d.order.price === 65000, 'order created');
+  ok(ord.s === 201 && ord.d.order.status === 'PENDING' && ord.d.order.price === 63000, 'order created');
   const mine = await j('/api/orders', { headers: bh });
   ok(mine.d.orders.length === 1 && !mine.d.orders[0].screenshot, 'my orders no screenshot leak');
   ok((await j('/api/admin/orders', { headers: bh })).s === 403, 'buyer admin 403');
@@ -36,10 +41,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'DELIVERED' }) })).d.order.status === 'DELIVERED', 'delivered after approval');
   // web guest checkout (no auth)
   ok(cfg.d.webGuest === true, 'config webGuest');
-  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-1m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '123' }) })).s === 400, 'guest bad phone 400');
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '123' }) })).s === 400, 'guest bad phone 400');
   ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'nope', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'guest bad plan 400');
-  const guest = await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
-  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 92000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && guest.d.order.source === 'web' && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'guest order created with code, no leak');
+  const guest = await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
+  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 75000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && guest.d.order.source === 'web' && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'guest order created with code, no leak');
   const look = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode.toLowerCase(), phone: '09123456789' }) });
   ok(look.s === 200 && look.d.order.id === guest.d.order.id && !look.d.order.screenshot, 'guest lookup by code+phone');
   ok((await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09999999999' }) })).s === 404, 'guest lookup wrong phone 404');
@@ -60,6 +65,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const css = await (await fetch(base + '/styles.css')).text();
   ok(css.includes('.cats') && css.includes('.checkwrap') && css.includes('#229ed9'), 'wireframe styles categories/check/blue');
   ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
+  ok(appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
