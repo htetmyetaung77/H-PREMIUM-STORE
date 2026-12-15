@@ -19,7 +19,7 @@ const T = {
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
     categories: 'အမျိုးအစားများ', productList: 'Product များ', results: 'ခု တွေ့ရှိသည်',
-    popular: '🔥 အရောင်းရဆုံး', best: '💎 အတန်ဆုံး', perMonth: 'တစ်လ', duration: 'သက်တမ်း ရွေးပါ',
+    popular: 'BESTSELLER', best: 'POPULAR', perMonth: 'တစ်လ', duration: 'သက်တမ်း ရွေးပါ',
     f1: 'Boost အပြည့်ပါ', f2: 'အာမခံပါသည်', f3: 'မြန်ဆန်စွာ ပို့ပေးသည်', f4: 'Stories limit မရှိ တင်နိုင်သည်',
     how: 'ဘယ်လိုဝယ်ရမလဲ?', howSub: 'အဆင့် ၃ ဆင့်တည်းနဲ့ ပြီးပါပြီ',
     s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Premium သက်တမ်းကို ရွေးပြီး Cart ထဲ ထည့်ပါ။',
@@ -42,7 +42,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'GIFT LINK DEAL', promoTitle: 'Gift Link နဲ့<br><span class="blue">17,000 MMK အထိ</span> သက်သာ', promoSub: 'Gift Link plan တွေက ပုံမှန် Premium ထက် ဈေးသက်သာပါတယ်။ Boost အပြည့်ပါ၊ အာမခံပါသည်။', explore: 'EXPLORE DEALS',
   },
   en: {
     searchPh: 'Search Premium plans… (e.g. 3 months, gift)', search: 'Search',
@@ -52,7 +52,7 @@ const T = {
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
     categories: 'Categories', productList: 'Products', results: 'found',
-    popular: '🔥 MOST POPULAR', best: '💎 BEST VALUE', perMonth: '/ month', duration: 'Choose duration',
+    popular: 'BESTSELLER', best: 'POPULAR', perMonth: '/ month', duration: 'Choose duration',
     f1: 'Full boost included', f2: 'Warranty covered', f3: 'Fast delivery', f4: 'Unlimited Stories',
     how: 'How to buy?', howSub: 'Just 3 simple steps',
     s1t: 'Choose a plan', s1p: 'Pick the Premium duration you want and add it to cart.',
@@ -75,7 +75,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'GIFT LINK DEAL', promoTitle: 'SAVE UP TO<br><span class="blue">17,000 MMK</span>', promoSub: 'Gift Link plans cost less than regular Premium. Full boost included, warranty covered.', explore: 'EXPLORE DEALS',
   },
 };
 const t = k => T[lang][k];
@@ -126,21 +126,22 @@ window.setQty = (id, delta) => {
 window.removeFromCart = id => { cart = cart.filter(i => i.planId !== id); saveCart(); render(); };
 // ---------- chrome / nav ----------
 function navItems() {
-  const items = [['home', '🏠', t('home')], ['list', '🛍️', t('shop')], ['cart', '🛒', t('cart')], ['orders', '🧾', t('orders')]];
-  if (me && me.isAdmin) items.push(['admin', '👑', t('admin')]);
-  return items;
+  if (me && me.isAdmin) return [['home', '🏠', t('home')], ['cart', '🛒', t('cart')], ['list', '🛍️', t('shop')], ['orders', '🧾', t('orders')], ['admin', '👑', t('admin')]];
+  return [['home', '🏠', t('home')], ['list', '▦', t('categories')], ['shop', '🛍️', t('shop')], ['cart', '🏷️', t('cart')], ['orders', '👤', t('orders')]];
 }
-const navActive = v => view === v || (v === 'list' && view === 'detail') || (v === 'cart' && view === 'success');
+const navActive = v => view === v || (v === 'shop' && (view === 'list' || view === 'detail')) || (v === 'list' && view === 'detail') || (v === 'cart' && view === 'success');
+const navTarget = v => v === 'shop' ? 'list' : v;
 function chrome() {
   const n = cartCount();
   $('#topbar').innerHTML = `<div class="topin">
-    <a class="logo" href="#" onclick="go('home');return false"><span class="mark">⭐</span>
-    <span>H-Premium Store<small>${inTelegram ? 'Telegram Mini App' : 'Web App'}</small></span></a>
-    <nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${v}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>
+    <a class="logo" href="#" onclick="go('home');return false"><span class="mark">H</span>
+    <span>H-Premium<small>Premium · Boost · Warranty</small></span></a>
+    <nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>
+    <button class="iconbtn" onclick="go('orders')" aria-label="notifications">🔔</button>
     <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>
     <button class="lang" onclick="toggleLang()">${lang === 'my' ? 'EN' : 'မြန်မာ'}</button></div>`;
   $('#bottomnav').innerHTML = navItems().map(([v, ic, l]) =>
-    `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${v}')"><span class="ic">${ic}</span>${l}${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+    `<button class="${v === 'shop' || (me && me.isAdmin && v === 'list') ? 'center' : ''} ${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')"><span class="ic">${ic}</span>${l}${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
 }
 window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); };
 window.go = v => { view = v; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); };
@@ -156,7 +157,7 @@ function searchBar(id) {
   return `<div class="searchbar"><span class="ic">🔍</span>
     <input id="${id}" placeholder="${t('searchPh')}" value="${esc(query)}" autocomplete="off"
       onkeydown="if(event.key==='Enter')doSearch('${id}')">
-    <button class="go-btn" onclick="doSearch('${id}')">${t('search')}</button></div>`;
+    <button class="go-btn" onclick="doSearch('${id}')" aria-label="search">⚙️</button></div>`;
 }
 function filteredPlans() {
   let plans = config.plans.slice();
@@ -178,11 +179,10 @@ function planCard(p, i) {
     <div class="body">
       <h3 onclick="openDetail('${p.id}')">${p.type === 'gift' ? '🎁' : '⭐'} ${esc(label)}</h3>
       <div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>
-      <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
-      <ul class="feats"><li>${t('f1')}</li><li>${t('f2')}</li><li>${t('f3')}</li></ul>
-      <div class="acts">
-        <button class="btn add" onclick="addToCart('${p.id}')" aria-label="add to cart">🛒</button>
-        <button class="btn" onclick="openDetail('${p.id}')">${t('buy')} →</button>
+      <div class="boostline">⭐ ${t('f1')} · ${t('f2')}</div>
+      <div class="price-row">
+        <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
+        <button class="cart-circle" onclick="addToCart('${p.id}')" aria-label="add to cart">🛒</button>
       </div>
     </div>
   </div>`;
@@ -197,12 +197,11 @@ function renderHome() {
   ${searchBar('home-search')}
   <section class="hero">
     <span class="bigstar">⭐</span>
-    <h1>H-<span class="gold">Premium</span> Store</h1>
+    <div class="eyebrow">${t('heroEyebrow')}</div>
+    <h1>${t('heroTitle')}</h1>
     <p>${t('sub')}</p>
-    <div class="pills"><span class="pill">${t('tgBadge')}</span><span class="pill">${t('webBadge')}</span>
-    <span class="pill">KBZPay · WavePay · AYA Pay</span></div>
-    <div class="hero-cta"><button class="btn auto gold" onclick="go('list')">⭐ ${t('plans')}</button>
-    <button class="btn auto ghost" onclick="go('orders')">🧾 ${t('track')}</button></div>
+    <div class="hero-cta"><button class="shopnow" onclick="go('list')">${t('shopNow')} <span class="arr">→</span></button></div>
+    <div class="dots"><span class="on"></span><span></span><span></span></div>
   </section>
   <section class="sec">
     <div class="sec-head"><div><h2>${t('categories')}</h2></div></div>
@@ -211,9 +210,16 @@ function renderHome() {
         <span class="circle">${ic}</span>${t(key)}</button>`).join('')}</div>
   </section>
   <section class="sec">
-    <div class="sec-head"><div><h2>${t('plans')}</h2><p class="sub">${t('plansSub')}</p></div>
+    <div class="sec-head"><div><h2>${t('trending')}</h2><p class="sub">${t('plansSub')}</p></div>
     <button class="seeall" onclick="setFilter('all');go('list')">${t('seeAll')}</button></div>
     ${gridOrEmpty(plans)}
+  </section>
+  <section class="promo">
+    <span class="bigstar">🎁</span>
+    <div class="eyebrow">${t('promoEyebrow')}</div>
+    <h2>${t('promoTitle')}</h2>
+    <p>${t('promoSub')}</p>
+    <button class="shopnow" onclick="setCategory('gift')">${t('explore')} <span class="arr">→</span></button>
   </section>
   <section class="sec">
     <h2>${t('how')}</h2><p class="sub">${t('howSub')}</p>

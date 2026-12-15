@@ -59,6 +59,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('addToCart') && appjs.includes("localStorage.getItem('cart')"), 'client cart state');
   const css = await (await fetch(base + '/styles.css')).text();
   ok(css.includes('.cats') && css.includes('.checkwrap') && css.includes('#229ed9'), 'wireframe styles categories/check/blue');
+  ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
+  ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
