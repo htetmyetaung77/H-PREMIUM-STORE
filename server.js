@@ -42,7 +42,7 @@ const PAYMENTS = [
 
 // ---------- storage: Postgres when DATABASE_URL set, else in-memory (dev/test) ----------
 let pool = null;
-const mem = { users: new Map(), orders: [] };
+const mem = { users: new Map(), orders: [], reviews: [] };
 async function initDb() {
   if (!DATABASE_URL) return;
   const { Pool } = require('pg');
@@ -59,6 +59,11 @@ async function initDb() {
   await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS order_code TEXT');
   await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS source TEXT DEFAULT \'telegram\'');
   await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS store_orders_code_idx ON store_orders(order_code) WHERE order_code IS NOT NULL');
+  await pool.query(`CREATE TABLE IF NOT EXISTS store_reviews(
+    id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE, plan_id TEXT NOT NULL, plan_label TEXT NOT NULL,
+    telegram_id TEXT, display_name TEXT, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+    text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now())`);
 }
 async function upsertUser(u) {
   if (pool) await pool.query(
@@ -105,6 +110,47 @@ async function getOrderByCode(code) {
 async function getOrder(id) {
   if (pool) { const q = await pool.query('SELECT * FROM store_orders WHERE id=$1', [id]); return q.rows[0] ? rowToOrder(q.rows[0]) : null; }
   return mem.orders.find(x => x.id === id) || null;
+}
+
+function rowToReview(r) {
+  return { id: r.id, orderId: r.order_id, planId: r.plan_id, planLabel: r.plan_label,
+    telegramId: r.telegram_id, displayName: r.display_name, rating: r.rating, text: r.text,
+    status: r.status, createdAt: r.created_at, updatedAt: r.updated_at };
+}
+async function createReview(r) {
+  if (pool) await pool.query(
+    'INSERT INTO store_reviews(id,order_id,plan_id,plan_label,telegram_id,display_name,rating,text,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+    [r.id, r.orderId, r.planId, r.planLabel, r.telegramId, r.displayName, r.rating, r.text, r.status]);
+  else mem.reviews.push(r);
+  return r;
+}
+async function listReviews(status, planId) {
+  if (pool) {
+    const cond = [], args = [];
+    if (status) { args.push(status); cond.push(`status=$${args.length}`); }
+    if (planId) { args.push(planId); cond.push(`plan_id=$${args.length}`); }
+    const q = await pool.query(`SELECT * FROM store_reviews ${cond.length ? 'WHERE ' + cond.join(' AND ') : ''} ORDER BY created_at DESC LIMIT 200`, args);
+    return q.rows.map(rowToReview);
+  }
+  return mem.reviews.filter(r => (!status || r.status === status) && (!planId || r.planId === planId)).slice().reverse();
+}
+async function getReviewByOrder(orderId) {
+  if (pool) { const q = await pool.query('SELECT * FROM store_reviews WHERE order_id=$1', [orderId]); return q.rows[0] ? rowToReview(q.rows[0]) : null; }
+  return mem.reviews.find(r => r.orderId === orderId) || null;
+}
+async function getReview(id) {
+  if (pool) { const q = await pool.query('SELECT * FROM store_reviews WHERE id=$1', [id]); return q.rows[0] ? rowToReview(q.rows[0]) : null; }
+  return mem.reviews.find(r => r.id === id) || null;
+}
+async function updateReviewStatus(id, status) {
+  if (pool) {
+    const q = await pool.query('UPDATE store_reviews SET status=$2,updated_at=now() WHERE id=$1 RETURNING *', [id, status]);
+    return q.rows[0] ? rowToReview(q.rows[0]) : null;
+  }
+  const r = mem.reviews.find(x => x.id === id);
+  if (!r) return null;
+  r.status = status; r.updatedAt = new Date().toISOString();
+  return r;
 }
 
 // ---------- auth ----------
@@ -196,6 +242,41 @@ const publicOrder = (o, withScreenshot) => ({ id: o.id, planId: o.planId, planLa
   phone: withScreenshot ? (o.phone || null) : undefined,
   screenshot: withScreenshot ? o.screenshot : undefined });
 
+const publicReview = r => ({ id: r.id, orderId: r.orderId, planId: r.planId, planLabel: r.planLabel,
+  displayName: r.displayName || 'Customer', rating: r.rating, text: r.text, status: r.status, createdAt: r.createdAt });
+const reviewSummary = reviews => ({ count: reviews.length,
+  average: reviews.length ? Math.round(reviews.reduce((s, r) => s + r.rating, 0) / reviews.length * 10) / 10 : null });
+async function withReview(order, withScreenshot) {
+  const out = publicOrder(order, withScreenshot);
+  const review = await getReviewByOrder(order.id);
+  out.review = review ? publicReview(review) : null;
+  return out;
+}
+function parseReviewInput(b) {
+  const rating = Number(b.rating);
+  const text = String(b.text || '').trim();
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: 'rating must be 1-5' };
+  if (text.length < 2 || text.length > 500) return { error: 'review text must be 2-500 characters' };
+  return { rating, text };
+}
+async function submitReview(order, b, displayName, telegramId) {
+  if (order.status !== 'DELIVERED') return { code: 403, error: 'only delivered orders can be reviewed' };
+  const parsed = parseReviewInput(b);
+  if (parsed.error) return { code: 400, error: parsed.error };
+  if (await getReviewByOrder(order.id)) return { code: 409, error: 'review already submitted for this order' };
+  try {
+    const review = await createReview({ id: 'rev_' + crypto.randomBytes(6).toString('hex'), orderId: order.id,
+      planId: order.planId, planLabel: order.planLabel, telegramId: telegramId || null,
+      displayName: displayName || 'Customer', rating: parsed.rating, text: parsed.text, status: 'PENDING',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    notifyAdmins(`⭐ New H-Premium review pending approval\n${'★'.repeat(parsed.rating)} ${parsed.rating}/5 · ${order.planLabel}\n${parsed.text}`).catch(() => {});
+    return { code: 201, review: publicReview(review) };
+  } catch (e) {
+    if (e && e.code === '23505') return { code: 409, error: 'review already submitted for this order' };
+    throw e;
+  }
+}
+
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
 async function handler(req, res) {
@@ -255,11 +336,28 @@ async function handler(req, res) {
       const order = code ? await getOrderByCode(code) : null;
       if (!order || !order.phone || normalizePhone(b.phone) !== normalizePhone(order.phone))
         return send(res, 404, { error: 'order not found' });
-      return send(res, 200, { order: publicOrder(order) });
+      return send(res, 200, { order: await withReview(order) });
+    }
+    if (p === '/api/reviews' && req.method === 'GET') {
+      const planId = url.searchParams.get('planId') || null;
+      if (planId && !PLANS.some(x => x.id === planId)) return send(res, 400, { error: 'invalid plan' });
+      const reviews = await listReviews('APPROVED', planId);
+      return send(res, 200, { reviews: reviews.slice(0, 50).map(publicReview), summary: reviewSummary(reviews) });
+    }
+    if (p === '/api/web/reviews' && req.method === 'POST') {
+      const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'web';
+      if (rateLimited('webreview:' + ip, 10)) return send(res, 429, { error: 'too many reviews' });
+      const b = await readBody(req);
+      const code = String(b.code || '').trim().toUpperCase();
+      const order = code ? await getOrderByCode(code) : null;
+      if (!order || !order.phone || normalizePhone(b.phone) !== normalizePhone(order.phone))
+        return send(res, 404, { error: 'order not found' });
+      const result = await submitReview(order, b, '@' + order.recipient, null);
+      return send(res, result.code, result.error ? { error: result.error } : { review: result.review });
     }
     // authenticated routes
     const authUser = verifySession((req.headers.authorization || '').replace(/^Bearer /, ''));
-    if (p.startsWith('/api/orders') || p.startsWith('/api/admin') || p === '/api/me') {
+    if (p.startsWith('/api/orders') || p.startsWith('/api/admin') || p === '/api/me' || p === '/api/reviews/mine' || (p === '/api/reviews' && req.method === 'POST')) {
       if (!authUser) return send(res, 401, { error: 'unauthorized' });
     }
     if (p === '/api/me') return send(res, 200, { id: authUser.id, username: authUser.username, firstName: authUser.first_name, isAdmin: isAdmin(authUser) });
@@ -279,16 +377,45 @@ async function handler(req, res) {
     }
     if (p === '/api/orders' && req.method === 'GET') {
       const orders = await listOrders(String(authUser.id));
-      return send(res, 200, { orders: orders.map(o => publicOrder(o)) });
+      return send(res, 200, { orders: await Promise.all(orders.map(o => withReview(o))) });
+    }
+    if (p === '/api/reviews' && req.method === 'POST') {
+      if (rateLimited('review:' + authUser.id, 10)) return send(res, 429, { error: 'too many reviews' });
+      const b = await readBody(req);
+      const order = b.orderId ? await getOrder(String(b.orderId)) : null;
+      if (!order || String(order.telegramId) !== String(authUser.id)) return send(res, 404, { error: 'order not found' });
+      const result = await submitReview(order, b, authUser.username ? '@' + authUser.username : (authUser.first_name || 'Customer'), String(authUser.id));
+      return send(res, result.code, result.error ? { error: result.error } : { review: result.review });
+    }
+    if (p === '/api/reviews/mine' && req.method === 'GET') {
+      const orders = await listOrders(String(authUser.id));
+      const reviews = [];
+      for (const o of orders) { const r = await getReviewByOrder(o.id); if (r) reviews.push(publicReview(r)); }
+      return send(res, 200, { reviews });
     }
     if (p.startsWith('/api/admin')) {
       if (!isAdmin(authUser)) return send(res, 403, { error: 'admin only' });
       if (p === '/api/admin/orders' && req.method === 'GET') {
         const orders = await listOrders(null);
-        return send(res, 200, { orders: orders.map(o => publicOrder(o, true)),
+        return send(res, 200, { orders: await Promise.all(orders.map(o => withReview(o, true))),
           stats: { total: orders.length, pending: orders.filter(o => o.status === 'PENDING').length,
             approved: orders.filter(o => o.status === 'APPROVED').length, delivered: orders.filter(o => o.status === 'DELIVERED').length,
             revenueDelivered: orders.filter(o => o.status === 'DELIVERED').reduce((s, o) => s + o.price, 0) } });
+      }
+      if (p === '/api/admin/reviews' && req.method === 'GET') {
+        const reviews = await listReviews(null, null);
+        return send(res, 200, { reviews: reviews.map(publicReview),
+          stats: { total: reviews.length, pending: reviews.filter(r => r.status === 'PENDING').length,
+            approved: reviews.filter(r => r.status === 'APPROVED').length, rejected: reviews.filter(r => r.status === 'REJECTED').length } });
+      }
+      const rm = p.match(/^\/api\/admin\/reviews\/([\w-]+)\/status$/);
+      if (rm && req.method === 'POST') {
+        const b = await readBody(req);
+        if (!['APPROVED', 'REJECTED'].includes(b.status)) return send(res, 400, { error: 'invalid review status' });
+        const review = await getReview(rm[1]);
+        if (!review) return send(res, 404, { error: 'review not found' });
+        const updated = await updateReviewStatus(review.id, b.status);
+        return send(res, 200, { review: publicReview(updated) });
       }
       const m = p.match(/^\/api\/admin\/orders\/([\w-]+)\/status$/);
       if (m && req.method === 'POST') {

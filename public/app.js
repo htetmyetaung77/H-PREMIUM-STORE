@@ -6,7 +6,7 @@ let lang = localStorage.getItem('lang') || 'my';
 let token = sessionStorage.getItem('token') || '';
 let me = null, config = null, view = 'home', category = 'mmk-vip', filter = 'all', query = '';
 let detailPlan = null, screenshot = '', payMethod = 'kbzpay', lastOrders = [], submitting = false;
-let cart = [];
+let cart = []; let homeReviews = null, detailReviews = null; const reviewRating = {};
 try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch (e) { cart = []; }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,7 +42,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review',
   },
   en: {
     searchPh: 'Search… (e.g. VIP, Stars, Gemini, VPN)', search: 'Search',
@@ -75,7 +75,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews',
   },
 };
 const t = k => T[lang][k];
@@ -230,6 +230,56 @@ function contactServicesSection() {
     <div class="grid">${svcs.map(contactServiceCard).join('')}</div>
   </section>`;
 }
+// ---------- REVIEWS (real, delivered orders only, admin approved) ----------
+const starsHtml = (rating, size) => `<span class="stars" ${size ? `style="font-size:${size}px"` : ''}>${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))}</span>`;
+function reviewCard(r) {
+  return `<div class="review-card">
+    <div class="row"><b>${esc(r.displayName || 'Customer')}</b><span class="verified">${t('verifiedBuyer')}</span></div>
+    <div>${starsHtml(r.rating)} <b>${r.rating}/5</b> <span class="muted">· ⭐ ${esc(r.planLabel || '')} · ${new Date(r.createdAt).toLocaleDateString()}</span></div>
+    <p>${esc(r.text)}</p></div>`;
+}
+function reviewsSection(data) {
+  if (!data) return `<section class="sec"><h2>⭐ ${t('reviews')}</h2><div class="skel" style="height:120px;margin-top:16px"></div></section>`;
+  const { reviews, summary } = data;
+  return `<section class="sec">
+    <div class="sec-head"><div><h2>⭐ ${t('reviews')}</h2><p class="sub">${t('reviewsSub')}</p></div>
+    ${summary.count ? `<div class="review-avg">${starsHtml(summary.average, 20)}<b>${summary.average}/5</b><span>${summary.count} ${t('reviewCount')}</span></div>` : ''}</div>
+    ${reviews.length ? `<div class="review-list">${reviews.map(reviewCard).join('')}</div>`
+      : `<div class="empty"><span class="ic">⭐</span>${t('noReviews')}<br><span class="muted">${t('noReviewsSub')}</span></div>`}
+  </section>`;
+}
+async function loadReviews(planId) {
+  try {
+    const d = await api('/api/reviews' + (planId ? '?planId=' + encodeURIComponent(planId) : ''));
+    if (planId) { if (detailPlan && detailPlan.id === planId) { detailReviews = d; if (view === 'detail') render(); } }
+    else { homeReviews = d; if (view === 'home') render(); }
+  } catch (e) {}
+}
+window.pickRating = (orderId, n) => { reviewRating[orderId] = n; document.querySelectorAll(`[data-rating-for="${orderId}"] button`).forEach((b, i) => b.classList.toggle('on', i < n)); };
+window.submitReview = async (orderId, code, phone) => {
+  const rating = reviewRating[orderId] || 0;
+  const textEl = document.getElementById('review-text-' + orderId);
+  const text = textEl ? textEl.value.trim() : '';
+  if (!rating) return toast(t('needRating'));
+  if (text.length < 2) return toast(t('needReviewText'));
+  try {
+    if (code) await api('/api/web/reviews', { method: 'POST', body: JSON.stringify({ code, phone, rating, text }) });
+    else await api('/api/reviews', { method: 'POST', body: JSON.stringify({ orderId, rating, text }) });
+    toast(t('reviewThanks')); render();
+  } catch (e) { toast(e.message); }
+};
+function reviewBlock(o, guest) {
+  if (o.status !== 'DELIVERED') return '';
+  if (o.review) return `<div class="review-state">${starsHtml(o.review.rating)} <b>${o.review.rating}/5</b>
+    <span class="muted">“${esc(o.review.text)}”</span><br><span class="muted">${o.review.status === 'APPROVED' ? t('reviewApproved') : o.review.status === 'REJECTED' ? t('reviewRejected') : t('reviewPending')}</span></div>`;
+  const code = guest ? (guest.code || '') : '';
+  const phone = guest ? (guest.phone || '') : '';
+  return `<div class="review-form"><b>⭐ ${t('writeReview')}</b>
+    <div class="rating-pick" data-rating-for="${o.id}">${[1,2,3,4,5].map(n =>
+      `<button type="button" onclick="pickRating('${o.id}',${n})" aria-label="${n} stars">★</button>`).join('')}</div>
+    <textarea id="review-text-${o.id}" rows="3" maxlength="500" placeholder="${t('reviewPh')}"></textarea>
+    <button class="btn gold" onclick="submitReview('${o.id}','${esc(code)}','${esc(phone)}')">${t('submitReview')}</button></div>`;
+}
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
   const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
@@ -263,6 +313,7 @@ function renderHome() {
     <button class="shopnow" onclick="setCategory('mmk-vip')">${t('explore')} <span class="arr">→</span></button>
   </section>
   ${contactServicesSection()}
+  ${reviewsSection(homeReviews)}
   <section class="sec">
     <h2>${t('how')}</h2><p class="sub">${t('howSub')}</p>
     <div class="steps">
@@ -299,7 +350,7 @@ function renderList() {
   </main>`;
 }
 // ---------- PRODUCT DETAILS (wireframe: large visual, title/price/features, duration chips, buy) ----------
-window.openDetail = id => { detailPlan = planById(id); view = 'detail'; window.scrollTo(0, 0); render(); };
+window.openDetail = id => { detailPlan = planById(id); detailReviews = null; view = 'detail'; window.scrollTo(0, 0); render(); loadReviews(id); };
 function renderDetail() {
   const p = detailPlan;
   const label = lang === 'my' ? p.labelMy : p.labelEn;
@@ -336,6 +387,7 @@ function renderDetail() {
     </div>
     <p class="hint">${t('contact')}: <a href="https://t.me/player00h">@player00h</a></p>
   </div>
+  ${reviewsSection(detailReviews)}
   </main>`;
 }
 // ---------- CART + CHECKOUT (wireframe: list rows, totals, checkout form) ----------
@@ -489,7 +541,7 @@ function saveGuestOrder(code, phone) {
   } catch (e) {}
 }
 const statusLabel = s => ({ PENDING: t('pending'), APPROVED: t('approved'), DELIVERED: t('deliveredS'), REJECTED: t('rejected') }[s] || s);
-function orderCard(o, admin) {
+function orderCard(o, admin, guest) {
   return `<div class="order"><div class="row"><b>⭐ ${esc(o.planLabel)}</b><span class="status ${o.status}">${statusLabel(o.status)}</span></div>
   <div class="muted">${o.price.toLocaleString()} MMK · @${esc(o.recipient)} · ${esc(o.paymentMethod)}
   ${o.orderCode ? `<br><span class="code">${esc(o.orderCode)}</span>` : ''}
@@ -500,7 +552,9 @@ function orderCard(o, admin) {
   ${admin ? `<div class="actions">
     ${o.status === 'PENDING' ? `<button class="btn ok" onclick="setStatus('${o.id}','APPROVED')">${t('approve')}</button><button class="btn danger" onclick="setStatus('${o.id}','REJECTED')">${t('reject')}</button>` : ''}
     ${o.status === 'APPROVED' ? `<button class="btn ok" onclick="setStatus('${o.id}','DELIVERED')">${t('delivered')}</button><button class="btn danger" onclick="setStatus('${o.id}','REJECTED')">${t('reject')}</button>` : ''}
-  </div>` : ''}</div>`;
+  </div>` : ''}
+  ${admin && o.review ? `<div class="review-state">${starsHtml(o.review.rating)} <span class="muted">“${esc(o.review.text)}” · ${esc(o.review.status)}</span></div>` : ''}
+  ${!admin ? reviewBlock(o, guest) : ''}</div>`;
 }
 async function renderOrders() {
   if (me) {
@@ -531,7 +585,7 @@ window.lookupOrder = async () => {
   const btn = $('#lookup-btn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
   try {
     const d = await api('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code, phone }) });
-    $('#lookup-result').innerHTML = orderCard(d.order);
+    $('#lookup-result').innerHTML = orderCard(d.order, false, { code: d.order.orderCode, phone });
     saveGuestOrder(d.order.orderCode, phone);
   } catch (e) { $('#lookup-result').innerHTML = `<div class="empty">🔍<br>${t('notFound')}</div>`; }
   btn.disabled = false; btn.textContent = t('check');
@@ -544,13 +598,15 @@ async function loadSavedGuestOrders() {
   for (const s of saved.slice(0, 10)) {
     try {
       const d = await api('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: s.code, phone: s.phone }) });
-      cards.push(orderCard(d.order));
+      cards.push(orderCard(d.order, false, { code: s.code, phone: s.phone }));
     } catch (e) {}
   }
   el.innerHTML = cards.length ? cards.join('') : `<div class="empty"><span class="ic">🧾</span>${t('noOrders')}</div>`;
 }
 async function renderAdmin() {
   const d = await api('/api/admin/orders');
+  let rd = { reviews: [], stats: { pending: 0, approved: 0, rejected: 0, total: 0 } };
+  try { rd = await api('/api/admin/reviews'); } catch (e) {}
   const s = d.stats;
   return `<main class="wrap"><section class="sec" style="margin-top:6px"><h2>👑 Admin</h2></section>
   <div class="stats">
@@ -560,8 +616,24 @@ async function renderAdmin() {
     <div class="stat"><div class="v">${s.total}</div><div class="l">🧾 Total</div></div>
     <div class="stat"><div class="v">${s.revenueDelivered.toLocaleString()}</div><div class="l">💰 Revenue MMK</div></div>
   </div>
-  ${d.orders.length ? d.orders.map(o => orderCard(o, true)).join('') : `<div class="empty"><span class="ic">🧾</span>${t('noOrders')}</div>`}</main>`;
+  ${d.orders.length ? d.orders.map(o => orderCard(o, true)).join('') : `<div class="empty"><span class="ic">🧾</span>${t('noOrders')}</div>`}
+  <section class="sec"><h2>⭐ ${t('adminReviews')}</h2>
+  <p class="sub">⏳ ${rd.stats.pending} pending · ✅ ${rd.stats.approved} approved · ❌ ${rd.stats.rejected} rejected</p></section>
+  ${rd.reviews.length ? rd.reviews.map(r => `<div class="review-card admin-review">
+    <div class="row"><b>${esc(r.displayName || 'Customer')}</b><span class="status ${r.status === 'APPROVED' ? 'DELIVERED' : r.status === 'REJECTED' ? 'REJECTED' : ''}">${esc(r.status)}</span></div>
+    <div>${starsHtml(r.rating)} <b>${r.rating}/5</b> <span class="muted">· ⭐ ${esc(r.planLabel || '')} · ${new Date(r.createdAt).toLocaleString()}</span></div>
+    <p>${esc(r.text)}</p>
+    <div class="actions">
+      ${r.status !== 'APPROVED' ? `<button class="btn ok" onclick="setReviewStatus('${r.id}','APPROVED')">${t('approve')}</button>` : ''}
+      ${r.status !== 'REJECTED' ? `<button class="btn danger" onclick="setReviewStatus('${r.id}','REJECTED')">${t('reject')}</button>` : ''}
+    </div></div>`).join('')
+    : `<div class="empty"><span class="ic">⭐</span>${t('noReviews')}</div>`}
+  </main>`;
 }
+window.setReviewStatus = async (id, status) => {
+  try { await api(`/api/admin/reviews/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }); toast('✅ ' + status); homeReviews = null; loadReviews(); render(); }
+  catch (e) { toast(e.message); }
+};
 window.setStatus = async (id, status) => {
   try { await api(`/api/admin/orders/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }); toast('✅ ' + status); render(); }
   catch (e) { toast(e.message); }
@@ -588,7 +660,7 @@ async function render() {
   try {
     config = await api('/api/config');
     cart = cart.filter(i => planById(i.planId) && i.qty > 0);
-    await login(); render();
+    await login(); render(); loadReviews();
   } catch (e) {
     $('#app').innerHTML = `<main class="wrap narrow"><div class="empty"><span class="ic">⭐</span>H-Premium Store<br>${esc(e.message)}</div></main>`;
   }
