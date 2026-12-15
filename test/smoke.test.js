@@ -78,6 +78,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
   ok(appjs.includes('stars') && appjs.includes('ai-apps') && appjs.includes('vpn') && appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
+  ok(css.includes('#bottomnav button.center{position:absolute!important;left:50%!important') && css.includes('transform:translateX(-50%)!important;width:20%!important') && css.includes('#bottomnav button:nth-child(4){grid-column:4}') && css.includes('#bottomnav button:nth-child(5){grid-column:5}'), 'shop button dead-center of nav (absolute 50%), middle column reserved');
+  ok(appjs.includes("['list', '🛍️', t('shop')], ['orders'") && appjs.includes("['shop', '🛍️', t('shop')], ['cart'"), 'shop is middle (3rd of 5) tab for admin and non-admin');
   ok(css.includes('#bottomnav button{flex:1 1 0;min-width:0') && css.includes('#bottomnav{left:12px;right:12px') && css.includes('#bottomnav button .lbl') && appjs.includes('class="lbl"'), 'bottom nav 5 tabs equal-flex, no mobile overflow');
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok(appjs.includes('အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ') && appjs.includes('https://t.me/player00h'), 'contact banner other services');
