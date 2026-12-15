@@ -348,3 +348,12 @@ footer a{color:var(--gold-2)}
 #bottomnav button .lbl{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
 #bottomnav button.center{margin-top:-24px}
 #bottomnav button.center .ic{width:48px;height:48px}
+
+/* ===== bottom nav v4: dynamic tabs (5 or 6 with Admin), center not overlapping ===== */
+#bottomnav{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;width:calc(100vw - 24px)!important;max-width:520px!important;left:50%!important;transform:translateX(-50%)!important;overflow:visible!important;padding:8px 4px!important;box-sizing:border-box!important}
+#bottomnav button{min-width:0!important;width:100%!important;padding:6px 0!important;overflow:visible!important}
+#bottomnav button .ic{font-size:18px!important;line-height:1.2}
+#bottomnav button .lbl{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+#bottomnav button.center{margin-top:-16px!important}
+#bottomnav button.center .ic{width:42px!important;height:42px!important;font-size:20px!important;border-width:3px!important;box-sizing:border-box}
+@media(max-width:380px){#bottomnav button .lbl{font-size:9px}#bottomnav button.center .ic{width:38px!important;height:38px!important;font-size:18px!important}}
