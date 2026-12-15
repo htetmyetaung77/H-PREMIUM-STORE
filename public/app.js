@@ -280,6 +280,21 @@ function reviewBlock(o, guest) {
     <textarea id="review-text-${o.id}" rows="3" maxlength="500" placeholder="${t('reviewPh')}"></textarea>
     <button class="btn gold" onclick="submitReview('${o.id}','${esc(code)}','${esc(phone)}')">${t('submitReview')}</button></div>`;
 }
+// ---------- ABOUT / PRICING NOTICE (Burmese + English, polite tone) ----------
+window.goAbout = () => {
+  view = 'home'; render();
+  setTimeout(() => { const el = document.getElementById('about-store'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+};
+function aboutSection() {
+  return `<section class="sec about-store" id="about-store">
+    <div class="about-card">
+      <div class="about-icon">ℹ️</div>
+      <h2>ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store</h2>
+      <p>ကျွန်တော်တို့ Web App နှင့် Bot သည် resale ဆိုင် မဟုတ်ပါ။ ဈေးနှုန်း ကွာခြားရခြင်းမှာ reseller များက နေ့စဉ် လူရာပေါင်းများစွာကို အမြတ်အနည်းငယ်ဖြင့် ရောင်းချနိုင်သောကြောင့် ဖြစ်ပါသည်။ ကျွန်တော်တို့ကတော့ ယုံကြည်ရသော customer အနည်းငယ်ကိုသာ ဂရုတစိုက် ဝန်ဆောင်မှုပေးသောကြောင့် resale ဈေးနှုန်းများ မပေးနိုင်ပါ။ ဈေးနှုန်း မသင့်တော်ဟု ထင်ပါက အခြားဆိုင်များကို လွတ်လပ်စွာ ကြည့်ရှုနိုင်ပါသည်။ နားလည်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။</p>
+      <p class="about-en">Our Web App and Bot are not a resale shop. Prices may differ because resellers can sell to hundreds of people every day with very small profit margins. We serve a small, trusted clientele with care, so we cannot offer resale prices. If our prices do not suit you, please feel free to look elsewhere. Thank you for your understanding.</p>
+    </div>
+  </section>`;
+}
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
   const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
@@ -322,8 +337,9 @@ function renderHome() {
       <div class="step"><div class="n">3</div><h4>${t('s3t')}</h4><p>${t('s3p')}</p></div>
     </div>
   </section>
+  ${aboutSection()}
   <p class="hint" style="text-align:center">⚠️ ${t('priceNote')}</p>
-  <footer>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
+  <footer><a href="#about-store" onclick="goAbout();return false">ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store</a><br>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
   </main>`;
 }
 // ---------- PRODUCT LIST (wireframe: search, filter chips, 2-col grid) ----------
@@ -346,7 +362,7 @@ function renderList() {
       : gridOrEmpty(plans)}
   </section>
   ${!contactOnly && filter === 'all' ? contactServicesSection() : ''}
-  <footer>${t('footer')}</footer>
+  <footer><a href="#about-store" onclick="goAbout();return false">ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store</a><br>${t('footer')}</footer>
   </main>`;
 }
 // ---------- PRODUCT DETAILS (wireframe: large visual, title/price/features, duration chips, buy) ----------

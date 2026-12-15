@@ -111,6 +111,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(revPub2.d.reviews.length === 1 && revPub2.d.summary.average === 5, 'rejected review stays hidden');
   ok(appjs.includes('reviewsSection') && appjs.includes('submitReview') && appjs.includes('adminReviews') && appjs.includes('/api/web/reviews'), 'review UI home/detail/order/admin');
   ok(css.includes('.review-card') && css.includes('.rating-pick'), 'review styles');
+  // about / pricing notice: Burmese + English, home section + footer link
+  ok(appjs.includes('ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store') && appjs.includes('aboutSection()') && appjs.includes('id="about-store"'), 'about notice title + home section');
+  ok(appjs.includes('resale ဆိုင် မဟုတ်ပါ') && appjs.includes('resale ဈေးနှုန်းများ မပေးနိုင်ပါ') && appjs.includes('အခြားဆိုင်များကို လွတ်လပ်စွာ ကြည့်ရှုနိုင်ပါသည်'), 'about notice Burmese text');
+  ok(appjs.includes('not a resale shop') && appjs.includes('small, trusted clientele') && appjs.includes('please feel free to look elsewhere'), 'about notice English polite text');
+  ok(appjs.includes('goAbout') && (appjs.match(/About Our Store/g) || []).length >= 3, 'about footer links');
+  ok(css.includes('.about-card') && css.includes('.about-store'), 'about notice styles');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
