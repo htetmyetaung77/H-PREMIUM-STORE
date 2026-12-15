@@ -10,16 +10,19 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
   const EXPECTED = { 'mmk-vip-first-1m': 26000, 'mmk-vip-renewal-1m': 16000, 'rp-no-login': 23000, 'rp-login': 26000,
     'premium-mmk-1m': 20000, 'premium-mmk-3m': 50000, 'premium-mmk-6m': 75000, 'premium-mmk-1y': 130000,
-    'premium-usd-1m': 24000, 'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000 };
-  ok(PLANS.length === 12 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 12 products exact new prices');
+    'premium-usd-1m': 24000, 'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000,
+    'stars-50': 4200, 'stars-100': 8400, 'gemini-pro-6m': 20000, 'alight-motion-1y': 5000,
+    'express-vpn': 3000, 'jp-outline': 4500, 'sg-outline': 5500 };
+  ok(PLANS.length === 19 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 19 products exact prices incl stars/ai-apps/vpn');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
-  ok(new Set(PLANS.map(x => x.type)).size === 5, '5 categories vip/rp/premium-mmk/premium-usd/gift');
+  ok(!PLANS.some(x => /usdt|paypal|crypto|\bton\b|\bgram\b/i.test(x.id + x.labelEn + x.type)), 'no crypto/usdt/paypal/ton exchange products');
+  ok(new Set(PLANS.map(x => x.type)).size === 8, '8 categories incl stars/ai-apps/vpn');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   const server = await start();
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 12 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 19 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok((await j('/api/orders')).s === 401, 'unauth orders 401');
   const buyer = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '555', username: 'buyer1' }) });
@@ -65,7 +68,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const css = await (await fetch(base + '/styles.css')).text();
   ok(css.includes('.cats') && css.includes('.checkwrap') && css.includes('#229ed9'), 'wireframe styles categories/check/blue');
   ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
-  ok(appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
+  ok(appjs.includes('stars') && appjs.includes('ai-apps') && appjs.includes('vpn') && appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');

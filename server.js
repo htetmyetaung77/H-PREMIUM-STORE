@@ -26,6 +26,13 @@ const PLANS = [
   { id: 'gift-3m', type: 'gift', icon: '🎁', labelMy: 'Gift Plan ၃ လ', labelEn: 'Gift Plan 3 months', months: 3, price: 63000, noteMy: 'Gift အဖြစ် ပေးပို့နိုင်သည်', noteEn: 'Send as a gift', search: 'gift plan' },
   { id: 'gift-6m', type: 'gift', icon: '🎁', labelMy: 'Gift Plan ၆ လ', labelEn: 'Gift Plan 6 months', months: 6, price: 83000, noteMy: 'Gift အဖြစ် ပေးပို့နိုင်သည်', noteEn: 'Send as a gift', search: 'gift plan' },
   { id: 'gift-1y', type: 'gift', icon: '🎁', labelMy: 'Gift Plan ၁ နှစ်', labelEn: 'Gift Plan 1 year', months: 12, price: 150000, noteMy: 'Gift အဖြစ် ပေးပို့နိုင်သည်', noteEn: 'Send as a gift', search: 'gift plan' },
+  { id: 'stars-50', type: 'stars', icon: '⭐', labelMy: 'Telegram Stars 50', labelEn: 'Telegram Stars 50', months: 1, price: 4200, noteMy: 'Telegram Stars အရောင်း', noteEn: 'Telegram Stars for sale', search: 'telegram stars star 50' },
+  { id: 'stars-100', type: 'stars', icon: '⭐', labelMy: 'Telegram Stars 100', labelEn: 'Telegram Stars 100', months: 1, price: 8400, noteMy: 'Telegram Stars အရောင်း', noteEn: 'Telegram Stars for sale', search: 'telegram stars star 100' },
+  { id: 'gemini-pro-6m', type: 'ai-apps', icon: '🤖', labelMy: 'Gemini Pro ၆ လ', labelEn: 'Gemini Pro 6 months', months: 6, price: 20000, noteMy: 'AI & Apps', noteEn: 'AI & Apps', search: 'gemini pro ai google' },
+  { id: 'alight-motion-1y', type: 'ai-apps', icon: '🎬', labelMy: 'Alight Motion ၁ နှစ်', labelEn: 'Alight Motion 1 year', months: 12, price: 5000, noteMy: 'AI & Apps · Video editing app', noteEn: 'AI & Apps · video editing app', search: 'alight motion video editing app' },
+  { id: 'express-vpn', type: 'vpn', icon: '🫥', labelMy: 'Express VPN', labelEn: 'Express VPN', months: 1, price: 3000, noteMy: 'VPN service', noteEn: 'VPN service', search: 'express vpn' },
+  { id: 'jp-outline', type: 'vpn', icon: '🇯🇵', labelMy: 'JP Outline VPN', labelEn: 'JP Outline VPN', months: 1, price: 4500, noteMy: 'Japan Outline VPN', noteEn: 'Japan Outline VPN', search: 'jp japan outline vpn' },
+  { id: 'sg-outline', type: 'vpn', icon: '🇸🇬', labelMy: 'SG Outline VPN', labelEn: 'SG Outline VPN', months: 1, price: 5500, noteMy: 'Singapore Outline VPN', noteEn: 'Singapore Outline VPN', search: 'sg singapore outline vpn' },
 ];
 const PAYMENTS = [
   { id: 'kbzpay', name: 'KBZPay', number: '09420236393', accountName: 'MG Htet MYET Aung' },

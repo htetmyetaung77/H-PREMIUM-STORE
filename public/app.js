@@ -12,9 +12,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = {
   my: {
-    searchPh: 'Plan ရှာရန်… (ဥပမာ VIP, RP, 3 လ, gift)', search: 'ရှာ',
+    searchPh: 'ရှာရန်… (ဥပမာ VIP, Stars, Gemini, VPN)', search: 'ရှာ',
     sub: 'MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -45,9 +45,9 @@ const T = {
     detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်',
   },
   en: {
-    searchPh: 'Search plans… (e.g. VIP, RP, 3 months, gift)', search: 'Search',
+    searchPh: 'Search… (e.g. VIP, Stars, Gemini, VPN)', search: 'Search',
     sub: 'Buy MMK VIP, RP Service, Premium MMK/USD and Gift Plans safely with Myanmar payments.',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', all: 'All', priceNote: 'Prices may change',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -80,12 +80,13 @@ const T = {
 };
 const t = k => T[lang][k];
 const BADGES = { 'mmk-vip-renewal-1m': 'best', 'premium-mmk-1m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular' };
-const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁' };
+const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥' };
 const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
 const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
 const CATS = [
   ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
   ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
+  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'],
 ];
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
@@ -196,7 +197,7 @@ const gridOrEmpty = plans => plans.length
   : `<div class="empty"><span class="ic">🔍</span>${t('noResults')}<br><span class="muted">${t('noResultsSub')}</span></div>`;
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
-  const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'rp-no-login', 'premium-usd-1m', 'gift-3m'];
+  const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
   const plans = featured.map(id => planById(id)).filter(Boolean);
   return `<main class="wrap">
   ${searchBar('home-search')}
