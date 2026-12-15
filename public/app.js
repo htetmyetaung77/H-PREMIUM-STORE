@@ -42,7 +42,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', alwaysOpen:'🟢 ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
   },
   en: {
     searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
@@ -75,7 +75,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', alwaysOpen:'🟢 Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
   },
 };
 const t = k => T[lang][k];
@@ -282,6 +282,10 @@ function reviewBlock(o, guest) {
     <button class="btn gold" onclick="submitReview('${o.id}','${esc(code)}','${esc(phone)}')">${t('submitReview')}</button></div>`;
 }
 // ---------- ABOUT / PRICING NOTICE (Burmese + English, polite tone) ----------
+window.goFaq = () => {
+  view = 'home'; render();
+  setTimeout(() => { const el = document.getElementById('faq'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+};
 window.goAbout = () => {
   view = 'home'; render();
   setTimeout(() => { const el = document.getElementById('about-store'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
@@ -296,12 +300,70 @@ function aboutSection() {
     </div>
   </section>`;
 }
+
+// ---------- FAQ + HOW-TO-BUY GUIDE (Burmese / English) ----------
+const FAQ_ITEMS = [
+  { qMy:'ဘယ်လိုဝယ်ရမလဲ?', aMy:'Plan ရွေးပြီး Cart ထဲထည့်ပါ။ ပြီးရင် Premium ရမည့်သူ Username (MLBB ဆိုရင် MLBB ID + Server ID) ထည့်ပြီး KBZPay / WavePay / AYA Pay တစ်ခုခုနဲ့ ငွေလွှဲကာ Screenshot တင်ပြီး အော်ဒါ အတည်ပြုလိုက်ပါ။',
+    qEn:'How do I buy?', aEn:'Choose a plan and add it to cart. Enter the recipient username (MLBB ID + Server ID for game items), pay via KBZPay / WavePay / AYA Pay, upload the screenshot and place your order.' },
+  { qMy:'ဆိုင်ဖွင့်ချိန် ဘယ်အချိန်လဲ?', aMy:'ဆိုင်အမြဲဖွင့်ပါသည် (Always Open) — ၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်။ ငွေလွှဲ စစ်ဆေးအတည်ပြုပြီးတာနဲ့ ပို့ပေးပါမည်။',
+    qEn:'What are the opening hours?', aEn:'We are Always Open — you can order anytime, 24 hours. Delivery follows payment verification.' },
+  { qMy:'ငွေပေးချေနည်း ဘာတွေရှိလဲ?', aMy:'KBZPay, WavePay နှင့် AYA Pay ဖြင့် ပေးချေနိုင်ပါသည်။ Checkout မှာ အကောင့်နံပါတ်နဲ့ အမည်ကို Copy ယူနိုင်ပါသည်။ ငွေလွှဲပြီးရင် Screenshot မဖြစ်မနေ တင်ပေးပါ။',
+    qEn:'How can I pay?', aEn:'KBZPay, WavePay and AYA Pay. You can copy the account number at checkout. Please always upload your payment screenshot.' },
+  { qMy:'Login လိုအပ်လား?', aMy:'Plan အများစုမှာ Login မလိုပါ — Username ပဲ လိုအပ်ပါသည်။ Login လိုအပ်တဲ့ Plan တွေမှာ (ဥပမာ Premium USD Login, RP Login) အမည်မှာ ဖော်ပြထားပါသည်။ Password ကို မည်သူ့ကိုမျှ မပေးပါနှင့်။',
+    qEn:'Do I need to log in?', aEn:'Most plans need only your username. Plans that require login say so in their name (e.g. Premium USD Login, RP Login). Never share your password with anyone.' },
+  { qMy:'MLBB Diamond ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'MLBB ID နဲ့ Server ID လိုအပ်ပါသည် (ဥပမာ 12345678 (1234))။ ID မှားရင် Diamond မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
+    qEn:'What do I need for MLBB Diamonds?', aEn:'Your MLBB ID and Server ID (e.g. 12345678 (1234)). Please double-check — diamonds go to the ID you enter.' },
+  { qMy:'အော်ဒါအခြေအနေ ဘယ်လိုစစ်ရမလဲ?', aMy:'Telegram ကနေ ဝယ်ထားရင် အော်ဒါများ (My Orders) ထဲမှာ ကြည့်နိုင်ပြီး အခြေအနေ ပြောင်းတိုင်း Bot က အကြောင်းကြားပေးပါမည်။ Web ကနေ ဝယ်ထားရင် Order Code နဲ့ ဖုန်းနံပါတ်ထည့်ပြီး စစ်နိုင်ပါသည်။',
+    qEn:'How do I track my order?', aEn:'Telegram orders appear in My Orders and the bot notifies you on every status change. Web orders can be tracked with your order code and phone number.' },
+  { qMy:'ဈေးနှုန်းတွေ ပြောင်းနိုင်လား?', aMy:'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ အော်ဒါတင်ချိန်က ဈေးနှုန်းအတိုင်းပဲ ပေးချေရပါမည်။',
+    qEn:'Can prices change?', aEn:'Prices may change. You pay the price shown when you place your order.' },
+  { qMy:'အကူအညီလိုရင် ဘယ်လိုဆက်သွယ်ရမလဲ?', aMy:'@player00h ကို Telegram ကနေ တိုက်ရိုက် ဆက်သွယ်နိုင်ပါသည်။ အော်ဒါနဲ့ ပတ်သက်ရင် Order Code လေး ပြောပေးပါ။',
+    qEn:'How do I get help?', aEn:'Message @player00h on Telegram. For order questions, please include your order code.' },
+];
+function faqSection() {
+  return `<section class="sec" id="faq">
+    <div class="sec-head"><div><h2>❓ ${t('faq')}</h2><p class="sub">${t('faqSub')}</p></div></div>
+    <div class="faq-list">${FAQ_ITEMS.map((f, i) => `
+      <details class="faq-item" ${i === 0 ? 'open' : ''}>
+        <summary>${esc(lang === 'my' ? f.qMy : f.qEn)}<span class="faq-arrow">▾</span></summary>
+        <p>${esc(lang === 'my' ? f.aMy : f.aEn)}</p>
+      </details>`).join('')}
+    </div>
+  </section>`;
+}
+function guideSection() {
+  const stepsMy = [
+    ['၁', 'Plan ရွေးပါ', 'ကြိုက်တဲ့ Premium / Stars / MLBB package ကို ရွေးပြီး Cart ထဲ ထည့်ပါ။ အသေးစိတ်ကို Product နှိပ်ပြီး ကြည့်နိုင်ပါသည်။'],
+    ['၂', 'အချက်အလက် ထည့်ပါ', 'Premium ရမည့်သူ Telegram Username ထည့်ပါ။ MLBB ဆိုရင် MLBB ID + Server ID (ဥပမာ 12345678 (1234)) ထည့်ပါ။ Web ကနေ ဝယ်ရင် ဖုန်းနံပါတ်ပါ ထည့်ပါ။'],
+    ['၃', 'ငွေလွှဲပြီး Screenshot တင်ပါ', 'KBZPay / WavePay / AYA Pay တစ်ခုခုကို ရွေးပြီး နံပါတ်ကို Copy ယူကာ ငွေလွှဲပါ။ ပြီးရင် Screenshot တင်ပြီး အော်ဒါ အတည်ပြုပါ။'],
+    ['၄', 'Order Code သိမ်းပြီး စောင့်ပါ', 'အော်ဒါတင်ပြီးရင် Order Code ရပါမည် — သိမ်းထားပါ။ ငွေလွှဲ စစ်ဆေးအတည်ပြုပြီး ပို့ပေးပြီးတာနဲ့ အခြေအနေ ပြောင်းလဲသွားပါမည်။ Telegram ကနေ ဝယ်ထားရင် Bot က အကြောင်းကြားပေးပါမည်။'],
+  ];
+  const stepsEn = [
+    ['1', 'Choose a plan', 'Pick a Premium / Stars / MLBB package and add it to cart. Tap a product for details.'],
+    ['2', 'Enter your details', 'Enter the recipient Telegram username, or MLBB ID + Server ID (e.g. 12345678 (1234)) for game items. Web orders also need a phone number.'],
+    ['3', 'Pay & upload screenshot', 'Choose KBZPay / WavePay / AYA Pay, copy the number, pay, then upload the screenshot and place your order.'],
+    ['4', 'Keep your order code', 'Save the order code you receive. Once payment is verified and delivered, your status updates — Telegram buyers also get a bot notification.'],
+  ];
+  const steps = lang === 'my' ? stepsMy : stepsEn;
+  return `<section class="sec" id="guide">
+    <div class="sec-head"><div><h2>📖 ${t('guide')}</h2><p class="sub">${t('guideSub')}</p></div></div>
+    <div class="guide-steps">${steps.map(([n, title, body]) => `
+      <div class="guide-step"><div class="guide-n">${n}</div><div><h4>${esc(title)}</h4><p>${esc(body)}</p></div></div>`).join('')}
+    </div>
+  </section>`;
+}
+function alwaysOpenBanner() {
+  return `<div class="always-open" role="status"><span class="open-dot"></span>
+    <div><b>${t('alwaysOpen')}</b><small>${t('alwaysOpenSub')}</small></div>
+    <a href="https://t.me/player00h" target="_blank" rel="noopener">💬 @player00h</a></div>`;
+}
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
   const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'mlbb-weekly-pass', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
   const plans = featured.map(id => planById(id)).filter(Boolean);
   return `<main class="wrap">
   ${searchBar('home-search')}
+  ${alwaysOpenBanner()}
   <section class="hero">
     <span class="bigstar">⭐</span>
     <div class="eyebrow">${t('heroEyebrow')}</div>
@@ -338,9 +400,11 @@ function renderHome() {
       <div class="step"><div class="n">3</div><h4>${t('s3t')}</h4><p>${t('s3p')}</p></div>
     </div>
   </section>
+  ${guideSection()}
+  ${faqSection()}
   ${aboutSection()}
   <p class="hint" style="text-align:center">⚠️ ${t('priceNote')}</p>
-  <footer><a href="#about-store" onclick="goAbout();return false">ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store</a><br>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
+  <footer><a href="#faq" onclick="goFaq();return false">❓ FAQ</a> · <a href="#about-store" onclick="goAbout();return false">ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store</a><br>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
   </main>`;
 }
 // ---------- PRODUCT LIST (wireframe: search, filter chips, 2-col grid) ----------

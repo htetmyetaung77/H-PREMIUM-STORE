@@ -305,3 +305,25 @@ footer a{color:var(--gold-2)}
 .about-card h2{color:var(--ink);font-size:clamp(20px,4.5vw,26px);line-height:1.35}
 .about-card p{margin:14px 0 0;line-height:1.85;color:#33475e;font-size:15px}
 .about-card .about-en{border-top:1.5px dashed var(--line);padding-top:14px;color:#52687f}
+/* always open banner */
+.always-open{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 16px;border-radius:16px;background:linear-gradient(120deg,rgba(24,169,87,.22),rgba(34,158,217,.18));border:1.5px solid rgba(46,204,113,.55);color:#eafff2;box-shadow:0 14px 32px rgba(0,0,0,.35);animation:rise .45s both}
+.always-open b{display:block;font-size:15.5px}
+.always-open small{display:block;color:#b9e8cd;font-size:12.5px;margin-top:2px}
+.always-open a{margin-left:auto;color:#fff;background:rgba(24,169,87,.85);padding:9px 13px;border-radius:999px;font-size:13px;white-space:nowrap}
+.open-dot{width:13px;height:13px;border-radius:50%;background:#2ecc71;flex:0 0 auto;box-shadow:0 0 0 0 rgba(46,204,113,.7);animation:openpulse 1.8s infinite}
+@keyframes openpulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.65)}70%{box-shadow:0 0 0 11px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+/* faq + guide */
+.faq-list{display:grid;gap:11px;margin-top:18px}
+.faq-item{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 32px rgba(0,0,0,.32);overflow:hidden}
+.faq-item summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:800;font-size:15.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-arrow{color:var(--blue-d);transition:.2s;flex:0 0 auto}
+.faq-item[open] .faq-arrow{transform:rotate(180deg)}
+.faq-item p{margin:0;padding:0 18px 17px;line-height:1.8;color:#41566d;font-size:14.5px}
+.guide-steps{display:grid;gap:12px;margin-top:18px}
+@media(min-width:720px){.guide-steps{grid-template-columns:repeat(2,1fr)}}
+.guide-step{display:flex;gap:14px;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 14px 32px rgba(0,0,0,.32)}
+.guide-n{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;background:linear-gradient(135deg,var(--blue),#37c3ff);box-shadow:0 8px 18px rgba(34,158,217,.4)}
+.guide-step h4{margin:2px 0 6px;font-size:16px}
+.guide-step p{margin:0;line-height:1.75;color:#41566d;font-size:14px}
+#faq,#guide{scroll-margin-top:90px}

@@ -4,7 +4,7 @@ process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
 delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN;
 const assert = require('assert');
-const { start, PLANS, PAYMENTS } = require('../server');
+const { start, PLANS, PAYMENTS, adminOrderNotification, buyerOrderNotification } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
@@ -133,6 +133,25 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const mlbb2 = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-double-500', recipient: '87654321 4321', paymentMethod: 'wavepay', screenshot: PNG }) });
   ok(mlbb2.s === 201 && mlbb2.d.order.price === 38400 && mlbb2.d.order.recipient === '87654321 (4321)', 'mlbb telegram order normalized ID (Server)');
   ok(appjs.includes('mlbb') && appjs.includes('MLBB Diamonds') && appjs.includes('mlbb-id') && appjs.includes('MLBB ID + Server ID'), 'mlbb category + ID field UI');
+  // FAQ + guide + always open (no promo code)
+  ok(cfg.d.alwaysOpen === true && cfg.d.storeStatus === 'ALWAYS_OPEN', 'config always open');
+  ok(appjs.includes('မေးလေ့ရှိသော မေးခွန်းများ (FAQ)') && appjs.includes('faqSection()') && appjs.includes('FAQ_ITEMS'), 'faq section burmese');
+  ok(appjs.includes('ဘယ်လိုဝယ်ရမလဲ?') && appjs.includes('ဆိုင်ဖွင့်ချိန် ဘယ်အချိန်လဲ?') && appjs.includes('MLBB ID') && appjs.includes('Order Code'), 'faq content buy/hours/mlbb/track');
+  ok(appjs.includes('ဝယ်ယူနည်း အဆင့်ဆင့်') && appjs.includes('guideSection()') && appjs.includes('guide-step'), 'how-to-buy guide');
+  ok(appjs.includes('ဆိုင်အမြဲဖွင့်ပါသည်') && appjs.includes('Always Open') && appjs.includes('alwaysOpenBanner()'), 'always open banner');
+  ok(css.includes('.always-open') && css.includes('.open-dot') && css.includes('.faq-item') && css.includes('.guide-step'), 'faq/guide/always-open styles');
+  ok(!/promo\s*code|promocode/i.test(appjs), 'no promo code');
+  // improved notifications: admin details + buyer burmese status
+  const admMsg = adminOrderNotification(
+    { orderCode:'HP-TEST1234', recipient:'12345678 (1234)', source:'web', createdAt:new Date().toISOString() },
+    PLANS.find(x=>x.id==='mlbb-dia-706'), PAYMENTS[0], '📞 Phone: 09123456789');
+  ok(admMsg.includes('HP-TEST1234') && admMsg.includes('40,000 MMK') && admMsg.includes('KBZPay') && admMsg.includes('🎮 12345678 (1234)') && admMsg.includes('09123456789') && admMsg.includes('Web (guest)') && admMsg.includes('Yangon') && admMsg.includes('screenshot'), 'admin notification details+quick info');
+  const buyPend = buyerOrderNotification({ orderCode:'HP-TEST1234', planLabel:'Premium MMK 1 month', price:20000 }, 'PENDING');
+  const buyDel = buyerOrderNotification({ orderCode:'HP-TEST1234', planLabel:'Premium MMK 1 month', price:20000 }, 'DELIVERED');
+  const buyRej = buyerOrderNotification({ orderCode:'HP-TEST1234', planLabel:'Premium MMK 1 month', price:20000 }, 'REJECTED', 'screenshot unclear');
+  ok(buyPend.includes('စစ်ဆေးနေပါသည်') && buyPend.includes('HP-TEST1234') && buyPend.includes('20,000 MMK'), 'buyer pending notification burmese');
+  ok(buyDel.includes('ပို့ပေးပြီးပါပြီ') && buyDel.includes('Review'), 'buyer delivered notification + review prompt');
+  ok(buyRej.includes('@player00h') && buyRej.includes('screenshot unclear'), 'buyer rejected notification + note + contact');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

@@ -246,8 +246,49 @@ async function telegramApi(method, payload) {
     return await r.json();
   } catch { return null; }
 }
-async function notifyAdmins(text) {
-  for (const id of ADMIN_IDS) await telegramApi('sendMessage', { chat_id: id, text });
+async function notifyAdmins(text, replyMarkup) {
+  for (const id of ADMIN_IDS) {
+    const payload = { chat_id: id, text };
+    if (replyMarkup) payload.reply_markup = replyMarkup;
+    await telegramApi('sendMessage', payload);
+  }
+}
+const yangonTime = d => new Date(d || Date.now()).toLocaleString('en-GB',
+  { timeZone: 'Asia/Yangon', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) + ' (Yangon)';
+const recipientLine = (planType, recipient) => planType === 'mlbb' ? '🎮 ' + recipient : '@' + recipient;
+function storeButton(label) {
+  return WEBAPP_URL ? { inline_keyboard: [[{ text: label, web_app: { url: WEBAPP_URL } }]] } : undefined;
+}
+function adminOrderNotification(order, plan, payment, buyerLine) {
+  return [
+    `🛒 New H-Premium order — ${order.orderCode || order.id}`,
+    `📦 ${plan.labelEn}`,
+    `💰 ${plan.price.toLocaleString()} MMK · ${payment.name}`,
+    `👤 Recipient: ${recipientLine(plan.type, order.recipient)}`,
+    buyerLine,
+    `🌐 Source: ${order.source === 'web' ? 'Web (guest)' : 'Telegram Mini App'}`,
+    `🕐 ${yangonTime(order.createdAt)}`,
+    '📸 Payment screenshot attached in Admin inbox — please verify amount & account name, then Approve.',
+  ].filter(Boolean).join('\n');
+}
+const STATUS_MY = {
+  PENDING: '⏳ အော်ဒါ လက်ခံရရှိပါပြီ — ငွေလွှဲ စစ်ဆေးနေပါသည်',
+  APPROVED: '✅ ငွေလွှဲ အတည်ပြုပြီးပါပြီ — ပို့ပေးရန် ပြင်ဆင်နေပါသည်',
+  DELIVERED: '🎉 ပို့ပေးပြီးပါပြီ — ကျေးဇူးတင်ပါသည်!',
+  REJECTED: '❌ အော်ဒါကို အတည်မပြုနိုင်ပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ',
+};
+function buyerOrderNotification(order, status, note) {
+  const lines = [
+    '⭐ H-Premium Store',
+    STATUS_MY[status] || status,
+    `🧾 Order: ${order.orderCode || order.id}`,
+    `📦 ${order.planLabel}`,
+    `💰 ${Number(order.price).toLocaleString()} MMK`,
+  ];
+  if (status === 'DELIVERED') lines.push('⭐ အဆင်ပြေရင် App ထဲမှာ Review လေး ရေးပေးပါဦး');
+  if (status === 'REJECTED') lines.push('💬 @player00h ကို ဆက်သွယ်မေးမြန်းနိုင်ပါသည်');
+  if (note) lines.push('📝 ' + note);
+  return lines.join('\n');
 }
 const normalizePhone = v => String(v || '').replace(/[\s-]/g, '').replace(/^\+95/, '0');
 const validPhone = v => /^09\d{7,11}$/.test(normalizePhone(v));
@@ -319,7 +360,7 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: true });
+      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN' });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
       const { initData } = await readBody(req);
       const user = validateInitData(initData);
@@ -359,7 +400,7 @@ async function handler(req, res) {
         recipient: parsed.recipient, paymentMethod: parsed.payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone, orderCode: makeOrderCode(), source: 'web',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(`🛒 New H-Premium WEB order ${order.orderCode}\nPlan: ${parsed.plan.labelEn} — ${parsed.plan.price.toLocaleString()} MMK\nRecipient: ${parsed.plan.type === 'mlbb' ? '🎮 ' + parsed.recipient : '@' + parsed.recipient}\nPhone: ${phone}\nPayment: ${parsed.payment.name}`).catch(() => {});
+      notifyAdmins(adminOrderNotification(order, parsed.plan, parsed.payment, `📞 Phone: ${phone}`), storeButton('👑 Open Admin Inbox')).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/web/orders/lookup' && req.method === 'POST') {
@@ -406,7 +447,9 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(`🛒 New H-Premium order ${order.id}\nPlan: ${plan.labelEn} — ${plan.price.toLocaleString()} MMK\nRecipient: ${plan.type === 'mlbb' ? '🎮 ' + recipient : '@' + recipient}\nPayment: ${payment.name}\nFrom: @${authUser.username || authUser.id}`).catch(() => {});
+      notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('👑 Open Admin Inbox')).catch(() => {});
+      telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
+        ...(storeButton('🧾 View My Orders') ? { reply_markup: storeButton('🧾 View My Orders') } : {}) }).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/orders' && req.method === 'GET') {
@@ -460,7 +503,8 @@ async function handler(req, res) {
         if (!allowed[order.status].includes(b.status)) return send(res, 400, { error: `cannot move ${order.status} -> ${b.status}` });
         const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
         if (order.telegramId) telegramApi('sendMessage', { chat_id: order.telegramId,
-          text: `⭐ H-Premium Store\nOrder ${order.id} (${order.planLabel}): ${b.status}${b.note ? '\n' + b.note : ''}` }).catch(() => {});
+          text: buyerOrderNotification(updated, b.status, String(b.note || '').trim()),
+          ...(storeButton('🧾 View My Orders') ? { reply_markup: storeButton('🧾 View My Orders') } : {}) }).catch(() => {});
         return send(res, 200, { order: publicOrder(updated, true) });
       }
     }
@@ -497,4 +541,4 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, PLANS, PAYMENTS, validateInitData };
+module.exports = { start, PLANS, PAYMENTS, validateInitData, adminOrderNotification, buyerOrderNotification };
