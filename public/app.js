@@ -163,7 +163,7 @@ function chrome() {
     <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>
     <button class="lang" onclick="toggleLang()">${lang === 'my' ? 'EN' : 'မြန်မာ'}</button></div>`;
   $('#bottomnav').innerHTML = navItems().map(([v, ic, l]) =>
-    `<button class="${v === 'shop' || (me && me.isAdmin && v === 'list') ? 'center' : ''} ${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')"><span class="ic">${ic}</span>${l}${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+    `<button class="${v === 'shop' || (me && me.isAdmin && v === 'list') ? 'center' : ''} ${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')"><span class="ic">${ic}</span><span class="lbl">${l}</span>${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
 }
 window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); };
 window.go = v => { view = v; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); };

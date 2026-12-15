@@ -331,3 +331,12 @@ footer a{color:var(--gold-2)}
 .installbtn:hover{filter:brightness(1.06)}
 @keyframes installPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @media(max-width:560px){.installbtn{padding:8px 10px;font-size:12px}}
+/* ===== bottom nav: 5 tabs always fit mobile width (no cut-off tab) ===== */
+#bottomnav{left:12px;right:12px;transform:none;width:auto;max-width:520px;margin:0 auto;gap:2px;padding:8px 6px;overflow:visible}
+#bottomnav button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:10.5px;line-height:1.25}
+#bottomnav button .ic{font-size:18px}
+#bottomnav button .lbl{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bottomnav button.center{margin-top:-28px}
+#bottomnav button.center .ic{width:50px;height:50px;font-size:23px;border-width:3px}
+#bottomnav .badge{top:0;right:calc(50% - 24px)}
+@media(max-width:360px){#bottomnav{left:8px;right:8px;padding:7px 4px}#bottomnav button{font-size:9.5px;padding:6px 1px}#bottomnav button .ic{font-size:16px}#bottomnav button.center .ic{width:46px;height:46px;font-size:21px}}

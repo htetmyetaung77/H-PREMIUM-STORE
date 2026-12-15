@@ -78,6 +78,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
   ok(appjs.includes('stars') && appjs.includes('ai-apps') && appjs.includes('vpn') && appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
+  ok(css.includes('#bottomnav button{flex:1 1 0;min-width:0') && css.includes('#bottomnav{left:12px;right:12px') && css.includes('#bottomnav button .lbl') && appjs.includes('class="lbl"'), 'bottom nav 5 tabs equal-flex, no mobile overflow');
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok(appjs.includes('အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ') && appjs.includes('https://t.me/player00h'), 'contact banner other services');
   ok(appjs.includes('အခြား Service များ') && appjs.includes('other-services') && appjs.includes('CONTACT_SERVICES'), 'other services category section');
