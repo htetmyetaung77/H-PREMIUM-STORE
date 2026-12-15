@@ -352,7 +352,7 @@ async function submitReview(order, b, displayName, telegramId) {
   }
 }
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/manifest+json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 
 async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
@@ -512,10 +512,14 @@ async function handler(req, res) {
     // static
     const file = p === '/' ? 'index.html' : p.slice(1);
     const full = path.join(__dirname, 'public', path.normalize(file));
-    if (!full.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(full) || fs.statSync(full).isDirectory())
-      return send(res, 404, 'not found', 'text/plain');
+    if (!full.startsWith(path.join(__dirname, 'public'))) return send(res, 404, 'not found', 'text/plain');
     res.setHeader('Cache-Control', 'no-cache');
-    return send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || 'application/octet-stream');
+    if (fs.existsSync(full) && !fs.statSync(full).isDirectory())
+      return send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || 'application/octet-stream');
+    // PWA icons are stored base64 (.png.b64) in git; decode on the fly
+    if (full.endsWith('.png') && fs.existsSync(full + '.b64'))
+      return send(res, 200, Buffer.from(fs.readFileSync(full + '.b64', 'utf8').trim(), 'base64'), 'image/png');
+    return send(res, 404, 'not found', 'text/plain');
   } catch (e) {
     if (e.message === 'too large') return send(res, 413, { error: 'payload too large' });
     console.error('error', e.message);

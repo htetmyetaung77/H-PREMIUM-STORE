@@ -152,6 +152,21 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(buyPend.includes('စစ်ဆေးနေပါသည်') && buyPend.includes('HP-TEST1234') && buyPend.includes('20,000 MMK'), 'buyer pending notification burmese');
   ok(buyDel.includes('ပို့ပေးပြီးပါပြီ') && buyDel.includes('Review'), 'buyer delivered notification + review prompt');
   ok(buyRej.includes('@player00h') && buyRej.includes('screenshot unclear'), 'buyer rejected notification + note + contact');
+  // PWA: installable Android app
+  const maniRes = await fetch(base + '/manifest.json');
+  const mani = await maniRes.json();
+  ok(maniRes.status === 200 && (maniRes.headers.get('content-type') || '').includes('manifest'), 'manifest served manifest+json');
+  ok(mani.name.includes('H-Premium') && mani.short_name === 'H-Premium' && mani.display === 'standalone' && mani.start_url === '/' && mani.theme_color && mani.background_color, 'manifest name/display/colors');
+  ok(mani.icons.some(i => i.sizes === '192x192') && mani.icons.some(i => i.sizes === '512x512' && i.purpose === 'any') && mani.icons.some(i => i.purpose === 'maskable'), 'manifest icons 192/512/maskable');
+  for (const icon of mani.icons) { const r = await fetch(base + icon.src); ok(r.status === 200 && (r.headers.get('content-type') || '').includes('image/png'), 'icon served ' + icon.src); }
+  const sw = await (await fetch(base + '/sw.js')).text();
+  ok(sw.includes("addEventListener('install'") && sw.includes("addEventListener('fetch'") && sw.includes("startsWith('/api/')") && sw.includes('caches.open'), 'service worker offline shell, api network-only');
+  const idx = await (await fetch(base + '/')).text();
+  ok(idx.includes('rel="manifest"') && idx.includes('apple-touch-icon') && idx.includes('mobile-web-app-capable'), 'index manifest + apple icon links');
+  ok(appjs.includes('beforeinstallprompt') && appjs.includes('installApp') && appjs.includes('installbtn') && appjs.includes("serviceWorker.register('/sw.js')"), 'install prompt button + sw register');
+  ok(css.includes('.installbtn'), 'install button style');
+  const fs = require('fs'); const path = require('path');
+  ok(mani.icons.every(i => { const b = Buffer.from(fs.readFileSync(path.join(__dirname, '..', 'public', i.src + '.b64'), 'utf8').trim(), 'base64'); return b[0] === 0x89 && b[1] === 0x50; }), 'icons stored base64 png in git');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

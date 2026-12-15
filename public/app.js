@@ -130,6 +130,21 @@ window.setQty = (id, delta) => {
   saveCart(); render();
 };
 window.removeFromCart = id => { cart = cart.filter(i => i.planId !== id); saveCart(); render(); };
+// ---------- PWA install ----------
+let deferredInstall = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; chrome(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast(lang === 'my' ? '✅ App install ပြီးပါပြီ' : '✅ App installed'); chrome(); });
+window.installApp = async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  const choice = await deferredInstall.userChoice.catch(() => null);
+  if (choice && choice.outcome === 'accepted') deferredInstall = null;
+  chrome();
+};
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
 // ---------- chrome / nav ----------
 function navItems() {
   if (me && me.isAdmin) return [['home', '🏠', t('home')], ['cart', '🛒', t('cart')], ['list', '🛍️', t('shop')], ['orders', '🧾', t('orders')], ['admin', '👑', t('admin')]];
@@ -143,6 +158,7 @@ function chrome() {
     <a class="logo" href="#" onclick="go('home');return false"><span class="mark">H</span>
     <span>H-Premium<small>Premium · Boost · Warranty</small></span></a>
     <nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>
+    ${deferredInstall && !isStandalone() ? `<button class="installbtn" onclick="installApp()">📲 ${lang === 'my' ? 'App ရယူရန်' : 'Install App'}</button>` : ''}
     <button class="iconbtn" onclick="go('orders')" aria-label="notifications">🔔</button>
     <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>
     <button class="lang" onclick="toggleLang()">${lang === 'my' ? 'EN' : 'မြန်မာ'}</button></div>`;

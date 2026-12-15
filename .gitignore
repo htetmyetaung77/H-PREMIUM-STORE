@@ -1,2 +1,4 @@
 node_modules/
 .env
+public/icons/*.png
+*.muse-github-snapshot-sync.json
