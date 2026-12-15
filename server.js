@@ -44,6 +44,11 @@ async function initDb() {
     plan_label TEXT NOT NULL, price INTEGER NOT NULL, recipient TEXT NOT NULL,
     payment_method TEXT NOT NULL, screenshot TEXT, status TEXT NOT NULL DEFAULT 'PENDING',
     admin_note TEXT, created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now())`);
+  await pool.query('ALTER TABLE store_orders ALTER COLUMN telegram_id DROP NOT NULL');
+  await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS phone TEXT');
+  await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS order_code TEXT');
+  await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS source TEXT DEFAULT \'telegram\'');
+  await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS store_orders_code_idx ON store_orders(order_code) WHERE order_code IS NOT NULL');
 }
 async function upsertUser(u) {
   if (pool) await pool.query(
@@ -53,15 +58,16 @@ async function upsertUser(u) {
 }
 async function createOrder(o) {
   if (pool) await pool.query(
-    'INSERT INTO store_orders(id,telegram_id,username,plan_id,plan_label,price,recipient,payment_method,screenshot,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
-    [o.id, o.telegramId, o.username, o.planId, o.planLabel, o.price, o.recipient, o.paymentMethod, o.screenshot, o.status]);
+    'INSERT INTO store_orders(id,telegram_id,username,plan_id,plan_label,price,recipient,payment_method,screenshot,status,phone,order_code,source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
+    [o.id, o.telegramId, o.username, o.planId, o.planLabel, o.price, o.recipient, o.paymentMethod, o.screenshot, o.status, o.phone || null, o.orderCode || null, o.source || 'telegram']);
   else mem.orders.push(o);
   return o;
 }
 function rowToOrder(r) {
   return { id: r.id, telegramId: r.telegram_id, username: r.username, planId: r.plan_id, planLabel: r.plan_label,
     price: r.price, recipient: r.recipient, paymentMethod: r.payment_method, screenshot: r.screenshot,
-    status: r.status, adminNote: r.admin_note, createdAt: r.created_at, updatedAt: r.updated_at };
+    status: r.status, adminNote: r.admin_note, createdAt: r.created_at, updatedAt: r.updated_at,
+    phone: r.phone || null, orderCode: r.order_code || null, source: r.source || 'telegram' };
 }
 async function listOrders(telegramId) {
   if (pool) {
@@ -82,6 +88,10 @@ async function updateOrderStatus(id, status, note) {
   o.status = status; o.adminNote = note || null; o.updatedAt = new Date().toISOString();
   return o;
 }
+async function getOrderByCode(code) {
+  if (pool) { const q = await pool.query('SELECT * FROM store_orders WHERE order_code=$1', [code]); return q.rows[0] ? rowToOrder(q.rows[0]) : null; }
+  return mem.orders.find(x => x.orderCode === code) || null;
+}
 async function getOrder(id) {
   if (pool) { const q = await pool.query('SELECT * FROM store_orders WHERE id=$1', [id]); return q.rows[0] ? rowToOrder(q.rows[0]) : null; }
   return mem.orders.find(x => x.id === id) || null;
@@ -98,7 +108,7 @@ function verifySession(token) {
   if (!token || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');
   const expect = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
-  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return null;
+  if (sig.length !== expect.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return null;
   try { const u = JSON.parse(Buffer.from(payload, 'base64url').toString()); return u.exp > Date.now() ? u : null; }
   catch { return null; }
 }
@@ -110,7 +120,7 @@ function validateInitData(initData) {
   const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join('\n');
   const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
   const calc = crypto.createHmac('sha256', secret).update(check).digest('hex');
-  if (!crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hash))) return null;
+  if (calc.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hash))) return null;
   const authDate = Number(params.get('auth_date') || 0);
   if (!authDate || Date.now() / 1000 - authDate > 86400) return null;
   try { return JSON.parse(params.get('user') || 'null'); } catch { return null; }
@@ -156,9 +166,24 @@ async function telegramApi(method, payload) {
 async function notifyAdmins(text) {
   for (const id of ADMIN_IDS) await telegramApi('sendMessage', { chat_id: id, text });
 }
+const normalizePhone = v => String(v || '').replace(/[\s-]/g, '').replace(/^\+95/, '0');
+const validPhone = v => /^09\d{7,11}$/.test(normalizePhone(v));
+const makeOrderCode = () => 'HP-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+function parseOrderInput(b) {
+  const plan = PLANS.find(x => x.id === b.planId);
+  const payment = PAYMENTS.find(x => x.id === b.paymentMethod);
+  const recipient = String(b.recipient || '').trim().replace(/^@/, '');
+  if (!plan) return { error: 'invalid plan' };
+  if (!payment) return { error: 'invalid payment method' };
+  if (!/^[A-Za-z0-9_]{3,64}$/.test(recipient)) return { error: 'invalid recipient username' };
+  if (!validScreenshot(b.screenshot)) return { error: 'invalid screenshot (jpeg/png/webp, max ~3MB)' };
+  return { plan, payment, recipient };
+}
 const publicOrder = (o, withScreenshot) => ({ id: o.id, planId: o.planId, planLabel: o.planLabel, price: o.price,
   recipient: o.recipient, paymentMethod: o.paymentMethod, status: o.status, adminNote: o.adminNote || null,
   username: o.username || null, telegramId: o.telegramId, createdAt: o.createdAt,
+  orderCode: o.orderCode || null, source: o.source || 'telegram',
+  phone: withScreenshot ? (o.phone || null) : undefined,
   screenshot: withScreenshot ? o.screenshot : undefined });
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -169,7 +194,7 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'Boost အပြည့်ပါ၊ အာမခံပါသည်', noteEn: 'Full boost included, warranty covered', devAuth: ALLOW_DEV_AUTH });
+      noteMy: 'Boost အပြည့်ပါ၊ အာမခံပါသည်', noteEn: 'Full boost included, warranty covered', devAuth: ALLOW_DEV_AUTH, webGuest: true });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
       const { initData } = await readBody(req);
       const user = validateInitData(initData);
@@ -196,6 +221,32 @@ async function handler(req, res) {
       }
       return send(res, 200, { ok: true });
     }
+    if (p === '/api/web/orders' && req.method === 'POST') {
+      const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'web';
+      if (rateLimited('weborder:' + ip, 10)) return send(res, 429, { error: 'too many orders' });
+      const b = await readBody(req);
+      const parsed = parseOrderInput(b);
+      if (parsed.error) return send(res, 400, { error: parsed.error });
+      if (!validPhone(b.phone)) return send(res, 400, { error: 'invalid phone number' });
+      const phone = normalizePhone(b.phone);
+      const order = await createOrder({ id: 'ord_' + crypto.randomBytes(6).toString('hex'), telegramId: null,
+        username: parsed.recipient, planId: parsed.plan.id, planLabel: parsed.plan.labelEn, price: parsed.plan.price,
+        recipient: parsed.recipient, paymentMethod: parsed.payment.id, screenshot: b.screenshot, status: 'PENDING',
+        phone, orderCode: makeOrderCode(), source: 'web',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+      notifyAdmins(`🛒 New H-Premium WEB order ${order.orderCode}\nPlan: ${parsed.plan.labelEn} — ${parsed.plan.price.toLocaleString()} MMK\nRecipient: @${parsed.recipient}\nPhone: ${phone}\nPayment: ${parsed.payment.name}`).catch(() => {});
+      return send(res, 201, { order: publicOrder(order) });
+    }
+    if (p === '/api/web/orders/lookup' && req.method === 'POST') {
+      const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'web';
+      if (rateLimited('lookup:' + ip, 20)) return send(res, 429, { error: 'too many lookups' });
+      const b = await readBody(req);
+      const code = String(b.code || '').trim().toUpperCase();
+      const order = code ? await getOrderByCode(code) : null;
+      if (!order || !order.phone || normalizePhone(b.phone) !== normalizePhone(order.phone))
+        return send(res, 404, { error: 'order not found' });
+      return send(res, 200, { order: publicOrder(order) });
+    }
     // authenticated routes
     const authUser = verifySession((req.headers.authorization || '').replace(/^Bearer /, ''));
     if (p.startsWith('/api/orders') || p.startsWith('/api/admin') || p === '/api/me') {
@@ -205,16 +256,13 @@ async function handler(req, res) {
     if (p === '/api/orders' && req.method === 'POST') {
       if (rateLimited('order:' + authUser.id, 10)) return send(res, 429, { error: 'too many orders' });
       const b = await readBody(req);
-      const plan = PLANS.find(x => x.id === b.planId);
-      const payment = PAYMENTS.find(x => x.id === b.paymentMethod);
-      const recipient = String(b.recipient || '').trim().replace(/^@/, '');
-      if (!plan) return send(res, 400, { error: 'invalid plan' });
-      if (!payment) return send(res, 400, { error: 'invalid payment method' });
-      if (!/^[A-Za-z0-9_]{3,64}$/.test(recipient)) return send(res, 400, { error: 'invalid recipient username' });
-      if (!validScreenshot(b.screenshot)) return send(res, 400, { error: 'invalid screenshot (jpeg/png/webp, max ~3MB)' });
+      const parsed = parseOrderInput(b);
+      if (parsed.error) return send(res, 400, { error: parsed.error });
+      const { plan, payment, recipient } = parsed;
       const order = await createOrder({ id: 'ord_' + crypto.randomBytes(6).toString('hex'), telegramId: String(authUser.id),
         username: authUser.username || null, planId: plan.id, planLabel: plan.labelEn, price: plan.price,
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
+        phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
       notifyAdmins(`🛒 New H-Premium order ${order.id}\nPlan: ${plan.labelEn} — ${plan.price.toLocaleString()} MMK\nRecipient: @${recipient}\nPayment: ${payment.name}\nFrom: @${authUser.username || authUser.id}`).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
@@ -240,7 +288,7 @@ async function handler(req, res) {
         const allowed = { PENDING: ['APPROVED', 'REJECTED'], APPROVED: ['DELIVERED', 'REJECTED'], REJECTED: [], DELIVERED: [] };
         if (!allowed[order.status].includes(b.status)) return send(res, 400, { error: `cannot move ${order.status} -> ${b.status}` });
         const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
-        telegramApi('sendMessage', { chat_id: order.telegramId,
+        if (order.telegramId) telegramApi('sendMessage', { chat_id: order.telegramId,
           text: `⭐ H-Premium Store\nOrder ${order.id} (${order.planLabel}): ${b.status}${b.note ? '\n' + b.note : ''}` }).catch(() => {});
         return send(res, 200, { order: publicOrder(updated, true) });
       }
@@ -251,6 +299,7 @@ async function handler(req, res) {
     const full = path.join(__dirname, 'public', path.normalize(file));
     if (!full.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(full) || fs.statSync(full).isDirectory())
       return send(res, 404, 'not found', 'text/plain');
+    res.setHeader('Cache-Control', 'no-cache');
     return send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || 'application/octet-stream');
   } catch (e) {
     if (e.message === 'too large') return send(res, 413, { error: 'payload too large' });

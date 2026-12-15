@@ -34,6 +34,27 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'DELIVERED' }) })).s === 400, 'pending->delivered blocked');
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'APPROVED' }) })).d.order.status === 'APPROVED', 'approve');
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'DELIVERED' }) })).d.order.status === 'DELIVERED', 'delivered after approval');
+  // web guest checkout (no auth)
+  ok(cfg.d.webGuest === true, 'config webGuest');
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-1m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '123' }) })).s === 400, 'guest bad phone 400');
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'nope', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'guest bad plan 400');
+  const guest = await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
+  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 92000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && guest.d.order.source === 'web' && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'guest order created with code, no leak');
+  const look = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode.toLowerCase(), phone: '09123456789' }) });
+  ok(look.s === 200 && look.d.order.id === guest.d.order.id && !look.d.order.screenshot, 'guest lookup by code+phone');
+  ok((await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09999999999' }) })).s === 404, 'guest lookup wrong phone 404');
+  ok((await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: 'HP-DEADBEEF', phone: '09123456789' }) })).s === 404, 'guest lookup bad code 404');
+  ok((await j('/api/admin/orders')).s === 401, 'guest cannot admin');
+  const inbox2 = await j('/api/admin/orders', { headers: ah });
+  const gInAdmin = inbox2.d.orders.find(o => o.id === guest.d.order.id);
+  ok(gInAdmin && gInAdmin.source === 'web' && gInAdmin.phone === '09123456789' && gInAdmin.screenshot === PNG, 'admin sees web order + phone + screenshot');
+  ok((await j(`/api/admin/orders/${guest.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'APPROVED' }) })).d.order.status === 'APPROVED', 'admin approve web order');
+  const look2 = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09123456789' }) });
+  ok(look2.d.order.status === 'APPROVED', 'guest sees approved status');
+  const home2 = await (await fetch(base + '/')).text();
+  ok(home2.includes('Web') || home2.includes('og:title'), 'homepage meta');
+  const appjs = await (await fetch(base + '/app.js')).text();
+  ok(appjs.includes('/api/web/orders') && appjs.includes('lookup'), 'app.js guest flow');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
