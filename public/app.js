@@ -12,9 +12,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = {
   my: {
-    searchPh: 'ရှာရန်… (ဥပမာ VIP, Stars, Gemini, VPN)', search: 'ရှာ',
+    searchPh: 'ရှာရန်… (ဥပမာ VIP, MLBB, Stars, VPN)', search: 'ရှာ',
     sub: 'MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -25,7 +25,7 @@ const T = {
     s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Premium သက်တမ်းကို ရွေးပြီး Cart ထဲ ထည့်ပါ။',
     s2t: 'ငွေလွှဲပါ', s2p: 'KBZPay / WavePay / AYA Pay နဲ့ လွှဲပြီး Screenshot တင်ပါ။',
     s3t: 'Premium ရယူပါ', s3p: 'စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ကို ချက်ချင်း ထည့်ပေးပါမယ်။',
-    recipient: 'Premium ရမည့်သူ Telegram Username', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
+    recipient: 'Premium ရမည့်သူ Telegram Username', mlbbId: 'MLBB ID + Server ID (ဥပမာ 12345678 (1234))', needMlbb: 'MLBB ID + Server ID မှန်ကန်စွာ ထည့်ပေးပါ (ဥပမာ 12345678 (1234))', gameF1: 'MLBB ID + Server ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF2: 'ID မှန်ကန်ကြောင်း သေချာစစ်ပေးပါ', pkg: 'Package ရွေးပါ', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
     payMethod: 'ငွေပေးချေနည်း ရွေးပါ', shot: 'ငွေလွှဲ Screenshot တင်ပါ', shotHint: 'ပုံကို နှိပ်ပြီး ရွေးပါ (JPEG / PNG / WebP, အများဆုံး 3MB)',
     checkout: 'Checkout', submit: 'အော်ဒါ အတည်ပြုမယ်', copy: 'Copy', copied: 'Copy ပြီးပြီ ✅',
     cartTitle: '🛒 Product Cart', cartEmpty: 'Cart ထဲမှာ ဘာမှ မရှိသေးပါ', cartEmptySub: 'ကြိုက်တဲ့ Premium plan ကို ရွေးပြီး Cart ထဲ ထည့်လိုက်ပါ ⭐',
@@ -45,9 +45,9 @@ const T = {
     detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review',
   },
   en: {
-    searchPh: 'Search… (e.g. VIP, Stars, Gemini, VPN)', search: 'Search',
+    searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
     sub: 'Buy MMK VIP, RP Service, Premium MMK/USD and Gift Plans safely with Myanmar payments.',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -58,7 +58,7 @@ const T = {
     s1t: 'Choose a plan', s1p: 'Pick the Premium duration you want and add it to cart.',
     s2t: 'Pay & upload', s2p: 'Pay via KBZPay / WavePay / AYA Pay and upload the screenshot.',
     s3t: 'Get Premium', s3p: 'Once verified, Premium is activated right away.',
-    recipient: 'Recipient Telegram username', phone: 'Phone number (for order tracking)',
+    recipient: 'Recipient Telegram username', mlbbId: 'MLBB ID + Server ID (e.g. 12345678 (1234))', needMlbb: 'Enter a valid MLBB ID + Server ID (e.g. 12345678 (1234))', gameF1: 'Topped up directly to your MLBB ID + Server ID', gameF2: 'Please double-check your ID is correct', pkg: 'Choose a package', phone: 'Phone number (for order tracking)',
     payMethod: 'Choose payment method', shot: 'Upload payment screenshot', shotHint: 'Tap to choose an image (JPEG / PNG / WebP, max 3MB)',
     checkout: 'Checkout', submit: 'Place order', copy: 'Copy', copied: 'Copied ✅',
     cartTitle: '🛒 Product Cart', cartEmpty: 'Your cart is empty', cartEmptySub: 'Pick a Premium plan and add it to your cart ⭐',
@@ -79,14 +79,15 @@ const T = {
   },
 };
 const t = k => T[lang][k];
-const BADGES = { 'mmk-vip-renewal-1m': 'best', 'premium-mmk-1m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular' };
-const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥' };
+const BADGES = { 'mmk-vip-renewal-1m': 'best', 'premium-mmk-1m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular', 'mlbb-weekly-pass': 'popular', 'mlbb-dia-706': 'best', 'mlbb-double-500': 'popular' };
+const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮' };
 const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
 const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
+const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : '@' + (r || '');
 const CATS = [
   ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
   ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
-  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['other-services', '💬', 'other-services'],
+  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['mlbb', '🎮', 'mlbb'], ['other-services', '💬', 'other-services'],
 ];
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
@@ -183,7 +184,7 @@ function planCard(p, i) {
     <div class="visual" onclick="openDetail('${p.id}')">${planIcon(p)}<span class="dur">${esc(t(p.type))}</span></div>
     <div class="body">
       <h3 onclick="openDetail('${p.id}')">${planIcon(p)} ${esc(label)}</h3>
-      <div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>
+      ${p.type === 'mlbb' ? `<div class="permonth">🎮 Mobile Legends</div>` : `<div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>`}
       <div class="boostline">${esc(planNote(p))}</div>
       <div class="price-row">
         <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
@@ -297,7 +298,7 @@ function aboutSection() {
 }
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
-  const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
+  const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'mlbb-weekly-pass', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
   const plans = featured.map(id => planById(id)).filter(Boolean);
   return `<main class="wrap">
   ${searchBar('home-search')}
@@ -385,15 +386,16 @@ function renderDetail() {
     <p class="muted" style="margin:8px 0 0">${esc(planNote(p))}</p>
     <p class="muted" style="margin:4px 0 0">⚠️ ${t('priceNote')}</p>
     <div class="detail-price"><span class="amount">${p.price.toLocaleString()} MMK</span>
-    <span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span></div>
+    ${p.type === 'mlbb' ? '<span class="per">🎮 Mobile Legends</span>' : `<span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span>`}</div>
     <ul class="feat-lines">
-      <li><span class="fic">🚀</span>${t('f1')}</li>
-      <li><span class="fic">📸</span>${t('f4')}</li>
+      ${p.type === 'mlbb' ? `<li><span class="fic">🎮</span>${t('gameF1')}</li>
+      <li><span class="fic">⚠️</span>${t('gameF2')}</li>` : `<li><span class="fic">🚀</span>${t('f1')}</li>
+      <li><span class="fic">📸</span>${t('f4')}</li>`}
       <li><span class="fic">🛡️</span>${t('f2')}</li>
       <li><span class="fic">⚡</span>${t('f3')}</li>
       <li><span class="fic">💳</span>KBZPay · WavePay · AYA Pay</li>
     </ul>
-    <label>${t('duration')}</label>
+    <label>${p.type === 'mlbb' ? t('pkg') : t('duration')}</label>
     <div class="dur-chips">${siblings.map(x =>
       `<button class="dur-chip ${x.id === p.id ? 'active' : ''}" onclick="openDetail('${x.id}')">
         ${esc(lang === 'my' ? x.labelMy : x.labelEn)}<small>${x.price.toLocaleString()} MMK</small></button>`).join('')}</div>
@@ -440,8 +442,10 @@ function renderCart() {
   </div>
   <div class="panel" style="margin-top:18px">
     <h2 style="margin:0;font-size:21px">🧾 ${t('checkout')}</h2>
-    <label>${t('recipient')}</label>
-    <input id="recipient" placeholder="@username" autocomplete="off" value="${esc(me && me.username ? '@' + me.username : '')}">
+    ${cart.some(i => { const p = planById(i.planId); return p && p.type !== 'mlbb'; }) ? `<label>${t('recipient')}</label>
+    <input id="recipient" placeholder="@username" autocomplete="off" value="${esc(me && me.username ? '@' + me.username : '')}">` : ''}
+    ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'mlbb'; }) ? `<label>🎮 ${t('mlbbId')}</label>
+    <input id="mlbb-id" placeholder="12345678 (1234)" inputmode="numeric" autocomplete="off">` : ''}
     ${guest ? `<label>${t('phone')}</label><input id="phone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">` : ''}
     <label>${t('payMethod')}</label>
     <div class="payopts">${config.payments.map(x =>
@@ -490,8 +494,12 @@ function handleFile(f) {
 }
 window.submitOrder = async () => {
   if (submitting || !cart.length) return;
-  const recipient = $('#recipient').value.trim();
-  if (!recipient) return toast(t('needUser'));
+  const recipientEl = $('#recipient');
+  const recipient = recipientEl ? recipientEl.value.trim() : '';
+  if (recipientEl && !recipient) return toast(t('needUser'));
+  const mlbbEl = $('#mlbb-id');
+  const mlbbId = mlbbEl ? mlbbEl.value.trim() : '';
+  if (mlbbEl && !/^\d{5,15}(?:\s*\(\s*\d{3,6}\s*\)|\s+\d{3,6})$/.test(mlbbId)) return toast(t('needMlbb'));
   const phoneEl = $('#phone');
   const phone = phoneEl ? phoneEl.value.trim() : '';
   if (!me && !/^(\+?95|0)9\d{7,11}$/.test(phone.replace(/[\s-]/g, ''))) return toast(t('needPhone'));
@@ -503,7 +511,8 @@ window.submitOrder = async () => {
   const placed = [];
   try {
     for (const planId of units) {
-      const body = { planId, recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
+      const plan = planById(planId);
+      const body = { planId, recipient: plan && plan.type === 'mlbb' ? mlbbId : recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
       const d = me
         ? await api('/api/orders', { method: 'POST', body: JSON.stringify(body) })
         : await api('/api/web/orders', { method: 'POST', body: JSON.stringify(body) });
@@ -541,7 +550,7 @@ function renderSuccess() {
        <button class="btn ghost" style="margin-top:0" onclick="copyText('${esc(o.orderCode)}')">${t('copy')} Code</button></div>`).join('')}
     <div class="details-card">
       ${orders.map(o => `<div class="drow"><span>⭐ ${esc(o.planLabel || '')}</span><b>${(o.price || 0).toLocaleString()} MMK</b></div>`).join('')}
-      <div class="drow"><span>${t('recipient')}</span><b>@${esc(first.recipient || '')}</b></div>
+      <div class="drow"><span>${/^\d+ \(\d+\)$/.test(String(first.recipient || '')) ? '🎮 MLBB ID' : t('recipient')}</span><b>${esc(recipientDisplay(first.recipient))}</b></div>
       <div class="drow"><span>${t('payMethod')}</span><b>${esc(first.paymentMethod || '')}</b></div>
       <div class="drow"><span>${t('total')}</span><b>${total.toLocaleString()} MMK</b></div>
       <div class="drow"><span>Status</span><span class="status ${esc(first.status || 'PENDING')}">${statusLabel(first.status || 'PENDING')}</span></div>
@@ -559,7 +568,7 @@ function saveGuestOrder(code, phone) {
 const statusLabel = s => ({ PENDING: t('pending'), APPROVED: t('approved'), DELIVERED: t('deliveredS'), REJECTED: t('rejected') }[s] || s);
 function orderCard(o, admin, guest) {
   return `<div class="order"><div class="row"><b>⭐ ${esc(o.planLabel)}</b><span class="status ${o.status}">${statusLabel(o.status)}</span></div>
-  <div class="muted">${o.price.toLocaleString()} MMK · @${esc(o.recipient)} · ${esc(o.paymentMethod)}
+  <div class="muted">${o.price.toLocaleString()} MMK · ${esc(recipientDisplay(o.recipient))} · ${esc(o.paymentMethod)}
   ${o.orderCode ? `<br><span class="code">${esc(o.orderCode)}</span>` : ''}
   ${admin ? `<br>${o.source === 'web' ? t('fromWeb') : t('fromTg')}${o.phone ? ' · 📞 ' + esc(o.phone) : ''}` : ''}
   <br>${new Date(o.createdAt).toLocaleString()}</div>

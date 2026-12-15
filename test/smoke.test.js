@@ -12,17 +12,25 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     'premium-mmk-1m': 20000, 'premium-mmk-3m': 50000, 'premium-mmk-6m': 75000, 'premium-mmk-1y': 130000,
     'premium-usd-1m': 24000, 'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000,
     'stars-50': 4200, 'stars-100': 8400, 'gemini-pro-6m': 20000, 'alight-motion-1y': 5000,
-    'express-vpn': 3000, 'jp-outline': 4500, 'sg-outline': 5500 };
-  ok(PLANS.length === 19 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 19 products exact prices incl stars/ai-apps/vpn');
+    'express-vpn': 3000, 'jp-outline': 4500, 'sg-outline': 5500,
+    'mlbb-weekly-pass': 6800, 'mlbb-twilight-pass': 35000, 'mlbb-dia-11': 1200, 'mlbb-dia-22': 2000,
+    'mlbb-dia-56': 4800, 'mlbb-dia-86': 5600, 'mlbb-dia-112': 8900, 'mlbb-dia-172': 10350,
+    'mlbb-dia-257': 17550, 'mlbb-dia-343': 24250, 'mlbb-dia-429': 28900, 'mlbb-dia-514': 32000,
+    'mlbb-dia-600': 39800, 'mlbb-dia-706': 40000, 'mlbb-dia-878': 49900, 'mlbb-dia-963': 59000,
+    'mlbb-dia-1049': 61000, 'mlbb-dia-1135': 64500, 'mlbb-dia-1412': 79200, 'mlbb-dia-2195': 132000,
+    'mlbb-dia-3688': 206500, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
+    'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400 };
+  ok(PLANS.length === 46 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 46 products exact prices incl mlbb diamonds');
+  ok(PLANS.filter(x => x.type === 'mlbb').length === 27, '27 mlbb products weekly/twilight/diamonds/double');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
   ok(!PLANS.some(x => /usdt|paypal|crypto|\bton\b|\bgram\b/i.test(x.id + x.labelEn + x.type)), 'no crypto/usdt/paypal/ton exchange products');
-  ok(new Set(PLANS.map(x => x.type)).size === 8, '8 categories incl stars/ai-apps/vpn');
+  ok(new Set(PLANS.map(x => x.type)).size === 9, '9 categories incl mlbb');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   const server = await start();
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 19 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 46 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok((await j('/api/orders')).s === 401, 'unauth orders 401');
   const buyer = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '555', username: 'buyer1' }) });
@@ -117,6 +125,14 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('not a resale shop') && appjs.includes('small, trusted clientele') && appjs.includes('please feel free to look elsewhere'), 'about notice English polite text');
   ok(appjs.includes('goAbout') && (appjs.match(/About Our Store/g) || []).length >= 3, 'about footer links');
   ok(css.includes('.about-card') && css.includes('.about-store'), 'about notice styles');
+  // MLBB order: ID + Server ID recipient, username rejected
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'mlbb-weekly-pass', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb username recipient 400');
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'mlbb-dia-11', recipient: '12345678', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb missing server id 400');
+  const mlbb = await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'mlbb-dia-706', recipient: '12345678 (1234)', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
+  ok(mlbb.s === 201 && mlbb.d.order.price === 40000 && mlbb.d.order.recipient === '12345678 (1234)', 'mlbb guest order with ID+Server');
+  const mlbb2 = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-double-500', recipient: '87654321 4321', paymentMethod: 'wavepay', screenshot: PNG }) });
+  ok(mlbb2.s === 201 && mlbb2.d.order.price === 38400 && mlbb2.d.order.recipient === '87654321 (4321)', 'mlbb telegram order normalized ID (Server)');
+  ok(appjs.includes('mlbb') && appjs.includes('MLBB Diamonds') && appjs.includes('mlbb-id') && appjs.includes('MLBB ID + Server ID'), 'mlbb category + ID field UI');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

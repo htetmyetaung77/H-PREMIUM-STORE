@@ -33,6 +33,33 @@ const PLANS = [
   { id: 'express-vpn', type: 'vpn', icon: '🫥', labelMy: 'Express VPN', labelEn: 'Express VPN', months: 1, price: 3000, noteMy: 'VPN service', noteEn: 'VPN service', search: 'express vpn' },
   { id: 'jp-outline', type: 'vpn', icon: '🇯🇵', labelMy: 'JP Outline VPN', labelEn: 'JP Outline VPN', months: 1, price: 4500, noteMy: 'Japan Outline VPN', noteEn: 'Japan Outline VPN', search: 'jp japan outline vpn' },
   { id: 'sg-outline', type: 'vpn', icon: '🇸🇬', labelMy: 'SG Outline VPN', labelEn: 'SG Outline VPN', months: 1, price: 5500, noteMy: 'Singapore Outline VPN', noteEn: 'Singapore Outline VPN', search: 'sg singapore outline vpn' },
+  { id: 'mlbb-weekly-pass', type: 'mlbb', icon: '🎮', labelMy: 'MLBB Weekly Pass', labelEn: 'MLBB Weekly Pass', months: 1, price: 6800, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends weekly pass diamond dia' },
+  { id: 'mlbb-twilight-pass', type: 'mlbb', icon: '🎮', labelMy: 'MLBB Twilight Pass', labelEn: 'MLBB Twilight Pass', months: 1, price: 35000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends twilight pass diamond dia' },
+  { id: 'mlbb-dia-11', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 11 လုံး', labelEn: 'MLBB 11 Diamonds', months: 1, price: 1200, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 11' },
+  { id: 'mlbb-dia-22', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 22 လုံး', labelEn: 'MLBB 22 Diamonds', months: 1, price: 2000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 22' },
+  { id: 'mlbb-dia-56', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 56 လုံး', labelEn: 'MLBB 56 Diamonds', months: 1, price: 4800, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 56' },
+  { id: 'mlbb-dia-86', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 86 လုံး', labelEn: 'MLBB 86 Diamonds', months: 1, price: 5600, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 86' },
+  { id: 'mlbb-dia-112', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 112 လုံး', labelEn: 'MLBB 112 Diamonds', months: 1, price: 8900, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 112' },
+  { id: 'mlbb-dia-172', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 172 လုံး', labelEn: 'MLBB 172 Diamonds', months: 1, price: 10350, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 172' },
+  { id: 'mlbb-dia-257', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 257 လုံး', labelEn: 'MLBB 257 Diamonds', months: 1, price: 17550, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 257' },
+  { id: 'mlbb-dia-343', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 343 လုံး', labelEn: 'MLBB 343 Diamonds', months: 1, price: 24250, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 343' },
+  { id: 'mlbb-dia-429', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 429 လုံး', labelEn: 'MLBB 429 Diamonds', months: 1, price: 28900, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 429' },
+  { id: 'mlbb-dia-514', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 514 လုံး', labelEn: 'MLBB 514 Diamonds', months: 1, price: 32000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 514' },
+  { id: 'mlbb-dia-600', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 600 လုံး', labelEn: 'MLBB 600 Diamonds', months: 1, price: 39800, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 600' },
+  { id: 'mlbb-dia-706', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 706 လုံး', labelEn: 'MLBB 706 Diamonds', months: 1, price: 40000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 706' },
+  { id: 'mlbb-dia-878', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 878 လုံး', labelEn: 'MLBB 878 Diamonds', months: 1, price: 49900, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 878' },
+  { id: 'mlbb-dia-963', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 963 လုံး', labelEn: 'MLBB 963 Diamonds', months: 1, price: 59000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 963' },
+  { id: 'mlbb-dia-1049', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 1049 လုံး', labelEn: 'MLBB 1049 Diamonds', months: 1, price: 61000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 1049' },
+  { id: 'mlbb-dia-1135', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 1135 လုံး', labelEn: 'MLBB 1135 Diamonds', months: 1, price: 64500, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 1135' },
+  { id: 'mlbb-dia-1412', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 1412 လုံး', labelEn: 'MLBB 1412 Diamonds', months: 1, price: 79200, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 1412' },
+  { id: 'mlbb-dia-2195', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 2195 လုံး', labelEn: 'MLBB 2195 Diamonds', months: 1, price: 132000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 2195' },
+  { id: 'mlbb-dia-3688', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 3688 လုံး', labelEn: 'MLBB 3688 Diamonds', months: 1, price: 206500, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 3688' },
+  { id: 'mlbb-dia-5532', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 5532 လုံး', labelEn: 'MLBB 5532 Diamonds', months: 1, price: 291000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 5532' },
+  { id: 'mlbb-dia-9288', type: 'mlbb', icon: '💎', labelMy: 'MLBB Diamond 9288 လုံး', labelEn: 'MLBB 9288 Diamonds', months: 1, price: 485000, noteMy: 'Mobile Legends · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Mobile Legends · MLBB ID + Server ID required', search: 'mlbb mobile legends diamond dia 9288' },
+  { id: 'mlbb-double-50', type: 'mlbb', icon: '💎', labelMy: 'MLBB Double Diamond 50+50', labelEn: 'MLBB Double Diamonds 50+50', months: 1, price: 4000, noteMy: 'စိန် ၂ ဆ · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Double diamonds · MLBB ID + Server ID required', search: 'mlbb mobile legends double diamond dia 50+50' },
+  { id: 'mlbb-double-150', type: 'mlbb', icon: '💎', labelMy: 'MLBB Double Diamond 150+150', labelEn: 'MLBB Double Diamonds 150+150', months: 1, price: 10000, noteMy: 'စိန် ၂ ဆ · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Double diamonds · MLBB ID + Server ID required', search: 'mlbb mobile legends double diamond dia 150+150' },
+  { id: 'mlbb-double-250', type: 'mlbb', icon: '💎', labelMy: 'MLBB Double Diamond 250+250', labelEn: 'MLBB Double Diamonds 250+250', months: 1, price: 18350, noteMy: 'စိန် ၂ ဆ · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Double diamonds · MLBB ID + Server ID required', search: 'mlbb mobile legends double diamond dia 250+250' },
+  { id: 'mlbb-double-500', type: 'mlbb', icon: '💎', labelMy: 'MLBB Double Diamond 500+500', labelEn: 'MLBB Double Diamonds 500+500', months: 1, price: 38400, noteMy: 'စိန် ၂ ဆ · MLBB ID + Server ID လိုအပ်ပါသည်', noteEn: 'Double diamonds · MLBB ID + Server ID required', search: 'mlbb mobile legends double diamond dia 500+500' },
 ];
 const PAYMENTS = [
   { id: 'kbzpay', name: 'KBZPay', number: '09420236393', accountName: 'MG Htet MYET Aung' },
@@ -228,10 +255,17 @@ const makeOrderCode = () => 'HP-' + crypto.randomBytes(4).toString('hex').toUppe
 function parseOrderInput(b) {
   const plan = PLANS.find(x => x.id === b.planId);
   const payment = PAYMENTS.find(x => x.id === b.paymentMethod);
-  const recipient = String(b.recipient || '').trim().replace(/^@/, '');
   if (!plan) return { error: 'invalid plan' };
   if (!payment) return { error: 'invalid payment method' };
-  if (!/^[A-Za-z0-9_]{3,64}$/.test(recipient)) return { error: 'invalid recipient username' };
+  let recipient;
+  if (plan.type === 'mlbb') {
+    const m = String(b.recipient || '').trim().match(/^(\d{5,15})(?:\s*\(\s*(\d{3,6})\s*\)|\s+(\d{3,6}))$/);
+    if (!m) return { error: 'invalid MLBB ID + Server ID (e.g. 12345678 (1234))' };
+    recipient = `${m[1]} (${m[2] || m[3]})`;
+  } else {
+    recipient = String(b.recipient || '').trim().replace(/^@/, '');
+    if (!/^[A-Za-z0-9_]{3,64}$/.test(recipient)) return { error: 'invalid recipient username' };
+  }
   if (!validScreenshot(b.screenshot)) return { error: 'invalid screenshot (jpeg/png/webp, max ~3MB)' };
   return { plan, payment, recipient };
 }
@@ -325,7 +359,7 @@ async function handler(req, res) {
         recipient: parsed.recipient, paymentMethod: parsed.payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone, orderCode: makeOrderCode(), source: 'web',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(`🛒 New H-Premium WEB order ${order.orderCode}\nPlan: ${parsed.plan.labelEn} — ${parsed.plan.price.toLocaleString()} MMK\nRecipient: @${parsed.recipient}\nPhone: ${phone}\nPayment: ${parsed.payment.name}`).catch(() => {});
+      notifyAdmins(`🛒 New H-Premium WEB order ${order.orderCode}\nPlan: ${parsed.plan.labelEn} — ${parsed.plan.price.toLocaleString()} MMK\nRecipient: ${parsed.plan.type === 'mlbb' ? '🎮 ' + parsed.recipient : '@' + parsed.recipient}\nPhone: ${phone}\nPayment: ${parsed.payment.name}`).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/web/orders/lookup' && req.method === 'POST') {
@@ -352,7 +386,7 @@ async function handler(req, res) {
       const order = code ? await getOrderByCode(code) : null;
       if (!order || !order.phone || normalizePhone(b.phone) !== normalizePhone(order.phone))
         return send(res, 404, { error: 'order not found' });
-      const result = await submitReview(order, b, '@' + order.recipient, null);
+      const result = await submitReview(order, b, /^\d+ \(\d+\)$/.test(order.recipient) ? 'MLBB Player' : '@' + order.recipient, null);
       return send(res, result.code, result.error ? { error: result.error } : { review: result.review });
     }
     // authenticated routes
@@ -372,7 +406,7 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(`🛒 New H-Premium order ${order.id}\nPlan: ${plan.labelEn} — ${plan.price.toLocaleString()} MMK\nRecipient: @${recipient}\nPayment: ${payment.name}\nFrom: @${authUser.username || authUser.id}`).catch(() => {});
+      notifyAdmins(`🛒 New H-Premium order ${order.id}\nPlan: ${plan.labelEn} — ${plan.price.toLocaleString()} MMK\nRecipient: ${plan.type === 'mlbb' ? '🎮 ' + recipient : '@' + recipient}\nPayment: ${payment.name}\nFrom: @${authUser.username || authUser.id}`).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/orders' && req.method === 'GET') {
