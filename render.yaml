@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: h-premium-store
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: ADMIN_TELEGRAM_IDS
+        value: "8927464164"

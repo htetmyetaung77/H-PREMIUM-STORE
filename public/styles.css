@@ -1,0 +1,26 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Myanmar',sans-serif;background:#0b0f1e;color:#eef1ff;padding-bottom:76px}
+.hero{padding:28px 20px 18px;background:radial-gradient(600px 300px at 80% -50px,#7c3aed66,transparent),radial-gradient(500px 260px at 10% 0,#2563eb55,transparent)}
+.hero h1{margin:0;font-size:30px}.hero p{color:#aab3d6;margin:8px 0 0}
+.badge{display:inline-block;background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b55;padding:4px 10px;border-radius:999px;font-size:12px;margin-top:12px}
+main{padding:16px;max-width:640px;margin:0 auto}
+.tabs{display:flex;gap:8px;margin:6px 0 14px}.tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0d;color:#eef1ff;font-weight:600}
+.tabs button.active{background:linear-gradient(135deg,#7c3aed,#2563eb);border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:16px;backdrop-filter:blur(8px)}
+.card .star{font-size:26px}.card h3{margin:8px 0 4px;font-size:16px}.price{color:#fbbf24;font-weight:800;font-size:18px}
+.card button,.primary{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:700;font-size:15px}
+.ghost{background:#ffffff14!important}.danger{background:#dc2626!important}.ok{background:#059669!important}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;border:1px solid #ffffff2a;background:#0f1730;color:#fff;font-size:15px}
+label{font-size:13px;color:#aab3d6}
+.pay{background:#0f1730;border:1px solid #ffffff1f;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.pay button{padding:8px 12px;border-radius:9px;border:0;background:#ffffff1c;color:#fff}
+img.shot{width:100%;border-radius:12px;margin-top:8px}
+.status{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#f59e0b33;color:#fbbf24}
+.status.APPROVED{background:#2563eb33;color:#93c5fd}.status.DELIVERED{background:#05966933;color:#6ee7b7}.status.REJECTED{background:#dc262633;color:#fca5a5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.muted{color:#aab3d6;font-size:13px}
+#bottomnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d1330f2;border-top:1px solid #ffffff1a;padding:8px env(safe-area-inset-bottom)}
+#bottomnav button{flex:1;background:none;border:0;color:#aab3d6;font-size:12px;padding:8px 2px}#bottomnav button.active{color:#fff;font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#1e293b;color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}.empty{text-align:center;color:#aab3d6;padding:36px 10px}
+.lang{float:right;background:#ffffff1c;color:#fff;border:0;border-radius:999px;padding:7px 13px}
+.actions{display:flex;gap:8px}.actions button{flex:1}

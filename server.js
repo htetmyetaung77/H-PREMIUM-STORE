@@ -1,0 +1,280 @@
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const DATABASE_URL = process.env.DATABASE_URL || '';
+const WEBAPP_URL = process.env.WEBAPP_URL || '';
+const SESSION_SECRET = process.env.SESSION_SECRET || BOT_TOKEN || 'dev-only-secret-change-me';
+const ADMIN_IDS = new Set((process.env.ADMIN_TELEGRAM_IDS || '8927464164').split(',').map(s => s.trim()).filter(Boolean));
+const ALLOW_DEV_AUTH = process.env.ALLOW_DEV_AUTH === 'true' && process.env.NODE_ENV !== 'production';
+const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || '';
+
+const PLANS = [
+  { id: 'premium-1m', type: 'premium', labelMy: '၁ လ', labelEn: '1 month', months: 1, price: 26000 },
+  { id: 'premium-45d', type: 'premium', labelMy: '၄၅ ရက်', labelEn: '45 days', months: 1.5, price: 35000 },
+  { id: 'premium-2m', type: 'premium', labelMy: '၂ လ', labelEn: '2 months', months: 2, price: 47000 },
+  { id: 'premium-3m', type: 'premium', labelMy: '၃ လ', labelEn: '3 months', months: 3, price: 72000 },
+  { id: 'premium-6m', type: 'premium', labelMy: '၆ လ', labelEn: '6 months', months: 6, price: 92000 },
+  { id: 'premium-1y', type: 'premium', labelMy: '၁ နှစ်', labelEn: '1 year', months: 12, price: 172000 },
+  { id: 'gift-3m', type: 'gift', labelMy: 'Gift Link ၃ လ', labelEn: 'Gift Link 3 months', months: 3, price: 65000 },
+  { id: 'gift-6m', type: 'gift', labelMy: 'Gift Link ၆ လ', labelEn: 'Gift Link 6 months', months: 6, price: 86000 },
+  { id: 'gift-1y', type: 'gift', labelMy: 'Gift Link ၁ နှစ်', labelEn: 'Gift Link 1 year', months: 12, price: 155000 },
+];
+const PAYMENTS = [
+  { id: 'kbzpay', name: 'KBZPay', number: '09420236393', accountName: 'MG Htet MYET Aung' },
+  { id: 'wavepay', name: 'WavePay', number: '09779944100', accountName: 'Htet Myat Aung' },
+  { id: 'ayapay', name: 'AYA Pay', number: '09779944100', accountName: 'Htet MYET Aung' },
+];
+
+// ---------- storage: Postgres when DATABASE_URL set, else in-memory (dev/test) ----------
+let pool = null;
+const mem = { users: new Map(), orders: [] };
+async function initDb() {
+  if (!DATABASE_URL) return;
+  const { Pool } = require('pg');
+  pool = new Pool({ connectionString: DATABASE_URL, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
+  await pool.query(`CREATE TABLE IF NOT EXISTS store_users(
+    telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT, created_at TIMESTAMPTZ DEFAULT now())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS store_orders(
+    id TEXT PRIMARY KEY, telegram_id TEXT NOT NULL, username TEXT, plan_id TEXT NOT NULL,
+    plan_label TEXT NOT NULL, price INTEGER NOT NULL, recipient TEXT NOT NULL,
+    payment_method TEXT NOT NULL, screenshot TEXT, status TEXT NOT NULL DEFAULT 'PENDING',
+    admin_note TEXT, created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now())`);
+}
+async function upsertUser(u) {
+  if (pool) await pool.query(
+    'INSERT INTO store_users(telegram_id,username,first_name) VALUES($1,$2,$3) ON CONFLICT(telegram_id) DO UPDATE SET username=$2,first_name=$3',
+    [String(u.id), u.username || null, u.first_name || null]);
+  else mem.users.set(String(u.id), u);
+}
+async function createOrder(o) {
+  if (pool) await pool.query(
+    'INSERT INTO store_orders(id,telegram_id,username,plan_id,plan_label,price,recipient,payment_method,screenshot,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+    [o.id, o.telegramId, o.username, o.planId, o.planLabel, o.price, o.recipient, o.paymentMethod, o.screenshot, o.status]);
+  else mem.orders.push(o);
+  return o;
+}
+function rowToOrder(r) {
+  return { id: r.id, telegramId: r.telegram_id, username: r.username, planId: r.plan_id, planLabel: r.plan_label,
+    price: r.price, recipient: r.recipient, paymentMethod: r.payment_method, screenshot: r.screenshot,
+    status: r.status, adminNote: r.admin_note, createdAt: r.created_at, updatedAt: r.updated_at };
+}
+async function listOrders(telegramId) {
+  if (pool) {
+    const q = telegramId
+      ? await pool.query('SELECT * FROM store_orders WHERE telegram_id=$1 ORDER BY created_at DESC LIMIT 100', [telegramId])
+      : await pool.query('SELECT * FROM store_orders ORDER BY created_at DESC LIMIT 200');
+    return q.rows.map(rowToOrder);
+  }
+  return mem.orders.filter(o => !telegramId || o.telegramId === telegramId).slice().reverse();
+}
+async function updateOrderStatus(id, status, note) {
+  if (pool) {
+    const q = await pool.query('UPDATE store_orders SET status=$2,admin_note=$3,updated_at=now() WHERE id=$1 RETURNING *', [id, status, note || null]);
+    return q.rows[0] ? rowToOrder(q.rows[0]) : null;
+  }
+  const o = mem.orders.find(x => x.id === id);
+  if (!o) return null;
+  o.status = status; o.adminNote = note || null; o.updatedAt = new Date().toISOString();
+  return o;
+}
+async function getOrder(id) {
+  if (pool) { const q = await pool.query('SELECT * FROM store_orders WHERE id=$1', [id]); return q.rows[0] ? rowToOrder(q.rows[0]) : null; }
+  return mem.orders.find(x => x.id === id) || null;
+}
+
+// ---------- auth ----------
+function signSession(user) {
+  const payload = Buffer.from(JSON.stringify({ id: String(user.id), username: user.username || null,
+    first_name: user.first_name || null, exp: Date.now() + 7 * 864e5 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function verifySession(token) {
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expect = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return null;
+  try { const u = JSON.parse(Buffer.from(payload, 'base64url').toString()); return u.exp > Date.now() ? u : null; }
+  catch { return null; }
+}
+function validateInitData(initData) {
+  if (!BOT_TOKEN || !initData) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash'); if (!hash) return null;
+  params.delete('hash');
+  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const calc = crypto.createHmac('sha256', secret).update(check).digest('hex');
+  if (!crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hash))) return null;
+  const authDate = Number(params.get('auth_date') || 0);
+  if (!authDate || Date.now() / 1000 - authDate > 86400) return null;
+  try { return JSON.parse(params.get('user') || 'null'); } catch { return null; }
+}
+const isAdmin = u => !!u && ADMIN_IDS.has(String(u.id));
+
+// ---------- helpers ----------
+function send(res, code, body, type) {
+  const data = type ? body : JSON.stringify(body);
+  res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+  res.end(data);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > 6 * 1024 * 1024) { reject(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {}); } catch { reject(new Error('bad json')); } });
+    req.on('error', reject);
+  });
+}
+const rate = new Map();
+function rateLimited(key, limit) {
+  const now = Date.now(); const arr = (rate.get(key) || []).filter(t => now - t < 60000);
+  arr.push(now); rate.set(key, arr); return arr.length > limit;
+}
+function validScreenshot(s) {
+  if (typeof s !== 'string') return false;
+  const m = s.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m || s.length > 4 * 1024 * 1024) return false;
+  const buf = Buffer.from(m[2], 'base64');
+  if (m[1] === 'jpeg') return buf[0] === 0xff && buf[1] === 0xd8;
+  if (m[1] === 'png') return buf.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  return buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP';
+}
+async function telegramApi(method, payload) {
+  if (!BOT_TOKEN) return null;
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    return await r.json();
+  } catch { return null; }
+}
+async function notifyAdmins(text) {
+  for (const id of ADMIN_IDS) await telegramApi('sendMessage', { chat_id: id, text });
+}
+const publicOrder = (o, withScreenshot) => ({ id: o.id, planId: o.planId, planLabel: o.planLabel, price: o.price,
+  recipient: o.recipient, paymentMethod: o.paymentMethod, status: o.status, adminNote: o.adminNote || null,
+  username: o.username || null, telegramId: o.telegramId, createdAt: o.createdAt,
+  screenshot: withScreenshot ? o.screenshot : undefined });
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+
+async function handler(req, res) {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  try {
+    if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
+    if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
+      noteMy: 'Boost အပြည့်ပါ၊ အာမခံပါသည်', noteEn: 'Full boost included, warranty covered', devAuth: ALLOW_DEV_AUTH });
+    if (p === '/api/auth/telegram' && req.method === 'POST') {
+      const { initData } = await readBody(req);
+      const user = validateInitData(initData);
+      if (!user) return send(res, 401, { error: 'invalid telegram auth' });
+      await upsertUser(user);
+      return send(res, 200, { token: signSession(user), user: { id: String(user.id), username: user.username || null, firstName: user.first_name || null, isAdmin: isAdmin(user) } });
+    }
+    if (p === '/api/auth/dev' && req.method === 'POST') {
+      if (!ALLOW_DEV_AUTH) return send(res, 403, { error: 'dev auth disabled' });
+      const b = await readBody(req);
+      const user = { id: String(b.id || '1001'), username: b.username || 'devuser', first_name: b.firstName || 'Dev' };
+      await upsertUser(user);
+      return send(res, 200, { token: signSession(user), user: { id: user.id, username: user.username, firstName: user.first_name, isAdmin: isAdmin(user) } });
+    }
+    if (p === '/telegram/webhook' && req.method === 'POST') {
+      if (WEBHOOK_SECRET && req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET) return send(res, 401, { error: 'bad secret' });
+      const update = await readBody(req);
+      const msg = update.message;
+      if (msg && typeof msg.text === 'string' && msg.text.startsWith('/start')) {
+        const payload = { chat_id: msg.chat.id,
+          text: '⭐ H-Premium Store မှ ကြိုဆိုပါတယ်!\nTelegram Premium ကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium safely.' };
+        if (WEBAPP_URL) payload.reply_markup = { inline_keyboard: [[{ text: '🛒 Open Store', web_app: { url: WEBAPP_URL } }]] };
+        await telegramApi('sendMessage', payload);
+      }
+      return send(res, 200, { ok: true });
+    }
+    // authenticated routes
+    const authUser = verifySession((req.headers.authorization || '').replace(/^Bearer /, ''));
+    if (p.startsWith('/api/orders') || p.startsWith('/api/admin') || p === '/api/me') {
+      if (!authUser) return send(res, 401, { error: 'unauthorized' });
+    }
+    if (p === '/api/me') return send(res, 200, { id: authUser.id, username: authUser.username, firstName: authUser.first_name, isAdmin: isAdmin(authUser) });
+    if (p === '/api/orders' && req.method === 'POST') {
+      if (rateLimited('order:' + authUser.id, 10)) return send(res, 429, { error: 'too many orders' });
+      const b = await readBody(req);
+      const plan = PLANS.find(x => x.id === b.planId);
+      const payment = PAYMENTS.find(x => x.id === b.paymentMethod);
+      const recipient = String(b.recipient || '').trim().replace(/^@/, '');
+      if (!plan) return send(res, 400, { error: 'invalid plan' });
+      if (!payment) return send(res, 400, { error: 'invalid payment method' });
+      if (!/^[A-Za-z0-9_]{3,64}$/.test(recipient)) return send(res, 400, { error: 'invalid recipient username' });
+      if (!validScreenshot(b.screenshot)) return send(res, 400, { error: 'invalid screenshot (jpeg/png/webp, max ~3MB)' });
+      const order = await createOrder({ id: 'ord_' + crypto.randomBytes(6).toString('hex'), telegramId: String(authUser.id),
+        username: authUser.username || null, planId: plan.id, planLabel: plan.labelEn, price: plan.price,
+        recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+      notifyAdmins(`🛒 New H-Premium order ${order.id}\nPlan: ${plan.labelEn} — ${plan.price.toLocaleString()} MMK\nRecipient: @${recipient}\nPayment: ${payment.name}\nFrom: @${authUser.username || authUser.id}`).catch(() => {});
+      return send(res, 201, { order: publicOrder(order) });
+    }
+    if (p === '/api/orders' && req.method === 'GET') {
+      const orders = await listOrders(String(authUser.id));
+      return send(res, 200, { orders: orders.map(o => publicOrder(o)) });
+    }
+    if (p.startsWith('/api/admin')) {
+      if (!isAdmin(authUser)) return send(res, 403, { error: 'admin only' });
+      if (p === '/api/admin/orders' && req.method === 'GET') {
+        const orders = await listOrders(null);
+        return send(res, 200, { orders: orders.map(o => publicOrder(o, true)),
+          stats: { total: orders.length, pending: orders.filter(o => o.status === 'PENDING').length,
+            approved: orders.filter(o => o.status === 'APPROVED').length, delivered: orders.filter(o => o.status === 'DELIVERED').length,
+            revenueDelivered: orders.filter(o => o.status === 'DELIVERED').reduce((s, o) => s + o.price, 0) } });
+      }
+      const m = p.match(/^\/api\/admin\/orders\/([\w-]+)\/status$/);
+      if (m && req.method === 'POST') {
+        const b = await readBody(req);
+        const order = await getOrder(m[1]);
+        if (!order) return send(res, 404, { error: 'order not found' });
+        const allowed = { PENDING: ['APPROVED', 'REJECTED'], APPROVED: ['DELIVERED', 'REJECTED'], REJECTED: [], DELIVERED: [] };
+        if (!allowed[order.status].includes(b.status)) return send(res, 400, { error: `cannot move ${order.status} -> ${b.status}` });
+        const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
+        telegramApi('sendMessage', { chat_id: order.telegramId,
+          text: `⭐ H-Premium Store\nOrder ${order.id} (${order.planLabel}): ${b.status}${b.note ? '\n' + b.note : ''}` }).catch(() => {});
+        return send(res, 200, { order: publicOrder(updated, true) });
+      }
+    }
+    if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+    // static
+    const file = p === '/' ? 'index.html' : p.slice(1);
+    const full = path.join(__dirname, 'public', path.normalize(file));
+    if (!full.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(full) || fs.statSync(full).isDirectory())
+      return send(res, 404, 'not found', 'text/plain');
+    return send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || 'application/octet-stream');
+  } catch (e) {
+    if (e.message === 'too large') return send(res, 413, { error: 'payload too large' });
+    console.error('error', e.message);
+    return send(res, 500, { error: 'server error' });
+  }
+}
+
+async function start() {
+  await initDb();
+  const server = http.createServer(handler);
+  await new Promise(r => server.listen(PORT, r));
+  console.log(`H-Premium Store listening on ${PORT} db=${!!pool}`);
+  if (BOT_TOKEN && WEBAPP_URL) {
+    const wh = { url: WEBAPP_URL.replace(/\/$/, '') + '/telegram/webhook' };
+    if (WEBHOOK_SECRET) wh.secret_token = WEBHOOK_SECRET;
+    await telegramApi('setWebhook', wh);
+    await telegramApi('setChatMenuButton', { menu_button: { type: 'web_app', text: '🛒 Store', web_app: { url: WEBAPP_URL } } });
+    await telegramApi('setMyCommands', [{ command: 'start', description: 'Open H-Premium Store' }]);
+    await telegramApi('setMyDescription', { description: '⭐ H-Premium Store — Telegram Premium ကို စိတ်ချစွာ ဝယ်ယူပါ။ 1 လ မှ 1 နှစ် အထိ၊ Gift Link လည်း ရပါတယ်။ Boost အပြည့်ပါ၊ အာမခံပါသည်။ ဆက်သွယ်ရန် @player00h' });
+    await telegramApi('setMyShortDescription', { short_description: '⭐ Telegram Premium Store — Boost အပြည့်ပါ၊ အာမခံပါသည်' });
+    console.log('bot webhook + menu configured');
+  }
+  return server;
+}
+if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
+module.exports = { start, PLANS, PAYMENTS, validateInitData };
