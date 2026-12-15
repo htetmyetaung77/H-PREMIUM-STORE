@@ -71,6 +71,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('stars') && appjs.includes('ai-apps') && appjs.includes('vpn') && appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
+  ok(appjs.includes('အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ') && appjs.includes('https://t.me/player00h'), 'contact banner other services');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
