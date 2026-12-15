@@ -276,3 +276,7 @@ footer a{color:var(--gold-2)}
 #bottomnav button.center .ic{border-color:#041830}
 #toast{background:#0a2a4d;border:1px solid rgba(255,211,77,.45)}
 ::selection{background:rgba(245,179,1,.45)}
+/* other services: contact-only cards (no price / cart) */
+.contact-card .contact-visual{cursor:default;background:linear-gradient(150deg,#eef6ff,#d9ebff)}
+.contact-card h3{cursor:default}
+.contact-btn{display:block;text-align:center;text-decoration:none;margin-top:auto;padding:12px 8px;font-size:14px;border-radius:13px}

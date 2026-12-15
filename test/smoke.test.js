@@ -72,6 +72,11 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok(appjs.includes('အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ') && appjs.includes('https://t.me/player00h'), 'contact banner other services');
+  ok(appjs.includes('အခြား Service များ') && appjs.includes('other-services') && appjs.includes('CONTACT_SERVICES'), 'other services category section');
+  ok(['USDT အဝယ်','PayPal အဝယ်','TON (GRAM) အဝယ်','Telegram Stars အဝယ်','Telegram Account','TikTok Like / View Service','Telegram Member Service'].every(x => appjs.includes(x)), 'contact-only service names listed');
+  const contactBlock = appjs.slice(appjs.indexOf('const CONTACT_SERVICES'), appjs.indexOf('function contactServicesSection'));
+  ok(appjs.includes('CONTACT ONLY') && appjs.includes('ဆက်သွယ်ရန်') && !/price|addToCart|MMK/.test(contactBlock), 'contact-only cards: contact button, no price/cart');
+  ok(css.includes('.contact-card') && css.includes('.contact-btn'), 'contact-only card styles');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

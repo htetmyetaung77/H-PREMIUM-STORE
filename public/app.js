@@ -14,7 +14,7 @@ const T = {
   my: {
     searchPh: 'ရှာရန်… (ဥပမာ VIP, Stars, Gemini, VPN)', search: 'ရှာ',
     sub: 'MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -42,12 +42,12 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။',
   },
   en: {
     searchPh: 'Search… (e.g. VIP, Stars, Gemini, VPN)', search: 'Search',
     sub: 'Buy MMK VIP, RP Service, Premium MMK/USD and Gift Plans safely with Myanmar payments.',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', all: 'All', priceNote: 'Prices may change',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -75,7 +75,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.',
   },
 };
 const t = k => T[lang][k];
@@ -86,7 +86,7 @@ const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
 const CATS = [
   ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
   ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
-  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'],
+  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['other-services', '💬', 'other-services'],
 ];
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
@@ -195,6 +195,41 @@ function planCard(p, i) {
 const gridOrEmpty = plans => plans.length
   ? `<div class="grid">${plans.map(planCard).join('')}</div>`
   : `<div class="empty"><span class="ic">🔍</span>${t('noResults')}<br><span class="muted">${t('noResultsSub')}</span></div>`;
+// ---------- OTHER SERVICES (contact-only: names only, no prices, no cart/order) ----------
+const CONTACT_SERVICES = [
+  { icon: '💵', my: 'USDT အဝယ်', en: 'Buy USDT' },
+  { icon: '💵', my: 'PayPal အဝယ်', en: 'Buy PayPal' },
+  { icon: '🪙', my: 'TON (GRAM) အဝယ်', en: 'Buy TON (GRAM)' },
+  { icon: '⭐', my: 'Telegram Stars အဝယ်', en: 'Buy Telegram Stars' },
+  { icon: '📱', my: 'Telegram Account', en: 'Telegram Account' },
+  { icon: '📱', my: 'TikTok Like / View Service', en: 'TikTok Like / View Service' },
+  { icon: '👥', my: 'Telegram Member Service', en: 'Telegram Member Service' },
+];
+function contactServiceCard(svc, i) {
+  const name = lang === 'my' ? svc.my : svc.en;
+  return `<div class="card contact-card" style="animation-delay:${i * 60}ms">
+    <span class="ribbon violet">CONTACT ONLY</span>
+    <div class="visual contact-visual">${svc.icon}</div>
+    <div class="body">
+      <h3>${svc.icon} ${esc(name)}</h3>
+      <div class="boostline">${t('contactOnly')}</div>
+      <a class="btn contact-btn" href="https://t.me/player00h" target="_blank" rel="noopener">💬 ${t('contact')}</a>
+    </div>
+  </div>`;
+}
+function filteredContactServices() {
+  if (!query) return CONTACT_SERVICES;
+  const q = query.toLowerCase();
+  return CONTACT_SERVICES.filter(svc => (svc.my + ' ' + svc.en).toLowerCase().includes(q));
+}
+function contactServicesSection() {
+  const svcs = filteredContactServices();
+  if (!svcs.length) return '';
+  return `<section class="sec">
+    <div class="sec-head"><div><h2>💬 ${t('other-services')}</h2><p class="sub">${t('contactOnlySub')}</p></div></div>
+    <div class="grid">${svcs.map(contactServiceCard).join('')}</div>
+  </section>`;
+}
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
   const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
@@ -227,12 +262,7 @@ function renderHome() {
     <p>${t('promoSub')}</p>
     <button class="shopnow" onclick="setCategory('mmk-vip')">${t('explore')} <span class="arr">→</span></button>
   </section>
-  <section class="promo">
-    <span class="bigstar">💬</span>
-    <div class="eyebrow">CONTACT</div>
-    <h2>${t('otherServices')}</h2>
-    <a class="shopnow" href="https://t.me/player00h" target="_blank" rel="noopener" style="text-decoration:none">${t('contactBtn')} <span class="arr">→</span></a>
-  </section>
+  ${contactServicesSection()}
   <section class="sec">
     <h2>${t('how')}</h2><p class="sub">${t('howSub')}</p>
     <div class="steps">
@@ -247,17 +277,24 @@ function renderHome() {
 }
 // ---------- PRODUCT LIST (wireframe: search, filter chips, 2-col grid) ----------
 function renderList() {
-  const plans = filteredPlans();
+  const contactOnly = filter === 'other-services';
+  const plans = contactOnly ? [] : filteredPlans();
+  const svcs = contactOnly || filter === 'all' ? filteredContactServices() : [];
+  const count = contactOnly ? svcs.length : plans.length;
   const chips = [['all', t('all')], ...CATS.map(([c, ic, key]) => [c, ic + ' ' + t(key)])];
   return `<main class="wrap">
   ${searchBar('list-search')}
   <section class="sec" style="margin-top:22px">
-    <div class="sec-head"><div><h2>${t('productList')}</h2>
-    <p class="sub">${plans.length} ${t('results')}${query ? ` · “${esc(query)}”` : ''}</p></div></div>
+    <div class="sec-head"><div><h2>${contactOnly ? '💬 ' + t('other-services') : t('productList')}</h2>
+    <p class="sub">${count} ${t('results')}${query ? ` · “${esc(query)}”` : ''}${contactOnly ? ' · ' + t('contactOnlySub') : ''}</p></div></div>
     <div class="chips">${chips.map(([f, l]) =>
       `<button class="chip ${filter === f ? 'active' : ''}" onclick="setFilter('${f}')">${l}</button>`).join('')}</div>
-    ${gridOrEmpty(plans)}
+    ${contactOnly
+      ? (svcs.length ? `<div class="grid">${svcs.map(contactServiceCard).join('')}</div>`
+        : `<div class="empty"><span class="ic">🔍</span>${t('noResults')}<br><span class="muted">${t('noResultsSub')}</span></div>`)
+      : gridOrEmpty(plans)}
   </section>
+  ${!contactOnly && filter === 'all' ? contactServicesSection() : ''}
   <footer>${t('footer')}</footer>
   </main>`;
 }
