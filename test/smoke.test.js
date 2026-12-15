@@ -55,6 +55,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(home2.includes('Web') || home2.includes('og:title'), 'homepage meta');
   const appjs = await (await fetch(base + '/app.js')).text();
   ok(appjs.includes('/api/web/orders') && appjs.includes('lookup'), 'app.js guest flow');
+  ok(appjs.includes('renderHome') && appjs.includes('renderList') && appjs.includes('renderDetail') && appjs.includes('renderCart') && appjs.includes('renderSuccess'), 'wireframe views home/list/detail/cart/confirmation');
+  ok(appjs.includes('addToCart') && appjs.includes("localStorage.getItem('cart')"), 'client cart state');
+  const css = await (await fetch(base + '/styles.css')).text();
+  ok(css.includes('.cats') && css.includes('.checkwrap') && css.includes('#229ed9'), 'wireframe styles categories/check/blue');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

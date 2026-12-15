@@ -1,68 +1,88 @@
 'use strict';
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!(tg && tg.initData);
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#070b1d'); tg.setBackgroundColor('#070b1d'); } catch (e) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#ffffff'); tg.setBackgroundColor('#f3f7fc'); } catch (e) {} }
 let lang = localStorage.getItem('lang') || 'my';
 let token = sessionStorage.getItem('token') || '';
-let me = null, config = null, view = 'home', tab = 'premium', selectedPlan = null, screenshot = '', payMethod = 'kbzpay', lastOrder = null, submitting = false;
+let me = null, config = null, view = 'home', category = 'premium', filter = 'all', query = '';
+let detailPlan = null, screenshot = '', payMethod = 'kbzpay', lastOrders = [], submitting = false;
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch (e) { cart = []; }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = {
   my: {
+    searchPh: 'Premium plan ရှာရန်… (ဥပမာ 3 လ, gift)', search: 'ရှာ',
     sub: 'Telegram Premium ကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ၊ မြန်ဆန်စွာ ဝယ်ယူနိုင်ပါပြီ။ Boost အပြည့်ပါပြီး အာမခံချက်လည်း ရှိပါတယ်။',
-    premium: '⭐ Premium', gift: '🎁 Gift Link', buy: 'ဝယ်ယူမယ်', home: 'ပင်မ', orders: 'အော်ဒါများ', admin: 'Admin',
-    plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ',
-    popular: '🔥 အရောင်းရဆုံး', best: '💎 အတန်ဆုံး', perMonth: 'တစ်လ', save: 'သက်သာ',
-    f1: 'Boost အပြည့်ပါ', f2: 'အာမခံပါသည်', f3: 'မြန်ဆန်စွာ ပို့ပေးသည်',
+    premium: 'Premium', gift: 'Gift Link', stories: 'Stories', boost: 'Boost', all: 'အားလုံး',
+    buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
+    home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
+    plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
+    categories: 'အမျိုးအစားများ', productList: 'Product များ', results: 'ခု တွေ့ရှိသည်',
+    popular: '🔥 အရောင်းရဆုံး', best: '💎 အတန်ဆုံး', perMonth: 'တစ်လ', duration: 'သက်တမ်း ရွေးပါ',
+    f1: 'Boost အပြည့်ပါ', f2: 'အာမခံပါသည်', f3: 'မြန်ဆန်စွာ ပို့ပေးသည်', f4: 'Stories limit မရှိ တင်နိုင်သည်',
     how: 'ဘယ်လိုဝယ်ရမလဲ?', howSub: 'အဆင့် ၃ ဆင့်တည်းနဲ့ ပြီးပါပြီ',
-    s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Premium သက်တမ်းကို ရွေးချယ်ပါ။',
+    s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Premium သက်တမ်းကို ရွေးပြီး Cart ထဲ ထည့်ပါ။',
     s2t: 'ငွေလွှဲပါ', s2p: 'KBZPay / WavePay / AYA Pay နဲ့ လွှဲပြီး Screenshot တင်ပါ။',
     s3t: 'Premium ရယူပါ', s3p: 'စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ကို ချက်ချင်း ထည့်ပေးပါမယ်။',
     recipient: 'Premium ရမည့်သူ Telegram Username', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
     payMethod: 'ငွေပေးချေနည်း ရွေးပါ', shot: 'ငွေလွှဲ Screenshot တင်ပါ', shotHint: 'ပုံကို နှိပ်ပြီး ရွေးပါ (JPEG / PNG / WebP, အများဆုံး 3MB)',
-    submit: 'အော်ဒါ အတည်ပြုမယ်', copy: 'Copy', copied: 'Copy ပြီးပြီ ✅',
+    checkout: 'Checkout', submit: 'အော်ဒါ အတည်ပြုမယ်', copy: 'Copy', copied: 'Copy ပြီးပြီ ✅',
+    cartTitle: '🛒 Product Cart', cartEmpty: 'Cart ထဲမှာ ဘာမှ မရှိသေးပါ', cartEmptySub: 'ကြိုက်တဲ့ Premium plan ကို ရွေးပြီး Cart ထဲ ထည့်လိုက်ပါ ⭐',
+    remove: 'ဖယ်ရှားမယ်', subtotal: 'စုစုပေါင်း', total: 'ပေးချေရမည့်ပမာဏ', items: 'ပစ္စည်း',
     noOrders: 'အော်ဒါ မရှိသေးပါ', noOrdersSub: 'ပထမဆုံး Premium ကို ယနေ့ပဲ ဝယ်ယူလိုက်ပါ ⭐',
-    total: 'ပေးချေရမည့်ပမာဏ', needShot: 'Screenshot တင်ပေးပါ', needUser: 'Username ထည့်ပေးပါ', needPhone: 'ဖုန်းနံပါတ် မှန်ကန်စွာ ထည့်ပေးပါ (09...)',
+    noResults: 'ရှာဖွေမှုနဲ့ ကိုက်ညီတာ မတွေ့ပါ', noResultsSub: 'အခြား စာလုံးနဲ့ ပြန်ရှာကြည့်ပါ',
+    needShot: 'Screenshot တင်ပေးပါ', needUser: 'Username ထည့်ပေးပါ', needPhone: 'ဖုန်းနံပါတ် မှန်ကန်စွာ ထည့်ပေးပါ (09...)',
     contact: 'ဆက်သွယ်ရန်', back: 'နောက်သို့', accountName: 'အကောင့်အမည်',
     track: 'အော်ဒါ စစ်ဆေးရန်', trackSub: 'Order Code နဲ့ ဖုန်းနံပါတ် ထည့်ပြီး အခြေအနေ ကြည့်နိုင်ပါတယ်',
     orderCode: 'Order Code (ဥပမာ HP-1A2B3C4D)', check: 'စစ်ဆေးမယ်', notFound: 'အော်ဒါ မတွေ့ပါ။ Code နဲ့ ဖုန်းနံပါတ် ပြန်စစ်ပါ',
-    successT: 'အော်ဒါ တင်ပြီးပါပြီ! 🎉', successP: 'ငွေလွှဲကို စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ထည့်ပေးပါမယ်။ ဒီ Order Code ကို သိမ်းထားပါ — အခြေအနေ စစ်ဖို့ လိုပါတယ်။',
-    viewOrders: 'အော်ဒါ အခြေအနေ ကြည့်မယ်', continueShop: 'ဆက်ကြည့်မယ်',
+    successT: 'အော်ဒါ တင်ပြီးပါပြီ!', successP: 'ငွေလွှဲကို စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ထည့်ပေးပါမယ်။ ဒီ Order Code ကို သိမ်းထားပါ — အခြေအနေ စစ်ဖို့ လိုပါတယ်။',
+    viewOrders: 'အော်ဒါ အခြေအနေ ကြည့်မယ်', continueShop: 'ဆက်ဝယ်မယ်',
     webBadge: '🌐 Web မှ တိုက်ရိုက်ဝယ်နိုင်ပြီ', tgBadge: '⭐ Boost အပြည့် · အာမခံပါ',
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
-    fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ',
-    footer: 'Creator by HTET MYET AUNG',
+    fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်',
   },
   en: {
+    searchPh: 'Search Premium plans… (e.g. 3 months, gift)', search: 'Search',
     sub: 'Buy Telegram Premium safely and quickly with Myanmar payments. Full boost included, warranty covered.',
-    premium: '⭐ Premium', gift: '🎁 Gift Link', buy: 'Buy now', home: 'Home', orders: 'My Orders', admin: 'Admin',
-    plans: 'Pricing', plansSub: 'Choose the plan that fits you',
-    popular: '🔥 MOST POPULAR', best: '💎 BEST VALUE', perMonth: '/ month', save: 'save',
-    f1: 'Full boost included', f2: 'Warranty covered', f3: 'Fast delivery',
+    premium: 'Premium', gift: 'Gift Link', stories: 'Stories', boost: 'Boost', all: 'All',
+    buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
+    home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'My Orders', admin: 'Admin',
+    plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
+    categories: 'Categories', productList: 'Products', results: 'found',
+    popular: '🔥 MOST POPULAR', best: '💎 BEST VALUE', perMonth: '/ month', duration: 'Choose duration',
+    f1: 'Full boost included', f2: 'Warranty covered', f3: 'Fast delivery', f4: 'Unlimited Stories',
     how: 'How to buy?', howSub: 'Just 3 simple steps',
-    s1t: 'Choose a plan', s1p: 'Pick the Premium duration you want.',
+    s1t: 'Choose a plan', s1p: 'Pick the Premium duration you want and add it to cart.',
     s2t: 'Pay & upload', s2p: 'Pay via KBZPay / WavePay / AYA Pay and upload the screenshot.',
     s3t: 'Get Premium', s3p: 'Once verified, Premium is activated right away.',
     recipient: 'Recipient Telegram username', phone: 'Phone number (for order tracking)',
     payMethod: 'Choose payment method', shot: 'Upload payment screenshot', shotHint: 'Tap to choose an image (JPEG / PNG / WebP, max 3MB)',
-    submit: 'Place order', copy: 'Copy', copied: 'Copied ✅',
+    checkout: 'Checkout', submit: 'Place order', copy: 'Copy', copied: 'Copied ✅',
+    cartTitle: '🛒 Product Cart', cartEmpty: 'Your cart is empty', cartEmptySub: 'Pick a Premium plan and add it to your cart ⭐',
+    remove: 'Remove', subtotal: 'Subtotal', total: 'Total to pay', items: 'items',
     noOrders: 'No orders yet', noOrdersSub: 'Get your first Premium today ⭐',
-    total: 'Total to pay', needShot: 'Please upload screenshot', needUser: 'Enter username', needPhone: 'Enter a valid phone number (09...)',
+    noResults: 'No matching plans', noResultsSub: 'Try a different search',
+    needShot: 'Please upload screenshot', needUser: 'Enter username', needPhone: 'Enter a valid phone number (09...)',
     contact: 'Contact', back: 'Back', accountName: 'Account name',
     track: 'Track your order', trackSub: 'Enter your order code and phone number to check status',
     orderCode: 'Order code (e.g. HP-1A2B3C4D)', check: 'Check status', notFound: 'Order not found. Check code and phone',
-    successT: 'Order placed! 🎉', successP: 'Once payment is verified, Premium will be activated. Keep this order code to track your order.',
+    successT: 'Order placed!', successP: 'Once payment is verified, Premium will be activated. Keep this order code to track your order.',
     viewOrders: 'View order status', continueShop: 'Continue shopping',
     webBadge: '🌐 Order directly from the web', tgBadge: '⭐ Full boost · Warranty',
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
-    fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order',
-    footer: 'Creator by HTET MYET AUNG',
+    fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
+    detailSub: 'A plan with the full Telegram Premium experience',
   },
 };
 const t = k => T[lang][k];
 const BADGES = { 'premium-3m': 'popular', 'premium-1y': 'best', 'gift-6m': 'popular', 'gift-1y': 'best' };
+const CATS = [
+  ['premium', '⭐', 'premium'], ['gift', '🎁', 'gift'], ['stories', '📸', 'stories'], ['boost', '🚀', 'boost'],
+];
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
@@ -80,57 +100,120 @@ async function login() {
     const d = await api('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '1001', username: 'devuser' }) });
     token = d.token; me = d.user; sessionStorage.setItem('token', token); return;
   }
-  me = null; // web guest mode
+  me = null;
 }
+// ---------- cart ----------
+const planById = id => config.plans.find(p => p.id === id);
+const cartCount = () => cart.reduce((s, i) => s + i.qty, 0);
+const cartTotal = () => cart.reduce((s, i) => { const p = planById(i.planId); return s + (p ? p.price * i.qty : 0); }, 0);
+function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
+window.addToCart = (id, goCart) => {
+  const found = cart.find(i => i.planId === id);
+  if (found) found.qty = Math.min(found.qty + 1, 10); else cart.push({ planId: id, qty: 1 });
+  saveCart();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  if (goCart) { view = 'cart'; window.scrollTo(0, 0); render(); }
+  else { toast(t('added')); chrome(); }
+};
+window.setQty = (id, delta) => {
+  const item = cart.find(i => i.planId === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.planId !== id);
+  if (item.qty > 10) item.qty = 10;
+  saveCart(); render();
+};
+window.removeFromCart = id => { cart = cart.filter(i => i.planId !== id); saveCart(); render(); };
+// ---------- chrome / nav ----------
 function navItems() {
-  const items = [['home', '🏠', t('home')], ['orders', '🧾', t('orders')]];
+  const items = [['home', '🏠', t('home')], ['list', '🛍️', t('shop')], ['cart', '🛒', t('cart')], ['orders', '🧾', t('orders')]];
   if (me && me.isAdmin) items.push(['admin', '👑', t('admin')]);
   return items;
 }
+const navActive = v => view === v || (v === 'list' && view === 'detail') || (v === 'cart' && view === 'success');
 function chrome() {
+  const n = cartCount();
   $('#topbar').innerHTML = `<div class="topin">
     <a class="logo" href="#" onclick="go('home');return false"><span class="mark">⭐</span>
     <span>H-Premium Store<small>${inTelegram ? 'Telegram Mini App' : 'Web App'}</small></span></a>
-    <nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${view === v ? 'active' : ''}" onclick="go('${v}')">${ic} ${l}</button>`).join('')}</nav>
+    <nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${v}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>
+    <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>
     <button class="lang" onclick="toggleLang()">${lang === 'my' ? 'EN' : 'မြန်မာ'}</button></div>`;
   $('#bottomnav').innerHTML = navItems().map(([v, ic, l]) =>
-    `<button class="${view === v || (v === 'home' && view === 'order') ? 'active' : ''}" onclick="go('${v}')"><span class="ic">${ic}</span>${l}</button>`).join('');
+    `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${v}')"><span class="ic">${ic}</span>${l}${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
 }
 window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); };
 window.go = v => { view = v; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); };
-window.setTab = v => { tab = v; render(); };
 window.copyText = async s => { try { await navigator.clipboard.writeText(s); } catch (e) {} toast(t('copied')); };
-
+window.setCategory = c => { category = c; filter = c === 'gift' ? 'gift' : 'premium'; view = 'list'; window.scrollTo(0, 0); render(); };
+window.setFilter = f => { filter = f; render(); };
+window.doSearch = fromId => {
+  const el = document.getElementById(fromId);
+  query = el ? el.value.trim() : '';
+  view = 'list'; window.scrollTo(0, 0); render();
+};
+function searchBar(id) {
+  return `<div class="searchbar"><span class="ic">🔍</span>
+    <input id="${id}" placeholder="${t('searchPh')}" value="${esc(query)}" autocomplete="off"
+      onkeydown="if(event.key==='Enter')doSearch('${id}')">
+    <button class="go-btn" onclick="doSearch('${id}')">${t('search')}</button></div>`;
+}
+function filteredPlans() {
+  let plans = config.plans.slice();
+  if (filter !== 'all') plans = plans.filter(p => p.type === filter);
+  if (query) {
+    const q = query.toLowerCase();
+    plans = plans.filter(p => (p.labelMy + ' ' + p.labelEn + ' ' + p.type + ' ' + p.price).toLowerCase().includes(q));
+  }
+  return plans;
+}
+// ---------- product card ----------
 function planCard(p, i) {
   const badge = BADGES[p.id];
   const per = Math.round(p.price / p.months);
-  return `<div class="card ${badge ? 'featured' : ''}" style="animation-delay:${i * 70}ms">
+  const label = lang === 'my' ? p.labelMy : p.labelEn;
+  return `<div class="card ${p.type === 'gift' ? 'gift' : ''}" style="animation-delay:${i * 60}ms">
     ${badge ? `<span class="ribbon ${badge === 'best' ? 'violet' : ''}">${t(badge)}</span>` : ''}
-    <div class="star">${p.type === 'gift' ? '🎁' : '⭐'}</div>
-    <h3>${esc(lang === 'my' ? p.labelMy : p.labelEn)}</h3>
-    <div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>
-    <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
-    <ul class="feats"><li>${t('f1')}</li><li>${t('f2')}</li><li>${t('f3')}</li></ul>
-    <button class="btn ${badge ? '' : 'violet'}" onclick="openOrder('${p.id}')">${t('buy')} →</button>
+    <div class="visual" onclick="openDetail('${p.id}')">${p.type === 'gift' ? '🎁' : '⭐'}<span class="dur">${esc(label)}</span></div>
+    <div class="body">
+      <h3 onclick="openDetail('${p.id}')">${p.type === 'gift' ? '🎁' : '⭐'} ${esc(label)}</h3>
+      <div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>
+      <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
+      <ul class="feats"><li>${t('f1')}</li><li>${t('f2')}</li><li>${t('f3')}</li></ul>
+      <div class="acts">
+        <button class="btn add" onclick="addToCart('${p.id}')" aria-label="add to cart">🛒</button>
+        <button class="btn" onclick="openDetail('${p.id}')">${t('buy')} →</button>
+      </div>
+    </div>
   </div>`;
 }
+const gridOrEmpty = plans => plans.length
+  ? `<div class="grid">${plans.map(planCard).join('')}</div>`
+  : `<div class="empty"><span class="ic">🔍</span>${t('noResults')}<br><span class="muted">${t('noResultsSub')}</span></div>`;
+// ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
-  const plans = config.plans.filter(p => p.type === tab);
+  const plans = config.plans.filter(p => p.type === 'premium');
   return `<main class="wrap">
+  ${searchBar('home-search')}
   <section class="hero">
     <span class="bigstar">⭐</span>
     <h1>H-<span class="gold">Premium</span> Store</h1>
     <p>${t('sub')}</p>
-    <div class="pills"><span class="pill">${t('tgBadge')}</span><span class="pill blue">${t('webBadge')}</span>
-    <span class="pill blue">KBZPay · WavePay · AYA Pay</span></div>
-    <div class="hero-cta"><button class="btn auto" onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})">⭐ ${t('plans')}</button>
+    <div class="pills"><span class="pill">${t('tgBadge')}</span><span class="pill">${t('webBadge')}</span>
+    <span class="pill">KBZPay · WavePay · AYA Pay</span></div>
+    <div class="hero-cta"><button class="btn auto gold" onclick="go('list')">⭐ ${t('plans')}</button>
     <button class="btn auto ghost" onclick="go('orders')">🧾 ${t('track')}</button></div>
   </section>
-  <section class="sec" id="plans">
-    <h2>${t('plans')}</h2><p class="sub">${t('plansSub')}</p>
-    <div class="tabs"><button class="${tab === 'premium' ? 'active' : ''}" onclick="setTab('premium')">${t('premium')}</button>
-    <button class="${tab === 'gift' ? 'active' : ''}" onclick="setTab('gift')">${t('gift')}</button></div>
-    <div class="grid">${plans.map(planCard).join('')}</div>
+  <section class="sec">
+    <div class="sec-head"><div><h2>${t('categories')}</h2></div></div>
+    <div class="cats">${CATS.map(([c, ic, key]) =>
+      `<button class="cat ${category === c ? 'active' : ''}" onclick="setCategory('${c}')">
+        <span class="circle">${ic}</span>${t(key)}</button>`).join('')}</div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><div><h2>${t('plans')}</h2><p class="sub">${t('plansSub')}</p></div>
+    <button class="seeall" onclick="setFilter('all');go('list')">${t('seeAll')}</button></div>
+    ${gridOrEmpty(plans)}
   </section>
   <section class="sec">
     <h2>${t('how')}</h2><p class="sub">${t('howSub')}</p>
@@ -143,38 +226,130 @@ function renderHome() {
   <footer>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
   </main>`;
 }
-window.openOrder = id => { selectedPlan = config.plans.find(p => p.id === id); screenshot = ''; view = 'order'; window.scrollTo(0, 0); render(); };
-function renderOrder() {
-  const p = selectedPlan;
+// ---------- PRODUCT LIST (wireframe: search, filter chips, 2-col grid) ----------
+function renderList() {
+  const plans = filteredPlans();
+  const chips = [['all', t('all')], ['premium', '⭐ ' + t('premium')], ['gift', '🎁 ' + t('gift')]];
+  return `<main class="wrap">
+  ${searchBar('list-search')}
+  <section class="sec" style="margin-top:22px">
+    <div class="sec-head"><div><h2>${t('productList')}</h2>
+    <p class="sub">${plans.length} ${t('results')}${query ? ` · “${esc(query)}”` : ''}</p></div></div>
+    <div class="chips">${chips.map(([f, l]) =>
+      `<button class="chip ${filter === f ? 'active' : ''}" onclick="setFilter('${f}')">${l}</button>`).join('')}</div>
+    ${gridOrEmpty(plans)}
+  </section>
+  <footer>${t('footer')}</footer>
+  </main>`;
+}
+// ---------- PRODUCT DETAILS (wireframe: large visual, title/price/features, duration chips, buy) ----------
+window.openDetail = id => { detailPlan = planById(id); view = 'detail'; window.scrollTo(0, 0); render(); };
+function renderDetail() {
+  const p = detailPlan;
+  const label = lang === 'my' ? p.labelMy : p.labelEn;
+  const per = Math.round(p.price / p.months);
+  const siblings = config.plans.filter(x => x.type === p.type);
+  const badge = BADGES[p.id];
+  return `<main class="wrap narrow">
+  <button class="backbtn" onclick="go('list')">← ${t('back')}</button>
+  <div class="detail-visual ${p.type === 'gift' ? 'gift' : ''}">
+    ${badge ? `<span class="ribbon ${badge === 'best' ? 'violet' : ''}">${t(badge)}</span>` : ''}
+    <span class="floatstar">${p.type === 'gift' ? '🎁' : '⭐'}</span>
+    <span class="dur">${esc(label)}</span>
+  </div>
+  <div class="panel detail-panel">
+    <h1>${p.type === 'gift' ? '🎁 Gift Link' : '⭐ Telegram Premium'} · ${esc(label)}</h1>
+    <p class="muted" style="margin:8px 0 0">${t('detailSub')}</p>
+    <div class="detail-price"><span class="amount">${p.price.toLocaleString()} MMK</span>
+    <span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span></div>
+    <ul class="feat-lines">
+      <li><span class="fic">🚀</span>${t('f1')}</li>
+      <li><span class="fic">📸</span>${t('f4')}</li>
+      <li><span class="fic">🛡️</span>${t('f2')}</li>
+      <li><span class="fic">⚡</span>${t('f3')}</li>
+      <li><span class="fic">💳</span>KBZPay · WavePay · AYA Pay</li>
+    </ul>
+    <label>${t('duration')}</label>
+    <div class="dur-chips">${siblings.map(x =>
+      `<button class="dur-chip ${x.id === p.id ? 'active' : ''}" onclick="openDetail('${x.id}')">
+        ${esc(lang === 'my' ? x.labelMy : x.labelEn)}<small>${x.price.toLocaleString()} MMK</small></button>`).join('')}</div>
+    <div class="detail-acts">
+      <button class="btn ghost" onclick="addToCart('${p.id}')">🛒 ${t('addCart')}</button>
+      <button class="btn gold" onclick="addToCart('${p.id}',true)">${t('buy')} →</button>
+    </div>
+    <p class="hint">${t('contact')}: <a href="https://t.me/player00h">@player00h</a></p>
+  </div>
+  </main>`;
+}
+// ---------- CART + CHECKOUT (wireframe: list rows, totals, checkout form) ----------
+function renderCart() {
+  if (!cart.length) {
+    return `<main class="wrap narrow">
+    <section class="sec" style="margin-top:6px"><h2>${t('cartTitle')}</h2></section>
+    <div class="empty"><span class="ic">🛒</span>${t('cartEmpty')}<br><span class="muted">${t('cartEmptySub')}</span>
+    <button class="btn" onclick="go('list')">⭐ ${t('plans')}</button></div></main>`;
+  }
   const guest = !me;
-  return `<main class="wrap narrow"><div class="panel">
-    <div class="row"><h2 style="margin:0">${p.type === 'gift' ? '🎁' : '⭐'} ${esc(lang === 'my' ? p.labelMy : p.labelEn)}</h2>
-    <span class="pill">${t('tgBadge')}</span></div>
+  const rows = cart.map(i => {
+    const p = planById(i.planId);
+    if (!p) return '';
+    const label = lang === 'my' ? p.labelMy : p.labelEn;
+    return `<div class="cart-row ${p.type === 'gift' ? 'gift' : ''}">
+      <div class="thumb">${p.type === 'gift' ? '🎁' : '⭐'}</div>
+      <div class="info"><b>${esc(label)}</b>
+        <div class="muted">${p.price.toLocaleString()} MMK · ${t('f1')}</div>
+        <div class="qty"><button onclick="setQty('${p.id}',-1)">−</button><b>${i.qty}</b>
+        <button onclick="setQty('${p.id}',1)">+</button></div>
+      </div>
+      <div><div class="line-price">${(p.price * i.qty).toLocaleString()}<br><small class="muted">MMK</small></div>
+      <button class="remove" onclick="removeFromCart('${p.id}')">🗑 ${t('remove')}</button></div>
+    </div>`;
+  }).join('');
+  return `<main class="wrap narrow">
+  <section class="sec" style="margin-top:6px"><h2>${t('cartTitle')}</h2>
+  <p class="sub">${cartCount()} ${t('items')}</p></section>
+  ${rows}
+  <div class="totals">
+    <div class="trow"><span>${t('subtotal')} (${cartCount()} ${t('items')})</span><span>${cartTotal().toLocaleString()} MMK</span></div>
+    <div class="trow grand"><span>${t('total')}</span><b>${cartTotal().toLocaleString()} MMK</b></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h2 style="margin:0;font-size:21px">🧾 ${t('checkout')}</h2>
     <label>${t('recipient')}</label>
     <input id="recipient" placeholder="@username" autocomplete="off" value="${esc(me && me.username ? '@' + me.username : '')}">
     ${guest ? `<label>${t('phone')}</label><input id="phone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">` : ''}
     <label>${t('payMethod')}</label>
     <div class="payopts">${config.payments.map(x =>
-      `<button type="button" class="payopt ${payMethod === x.id ? 'active' : ''}" onclick="setPay('${x.id}')">${x.name}<small>${x.number}</small></button>`).join('')}</div>
+      `<button type="button" class="payopt ${payMethod === x.id ? 'active' : ''}" data-pay="${x.id}" onclick="setPay('${x.id}')">${x.name}<small>${x.number}</small></button>`).join('')}</div>
     <div id="payinfo"></div>
     <label>${t('shot')}</label>
     <div class="drop" id="drop"><span class="ic">📸</span><div>${t('shotHint')}</div>
     <input type="file" id="shotfile" accept="image/jpeg,image/png,image/webp" hidden></div>
-    <div id="shotpreview"></div>
-    <div class="summary"><span>${t('total')}</span><b>${p.price.toLocaleString()} MMK</b></div>
-    <button class="btn" id="submitbtn" onclick="submitOrder()">${t('submit')}</button>
-    <button class="btn ghost" onclick="go('home')">← ${t('back')}</button>
+    <div id="shotpreview">${screenshot ? `<img class="shot" src="${screenshot}" alt="screenshot">` : ''}</div>
+    <div class="summary"><span>${t('total')}</span><b>${cartTotal().toLocaleString()} MMK</b></div>
+    <button class="btn gold" id="submitbtn" onclick="submitOrder()">${t('submit')} →</button>
+    <button class="btn ghost" onclick="go('list')">← ${t('continueShop')}</button>
     <p class="hint">${t('contact')}: <a href="https://t.me/player00h">@player00h</a></p>
-  </div></main>`;
+  </div>
+  </main>`;
 }
-window.setPay = id => { payMethod = id; render(); const r = $('#recipient'); if (r) r.focus(); };
-function bindOrder() {
+window.setPay = id => {
+  payMethod = id;
+  document.querySelectorAll('.payopt').forEach(el => el.classList.toggle('active', el.dataset.pay === id));
+  renderPayInfo();
+};
+function renderPayInfo() {
+  const el = $('#payinfo'); if (!el) return;
   const x = config.payments.find(y => y.id === payMethod);
-  $('#payinfo').innerHTML = `<div class="payinfo"><div>
+  el.innerHTML = `<div class="payinfo"><div>
     <div class="muted">${x.name} · ${t('accountName')}: ${esc(x.accountName)}</div>
     <div class="num">${x.number}</div></div>
     <button class="copybtn" onclick="copyText('${x.number}')">${t('copy')}</button></div>`;
+}
+function bindCart() {
+  renderPayInfo();
   const drop = $('#drop'), file = $('#shotfile');
+  if (!drop) return;
   drop.onclick = () => file.click();
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
   drop.ondragleave = () => drop.classList.remove('over');
@@ -189,7 +364,7 @@ function handleFile(f) {
   r.readAsDataURL(f);
 }
 window.submitOrder = async () => {
-  if (submitting) return;
+  if (submitting || !cart.length) return;
   const recipient = $('#recipient').value.trim();
   if (!recipient) return toast(t('needUser'));
   const phoneEl = $('#phone');
@@ -198,27 +373,56 @@ window.submitOrder = async () => {
   if (!screenshot) return toast(t('needShot'));
   submitting = true;
   const btn = $('#submitbtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  const units = [];
+  cart.forEach(i => { for (let k = 0; k < i.qty; k++) units.push(i.planId); });
+  const placed = [];
   try {
-    const body = { planId: selectedPlan.id, recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
-    const d = me
-      ? await api('/api/orders', { method: 'POST', body: JSON.stringify(body) })
-      : await api('/api/web/orders', { method: 'POST', body: JSON.stringify(body) });
-    lastOrder = d.order;
-    if (!me && lastOrder.orderCode) saveGuestOrder(lastOrder.orderCode, phone);
+    for (const planId of units) {
+      const body = { planId, recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
+      const d = me
+        ? await api('/api/orders', { method: 'POST', body: JSON.stringify(body) })
+        : await api('/api/web/orders', { method: 'POST', body: JSON.stringify(body) });
+      placed.push(d.order);
+      if (!me && d.order.orderCode) saveGuestOrder(d.order.orderCode, phone);
+    }
+    lastOrders = placed;
+    cart = []; saveCart(); screenshot = '';
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     view = 'success'; window.scrollTo(0, 0); render();
-  } catch (e) { toast(e.message); }
+  } catch (e) {
+    // keep unplaced units in cart so nothing is lost / double-charged silently
+    const remaining = units.slice(placed.length);
+    cart = [];
+    remaining.forEach(id => { const f = cart.find(i => i.planId === id); if (f) f.qty++; else cart.push({ planId: id, qty: 1 }); });
+    saveCart();
+    if (placed.length) { lastOrders = placed; view = 'success'; window.scrollTo(0, 0); render(); }
+    else render();
+    toast(e.message);
+  }
   submitting = false;
 };
+// ---------- ORDER CONFIRMATION (wireframe: big check circle, code, details card, track) ----------
 function renderSuccess() {
-  const o = lastOrder || {};
-  return `<main class="wrap narrow"><div class="panel success">
-    <span class="big">🎉</span><h2>${t('successT')}</h2><p class="muted">${t('successP')}</p>
-    ${o.orderCode ? `<div class="codebox"><div class="muted">Order Code</div><div class="code">${esc(o.orderCode)}</div>
-    <button class="btn ghost" onclick="copyText('${esc(o.orderCode)}')">${t('copy')} Code</button></div>` : ''}
-    <p class="muted">⭐ ${esc(o.planLabel || '')} · ${(o.price || 0).toLocaleString()} MMK · @${esc(o.recipient || '')}</p>
+  const orders = lastOrders || [];
+  const total = orders.reduce((s, o) => s + (o.price || 0), 0);
+  const first = orders[0] || {};
+  return `<main class="wrap narrow"><div class="panel confirm">
+    <div class="checkwrap"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg></div>
+    <h1>${t('successT')} 🎉</h1>
+    <p class="muted">${t('successP')}</p>
+    ${orders.filter(o => o.orderCode).map(o =>
+      `<div class="codebox"><div class="muted">Order Code · ⭐ ${esc(o.planLabel || '')}</div>
+       <div class="code">${esc(o.orderCode)}</div>
+       <button class="btn ghost" style="margin-top:0" onclick="copyText('${esc(o.orderCode)}')">${t('copy')} Code</button></div>`).join('')}
+    <div class="details-card">
+      ${orders.map(o => `<div class="drow"><span>⭐ ${esc(o.planLabel || '')}</span><b>${(o.price || 0).toLocaleString()} MMK</b></div>`).join('')}
+      <div class="drow"><span>${t('recipient')}</span><b>@${esc(first.recipient || '')}</b></div>
+      <div class="drow"><span>${t('payMethod')}</span><b>${esc(first.paymentMethod || '')}</b></div>
+      <div class="drow"><span>${t('total')}</span><b>${total.toLocaleString()} MMK</b></div>
+      <div class="drow"><span>Status</span><span class="status ${esc(first.status || 'PENDING')}">${statusLabel(first.status || 'PENDING')}</span></div>
+    </div>
     <button class="btn" onclick="go('orders')">🧾 ${t('viewOrders')}</button>
-    <button class="btn ghost" onclick="go('home')">${t('continueShop')}</button>
+    <button class="btn ghost" onclick="go('list')">${t('continueShop')}</button>
   </div></main>`;
 }
 function saveGuestOrder(code, phone) {
@@ -247,7 +451,7 @@ async function renderOrders() {
     return `<main class="wrap narrow"><section class="sec" style="margin-top:6px"><h2>🧾 ${t('orders')}</h2></section>
     ${d.orders.length ? d.orders.map(o => orderCard(o)).join('')
       : `<div class="empty"><span class="ic">🧾</span>${t('noOrders')}<br><span class="muted">${t('noOrdersSub')}</span>
-         <button class="btn" onclick="go('home')">⭐ ${t('plans')}</button></div>`}</main>`;
+         <button class="btn" onclick="go('list')">⭐ ${t('plans')}</button></div>`}</main>`;
   }
   let saved = [];
   try { saved = JSON.parse(localStorage.getItem('guestOrders') || '[]'); } catch (e) {}
@@ -309,11 +513,13 @@ async function render() {
   chrome();
   try {
     $('#app').innerHTML = view === 'home' ? renderHome()
-      : view === 'order' ? renderOrder()
+      : view === 'list' ? renderList()
+      : view === 'detail' ? renderDetail()
+      : view === 'cart' ? renderCart()
       : view === 'success' ? renderSuccess()
       : view === 'orders' ? await renderOrders()
       : await renderAdmin();
-    if (view === 'order') bindOrder();
+    if (view === 'cart') bindCart();
     if (view === 'orders' && !me) loadSavedGuestOrders();
   } catch (e) {
     $('#app').innerHTML = `<main class="wrap narrow"><div class="empty"><span class="ic">⚠️</span>${esc(e.message)}
@@ -322,8 +528,11 @@ async function render() {
   chrome();
 }
 (async () => {
-  try { config = await api('/api/config'); await login(); render(); }
-  catch (e) {
+  try {
+    config = await api('/api/config');
+    cart = cart.filter(i => planById(i.planId) && i.qty > 0);
+    await login(); render();
+  } catch (e) {
     $('#app').innerHTML = `<main class="wrap narrow"><div class="empty"><span class="ic">⭐</span>H-Premium Store<br>${esc(e.message)}</div></main>`;
   }
 })();
