@@ -51,11 +51,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'APPROVED' }) })).d.order.status === 'APPROVED', 'approve');
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'DELIVERED' }) })).d.order.status === 'DELIVERED', 'delivered after approval');
   // web guest checkout (no auth)
-  ok(cfg.d.webGuest === true, 'config webGuest');
-  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '123' }) })).s === 400, 'guest bad phone 400');
-  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'nope', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'guest bad plan 400');
-  const guest = await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
-  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 75000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && guest.d.order.source === 'web' && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'guest order created with code, no leak');
+  ok(cfg.d.webGuest === false && cfg.d.loginRequired === true, 'config login required, guest checkout closed');
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 401, 'guest checkout blocked 401 login required');
+  const guest = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
+  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 75000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'logged-in web order created with code, no leak');
   const look = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode.toLowerCase(), phone: '09123456789' }) });
   ok(look.s === 200 && look.d.order.id === guest.d.order.id && !look.d.order.screenshot, 'guest lookup by code+phone');
   ok((await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09999999999' }) })).s === 404, 'guest lookup wrong phone 404');
@@ -63,14 +62,14 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j('/api/admin/orders')).s === 401, 'guest cannot admin');
   const inbox2 = await j('/api/admin/orders', { headers: ah });
   const gInAdmin = inbox2.d.orders.find(o => o.id === guest.d.order.id);
-  ok(gInAdmin && gInAdmin.source === 'web' && gInAdmin.phone === '09123456789' && gInAdmin.screenshot === PNG, 'admin sees web order + phone + screenshot');
+  ok(gInAdmin && gInAdmin.phone === '09123456789' && gInAdmin.screenshot === PNG, 'admin sees order + phone + screenshot');
   ok((await j(`/api/admin/orders/${guest.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'APPROVED' }) })).d.order.status === 'APPROVED', 'admin approve web order');
   const look2 = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09123456789' }) });
   ok(look2.d.order.status === 'APPROVED', 'guest sees approved status');
   const home2 = await (await fetch(base + '/')).text();
   ok(home2.includes('Web') || home2.includes('og:title'), 'homepage meta');
   const appjs = await (await fetch(base + '/app.js')).text();
-  ok(appjs.includes('/api/web/orders') && appjs.includes('lookup'), 'app.js guest flow');
+  ok(appjs.includes('renderLoginGate') && appjs.includes('tg-login-gate') && appjs.includes('mountLoginWidget') && !appjs.includes("'/api/web/orders', { method: 'POST', body: JSON.stringify(body) }"), 'app.js login gate, no guest checkout');
   ok(appjs.includes('renderHome') && appjs.includes('renderList') && appjs.includes('renderDetail') && appjs.includes('renderCart') && appjs.includes('renderSuccess'), 'wireframe views home/list/detail/cart/confirmation');
   ok(appjs.includes('addToCart') && appjs.includes("localStorage.getItem('cart')"), 'client cart state');
   const css = await (await fetch(base + '/styles.css')).text();
@@ -107,7 +106,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const revPlan = await j('/api/reviews?planId=gift-3m');
   ok(revPlan.d.summary.count === 1 && (await j('/api/reviews?planId=stars-50')).d.summary.count === 0, 'plan reviews filter');
   const mineRev = await j('/api/orders', { headers: bh });
-  ok(mineRev.d.orders[0].review && mineRev.d.orders[0].review.status === 'APPROVED', 'my order carries review state');
+  ok(mineRev.d.orders.find(o => o.id === ord.d.order.id).review.status === 'APPROVED', 'my order carries review state');
   // guest review: guest order currently APPROVED, not delivered -> 403; wrong phone -> 404
   ok((await j('/api/web/reviews', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09123456789', rating: 5, text: 'great service' }) })).s === 403, 'guest non-delivered review 403');
   ok((await j(`/api/admin/orders/${guest.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'DELIVERED' }) })).d.order.status === 'DELIVERED', 'admin delivers guest order');
@@ -129,10 +128,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('goAbout') && (appjs.match(/About Our Store/g) || []).length >= 3, 'about footer links');
   ok(css.includes('.about-card') && css.includes('.about-store'), 'about notice styles');
   // MLBB order: ID + Server ID recipient, username rejected
-  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'mlbb-weekly-pass', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb username recipient 400');
-  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'mlbb-dia-11', recipient: '12345678', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb missing server id 400');
-  const mlbb = await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'mlbb-dia-706', recipient: '12345678 (1234)', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
-  ok(mlbb.s === 201 && mlbb.d.order.price === 40000 && mlbb.d.order.recipient === '12345678 (1234)', 'mlbb guest order with ID+Server');
+  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-weekly-pass', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb username recipient 400');
+  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-dia-11', recipient: '12345678', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb missing server id 400');
+  const mlbb = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-dia-706', recipient: '12345678 (1234)', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
+  ok(mlbb.s === 201 && mlbb.d.order.price === 40000 && mlbb.d.order.recipient === '12345678 (1234)', 'mlbb order with ID+Server');
   const mlbb2 = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-double-500', recipient: '87654321 4321', paymentMethod: 'wavepay', screenshot: PNG }) });
   ok(mlbb2.s === 201 && mlbb2.d.order.price === 38400 && mlbb2.d.order.recipient === '87654321 (4321)', 'mlbb telegram order normalized ID (Server)');
   ok(appjs.includes('mlbb') && appjs.includes('MLBB Diamonds') && appjs.includes('mlbb-id') && appjs.includes('MLBB ID + Server ID'), 'mlbb category + ID field UI');
@@ -181,6 +180,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(cfg.d.telegramLoginBot === 'h_premiumstorebot' && cfg.d.telegramLoginDomain === 'h-premium-store.onrender.com', 'config telegram login bot+domain');
   ok(appjs.includes('telegram-widget.js') && appjs.includes('data-telegram-login') && appjs.includes('onTelegramAuth') && appjs.includes('/api/auth/telegram-widget') && appjs.includes('window.logout'), 'telegram login widget + logout UI');
   ok(idx.includes('id="authbar"'), 'auth bar mount');
+  ok(appjs.includes('Telegram နဲ့ အရင် Login ဝင်ပါ') && appjs.includes("if (!me) { $('#app').innerHTML = renderLoginGate()") && appjs.includes('retryLogin'), 'login gate screen before store, miniapp retry');
+  ok(css.includes('.login-gate') && css.includes('.gate-widget'), 'login gate styles');
+  ok(idx.includes('styles.css?v=9') && idx.includes('app.js?v=9'), 'cache bust v9');
   const crypto2 = require('crypto');
   const fakeToken = '123456:fake-test-token';
   const wuser = { id: 424242, first_name: 'Test', username: 'testuser', auth_date: Math.floor(Date.now() / 1000) };
@@ -191,6 +193,21 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(validateTelegramWidget({ ...wuser, username: 'hacker' }, fakeToken) === null, 'widget tampered data rejected');
   ok(validateTelegramWidget({ ...wuser, auth_date: Math.floor(Date.now() / 1000) - 90000 }, fakeToken) === null, 'widget stale auth rejected');
   ok((await j('/api/auth/telegram-widget', { method: 'POST', body: JSON.stringify({ user: wuser }) })).s === 401, 'widget endpoint rejects when bot token unset/invalid');
+  // maintenance mode: default off, admin toggle, regular blocked, admin bypass
+  ok(cfg.d.maintenance && cfg.d.maintenance.enabled === false, 'maintenance default OFF in config');
+  ok((await j('/api/maintenance/status')).d.maintenance.enabled === false, 'maintenance status public off');
+  ok((await j('/api/admin/maintenance', { method: 'POST', headers: bh, body: JSON.stringify({ enabled: true }) })).s === 403, 'buyer cannot toggle maintenance');
+  const maintOn = await j('/api/admin/maintenance', { method: 'POST', headers: ah, body: JSON.stringify({ enabled: true, messageMy: 'ခဏစောင့်ပါ', messageEn: 'Back soon' }) });
+  ok(maintOn.d.maintenance.enabled === true && maintOn.d.maintenance.messageEn === 'Back soon', 'admin turns maintenance ON with messages');
+  ok((await j('/api/config')).d.maintenance.enabled === true, 'config reflects maintenance ON');
+  const fresh = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '999001', username: 'fresh1' }) });
+  const fh = { Authorization: 'Bearer ' + fresh.d.token };
+  const blocked = await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) });
+  ok(blocked.s === 503 && blocked.d.error === 'maintenance', 'regular user order blocked 503 during maintenance');
+  ok((await j('/api/orders', { method: 'POST', headers: ah, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'player00h', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'admin bypasses maintenance order guard');
+  ok(appjs.includes('renderMaintenance') && appjs.includes('toggleMaintenance') && appjs.includes('maint-panel') && appjs.includes('!me.isAdmin'), 'maintenance screen + admin toggle UI');
+  ok((await j('/api/admin/maintenance', { method: 'POST', headers: ah, body: JSON.stringify({ enabled: false }) })).d.maintenance.enabled === false, 'admin turns maintenance OFF');
+  ok((await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'regular order works after maintenance OFF');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);

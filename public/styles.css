@@ -418,3 +418,16 @@ html[data-theme="dark"] .status{background:#2a2105;color:#ffd34d}
 html[data-theme="dark"] .status.APPROVED{background:#0d3358;color:#7cc7ff}
 html[data-theme="dark"] .status.DELIVERED{background:#06351f;color:#4ade80}
 html[data-theme="dark"] .status.REJECTED{background:#3d0f12;color:#ff8a8e}
+
+/* ===== v8: Telegram login gate ===== */
+body.login-gated{padding-bottom:24px}
+.login-gate{text-align:center;margin-top:36px;padding:36px 24px}
+.login-gate h1{margin:6px 0 4px;font-size:28px}
+.gate-star{font-size:64px;line-height:1;filter:drop-shadow(0 8px 24px rgba(255,190,40,.55))}
+.gate-title{font-size:19px;font-weight:900;color:#0b63e5;margin:8px 0}
+html[data-theme="dark"] .gate-title{color:#35b6ff}
+.gate-widget{display:flex;justify-content:center;margin:20px 0 6px;min-height:40px}
+.login-gate .btn{display:flex;justify-content:center;margin-top:14px;text-decoration:none}
+
+.maint-panel{margin-bottom:18px}
+.maintenance-screen .gate-star{filter:none}

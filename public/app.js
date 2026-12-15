@@ -99,14 +99,16 @@ async function api(path, opts = {}) {
 }
 async function login() {
   if (token) { try { me = await api('/api/me'); return; } catch (e) { token = ''; sessionStorage.removeItem('token'); localStorage.removeItem('token'); } }
-  if (inTelegram) {
-    const d = await api('/api/auth/telegram', { method: 'POST', body: JSON.stringify({ initData: tg.initData }) });
-    token = d.token; me = d.user; sessionStorage.setItem('token', token); return;
-  }
-  if (config.devAuth) {
-    const d = await api('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '1001', username: 'devuser' }) });
-    token = d.token; me = d.user; sessionStorage.setItem('token', token); return;
-  }
+  try {
+    if (inTelegram) {
+      const d = await api('/api/auth/telegram', { method: 'POST', body: JSON.stringify({ initData: tg.initData }) });
+      token = d.token; me = d.user; sessionStorage.setItem('token', token); return;
+    }
+    if (config.devAuth) {
+      const d = await api('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '1001', username: 'devuser' }) });
+      token = d.token; me = d.user; sessionStorage.setItem('token', token); return;
+    }
+  } catch (e) { /* fall through to login gate */ }
   me = null;
 }
 // ---------- cart ----------
@@ -155,16 +157,18 @@ const navActive = v => view === v || (v === 'shop' && (view === 'list' || view =
 const navTarget = v => v === 'shop' ? 'list' : v;
 function chrome() {
   const n = cartCount();
+  document.body.classList.toggle('login-gated', !me);
+  if (!me) { $('#bottomnav').innerHTML = ''; $('#bottomnav').style.display = 'none'; } else { $('#bottomnav').style.display = ''; }
   $('#topbar').innerHTML = `<div class="topin">
     <a class="logo" href="#" onclick="go('home');return false"><span class="mark">H</span>
     <span>H-Premium<small>Premium · Boost · Warranty</small></span></a>
-    <nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>
+    ${me ? `<nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>` : ''}
     ${deferredInstall && !isStandalone() ? `<button class="installbtn" onclick="installApp()">📲 ${lang === 'my' ? 'App ရယူရန်' : 'Install App'}</button>` : ''}
-    <button class="iconbtn" onclick="go('orders')" aria-label="notifications">🔔</button>
-    <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>
+    ${me ? `<button class="iconbtn" onclick="go('orders')" aria-label="notifications">🔔</button>
+    <button class="cartbtn" onclick="go('cart')" aria-label="cart">🛒${n ? `<span class="badge">${n}</span>` : ''}</button>` : ''}
     <button class="iconbtn themebtn" onclick="toggleTheme()" aria-label="dark mode" title="Dark / Night Mode">${theme === 'dark' ? '☀️' : '🌙'}</button>
     <button class="lang" onclick="toggleLang()">${lang === 'my' ? 'EN' : 'မြန်မာ'}</button></div>`;
-  $('#bottomnav').innerHTML = navItems().map(([v, ic, l]) =>
+  $('#bottomnav').innerHTML = !me ? '' : navItems().map(([v, ic, l]) =>
     `<button class="${v === 'shop' || (me && me.isAdmin && v === 'list') ? 'center' : ''} ${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')"><span class="ic">${ic}</span><span class="lbl">${l}</span>${v === 'cart' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
 }
 window.toggleLang = () => { lang = lang === 'my' ? 'en' : 'my'; localStorage.setItem('lang', lang); render(); updateAuthBar(); };
@@ -178,7 +182,7 @@ window.toggleTheme = () => {
 // ---------- Telegram Login Widget (web only) ----------
 function updateAuthBar() {
   const bar = $('#authbar'); if (!bar) return;
-  if (inTelegram) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
+  if (inTelegram || !me) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
   bar.style.display = '';
   if (me) {
     const name = esc(me.firstName || me.username || 'Telegram');
@@ -194,6 +198,63 @@ function updateAuthBar() {
   s.setAttribute('data-onauth', 'onTelegramAuth(user)');
   mount.appendChild(s);
 }
+
+
+// ---------- Maintenance Mode ----------
+function renderMaintenance() {
+  const m = (config && config.maintenance) || {};
+  const my = lang === 'my';
+  return `<main class="wrap narrow"><section class="login-gate panel maintenance-screen">
+    <div class="gate-star">🛠️</div>
+    <h1>${my ? 'ပြုပြင်ထိန်းသိမ်းနေပါသည်' : 'Under Maintenance'}</h1>
+    <p class="muted">${esc(my ? (m.messageMy || '') : (m.messageEn || ''))}</p>
+    <p class="muted">${esc(my ? (m.messageEn || '') : (m.messageMy || ''))}</p>
+    <button class="btn gold" onclick="refreshMaintenance()">↻ ${my ? 'ပြန်စစ်မယ်' : 'Check again'}</button>
+    <p class="hint">${my ? 'အကူအညီလိုပါက' : 'Need help?'} <a href="https://t.me/player00h">@player00h</a></p>
+  </section></main>`;
+}
+window.refreshMaintenance = async () => {
+  try { const d = await api('/api/maintenance/status'); config.maintenance = d.maintenance; } catch (e) {}
+  render();
+};
+window.toggleMaintenance = async enabled => {
+  const myEl = document.getElementById('maint-my'), enEl = document.getElementById('maint-en');
+  try {
+    const d = await api('/api/admin/maintenance', { method: 'POST', body: JSON.stringify({
+      enabled, messageMy: myEl ? myEl.value : undefined, messageEn: enEl ? enEl.value : undefined }) });
+    config.maintenance = d.maintenance;
+    toast(d.maintenance.enabled ? '🛠️ Maintenance ON' : '✅ Maintenance OFF');
+    render();
+  } catch (e) { toast(e.message); }
+};
+// ---------- Telegram login gate (whole store requires login) ----------
+function mountLoginWidget(elId) {
+  const mount = document.getElementById(elId); if (!mount) return;
+  mount.innerHTML = '';
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://telegram.org/js/telegram-widget.js?22';
+  s.setAttribute('data-telegram-login', (config && config.telegramLoginBot) || 'h_premiumstorebot');
+  s.setAttribute('data-size', 'large'); s.setAttribute('data-radius', '12');
+  s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+  mount.appendChild(s);
+}
+function renderLoginGate() {
+  const my = lang === 'my';
+  return `<main class="wrap narrow"><section class="login-gate panel">
+    <div class="gate-star">⭐</div>
+    <h1>H-Premium Store</h1>
+    <p class="gate-title">${my ? 'Telegram နဲ့ အရင် Login ဝင်ပါ' : 'Log in with Telegram first'}</p>
+    <p class="muted">${my ? 'ဆိုင်ထဲ ဝင်ရန် Telegram အကောင့်ဖြင့် Login ဝင်ရန် လိုအပ်ပါသည်။ Login ဝင်ပြီးမှ ဈေးနှုန်းများ ကြည့်ရှု၊ အော်ဒါတင်နိုင်ပါမည်။' : 'You must log in with your Telegram account to enter the store, see prices and place orders.'}</p>
+    ${inTelegram
+      ? `<p class="muted">${my ? 'Mini App မှ အလိုအလျောက် Login မအောင်မြင်ပါ။ ပြန်ကြိုးစားပါ။' : 'Automatic Mini App login failed. Please retry.'}</p>
+         <button class="btn gold" onclick="retryLogin()">↻ ${my ? 'ပြန်ကြိုးစားမယ်' : 'Retry login'}</button>`
+      : `<div id="tg-login-gate" class="gate-widget"></div>
+         <p class="hint">${my ? 'Telegram ခလုတ်ကို နှိပ်ပြီး အတည်ပြုပါ။ Password မတောင်းပါ။' : 'Tap the Telegram button and confirm. We never ask for your password.'}</p>
+         <a class="btn ghost" href="https://t.me/h_premiumstorebot" target="_blank" rel="noopener">✈️ @h_premiumstorebot</a>`}
+    <p class="hint">${my ? 'အကူအညီလိုပါက' : 'Need help?'} <a href="https://t.me/player00h">@player00h</a></p>
+  </section></main>`;
+}
+window.retryLogin = async () => { await login(); updateAuthBar(); render(); };
 window.onTelegramAuth = async user => {
   try {
     const d = await api('/api/auth/telegram-widget', { method: 'POST', body: JSON.stringify({ user }) });
@@ -367,8 +428,8 @@ const FAQ_ITEMS = [
     qEn:'What are the opening hours?', aEn:'We are Always Open — you can order anytime, 24 hours. Delivery follows payment verification.' },
   { qMy:'ငွေပေးချေနည်း ဘာတွေရှိလဲ?', aMy:'KBZPay, WavePay နှင့် AYA Pay ဖြင့် ပေးချေနိုင်ပါသည်။ Checkout မှာ အကောင့်နံပါတ်နဲ့ အမည်ကို Copy ယူနိုင်ပါသည်။ ငွေလွှဲပြီးရင် Screenshot မဖြစ်မနေ တင်ပေးပါ။',
     qEn:'How can I pay?', aEn:'KBZPay, WavePay and AYA Pay. You can copy the account number at checkout. Please always upload your payment screenshot.' },
-  { qMy:'Login လိုအပ်လား?', aMy:'Plan အများစုမှာ Login မလိုပါ — Username ပဲ လိုအပ်ပါသည်။ Login လိုအပ်တဲ့ Plan တွေမှာ (ဥပမာ Premium USD Login, RP Login) အမည်မှာ ဖော်ပြထားပါသည်။ Password ကို မည်သူ့ကိုမျှ မပေးပါနှင့်။',
-    qEn:'Do I need to log in?', aEn:'Most plans need only your username. Plans that require login say so in their name (e.g. Premium USD Login, RP Login). Never share your password with anyone.' },
+  { qMy:'Login လိုအပ်လား?', aMy:'ဆိုင်ထဲ ဝင်ရန် Telegram နဲ့ Login အရင် ဝင်ရပါမည်။ Premium ထည့်ပေးရန် Username ပဲ လိုအပ်ပြီး Password ကို မည်သူ့ကိုမျှ မပေးပါနှင့်။',
+    qEn:'Do I need to log in?', aEn:'You must log in with Telegram to enter the store. Premium only needs your username — never share your password with anyone.' },
   { qMy:'MLBB Diamond ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'MLBB ID နဲ့ Server ID လိုအပ်ပါသည် (ဥပမာ 12345678 (1234))။ ID မှားရင် Diamond မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
     qEn:'What do I need for MLBB Diamonds?', aEn:'Your MLBB ID and Server ID (e.g. 12345678 (1234)). Please double-check — diamonds go to the ID you enter.' },
   { qMy:'အော်ဒါအခြေအနေ ဘယ်လိုစစ်ရမလဲ?', aMy:'Telegram ကနေ ဝယ်ထားရင် အော်ဒါများ (My Orders) ထဲမှာ ကြည့်နိုင်ပြီး အခြေအနေ ပြောင်းတိုင်း Bot က အကြောင်းကြားပေးပါမည်။ Web ကနေ ဝယ်ထားရင် Order Code နဲ့ ဖုန်းနံပါတ်ထည့်ပြီး စစ်နိုင်ပါသည်။',
@@ -568,7 +629,7 @@ function renderCart() {
     <input id="recipient" placeholder="@username" autocomplete="off" value="${esc(me && me.username ? '@' + me.username : '')}">` : ''}
     ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'mlbb'; }) ? `<label>🎮 ${t('mlbbId')}</label>
     <input id="mlbb-id" placeholder="12345678 (1234)" inputmode="numeric" autocomplete="off">` : ''}
-    ${guest ? `<label>${t('phone')}</label><input id="phone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">` : ''}
+    <label>${t('phone')} (${lang === 'my' ? 'မထည့်လည်း ရသည်' : 'optional'})</label><input id="phone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">
     <label>${t('payMethod')}</label>
     <div class="payopts">${config.payments.map(x =>
       `<button type="button" class="payopt ${payMethod === x.id ? 'active' : ''}" data-pay="${x.id}" onclick="setPay('${x.id}')">${x.name}<small>${x.number}</small></button>`).join('')}</div>
@@ -624,7 +685,7 @@ window.submitOrder = async () => {
   if (mlbbEl && !/^\d{5,15}(?:\s*\(\s*\d{3,6}\s*\)|\s+\d{3,6})$/.test(mlbbId)) return toast(t('needMlbb'));
   const phoneEl = $('#phone');
   const phone = phoneEl ? phoneEl.value.trim() : '';
-  if (!me && !/^(\+?95|0)9\d{7,11}$/.test(phone.replace(/[\s-]/g, ''))) return toast(t('needPhone'));
+  if (phone && !/^(\+?95|0)9\d{7,11}$/.test(phone.replace(/[\s-]/g, ''))) return toast(t('needPhone'));
   if (!screenshot) return toast(t('needShot'));
   submitting = true;
   const btn = $('#submitbtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
@@ -635,11 +696,8 @@ window.submitOrder = async () => {
     for (const planId of units) {
       const plan = planById(planId);
       const body = { planId, recipient: plan && plan.type === 'mlbb' ? mlbbId : recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
-      const d = me
-        ? await api('/api/orders', { method: 'POST', body: JSON.stringify(body) })
-        : await api('/api/web/orders', { method: 'POST', body: JSON.stringify(body) });
+      const d = await api('/api/orders', { method: 'POST', body: JSON.stringify(body) });
       placed.push(d.order);
-      if (!me && d.order.orderCode) saveGuestOrder(d.order.orderCode, phone);
     }
     lastOrders = placed;
     cart = []; saveCart(); screenshot = '';
@@ -755,7 +813,17 @@ async function renderAdmin() {
   let rd = { reviews: [], stats: { pending: 0, approved: 0, rejected: 0, total: 0 } };
   try { rd = await api('/api/admin/reviews'); } catch (e) {}
   const s = d.stats;
+  const maint = (config && config.maintenance) || { enabled: false, messageMy: '', messageEn: '' };
   return `<main class="wrap"><section class="sec" style="margin-top:6px"><h2>👑 Admin</h2></section>
+  <div class="panel maint-panel">
+    <h2 style="margin:0">🛠️ Maintenance Mode <span class="status ${maint.enabled ? 'REJECTED' : 'DELIVERED'}">${maint.enabled ? 'ON' : 'OFF'}</span></h2>
+    <p class="muted">${maint.enabled ? 'Regular users see the maintenance screen and cannot order. You (admin) bypass it.' : 'Store is open for everyone.'}</p>
+    <label>Message (မြန်မာ)</label><input id="maint-my" value="${esc(maint.messageMy || '')}">
+    <label>Message (English)</label><input id="maint-en" value="${esc(maint.messageEn || '')}">
+    ${maint.enabled
+      ? `<button class="btn ok" onclick="toggleMaintenance(false)">✅ Turn OFF — reopen store</button>`
+      : `<button class="btn danger" onclick="toggleMaintenance(true)">🛠️ Turn ON maintenance</button>`}
+  </div>
   <div class="stats">
     <div class="stat"><div class="v">${s.pending}</div><div class="l">⏳ Pending</div></div>
     <div class="stat"><div class="v">${s.approved}</div><div class="l">✅ Approved</div></div>
@@ -787,6 +855,8 @@ window.setStatus = async (id, status) => {
 };
 async function render() {
   chrome();
+  if (!me) { $('#app').innerHTML = renderLoginGate(); if (!inTelegram) mountLoginWidget('tg-login-gate'); chrome(); return; }
+  if (config.maintenance && config.maintenance.enabled && !me.isAdmin) { $('#app').innerHTML = renderMaintenance(); chrome(); return; }
   try {
     $('#app').innerHTML = view === 'home' ? renderHome()
       : view === 'list' ? renderList()

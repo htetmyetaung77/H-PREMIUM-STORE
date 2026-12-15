@@ -69,7 +69,7 @@ const PAYMENTS = [
 
 // ---------- storage: Postgres when DATABASE_URL set, else in-memory (dev/test) ----------
 let pool = null;
-const mem = { users: new Map(), orders: [], reviews: [] };
+const mem = { users: new Map(), orders: [], reviews: [], settings: new Map() };
 async function initDb() {
   if (!DATABASE_URL) return;
   const { Pool } = require('pg');
@@ -91,6 +91,30 @@ async function initDb() {
     telegram_id TEXT, display_name TEXT, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
     text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING',
     created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS store_settings(
+    key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMPTZ DEFAULT now())`);
+}
+const MAINT_DEFAULT = { enabled: false,
+  messageMy: 'ဆိုင်ကို ခဏတာ ပြုပြင်ထိန်းသိမ်းနေပါသည်။ မကြာမီ ပြန်ဖွင့်ပါမည်။',
+  messageEn: 'The store is temporarily under maintenance. We will be back soon.' };
+async function getMaintenance() {
+  try {
+    if (pool) {
+      const q = await pool.query("SELECT value FROM store_settings WHERE key='maintenance'");
+      if (q.rows[0] && q.rows[0].value) return { ...MAINT_DEFAULT, ...JSON.parse(q.rows[0].value) };
+    } else if (mem.settings.has('maintenance')) return { ...MAINT_DEFAULT, ...mem.settings.get('maintenance') };
+  } catch (e) {}
+  return { ...MAINT_DEFAULT };
+}
+async function setMaintenance(m) {
+  const val = { enabled: !!m.enabled,
+    messageMy: String(m.messageMy || MAINT_DEFAULT.messageMy).slice(0, 300),
+    messageEn: String(m.messageEn || MAINT_DEFAULT.messageEn).slice(0, 300) };
+  if (pool) await pool.query(
+    "INSERT INTO store_settings(key,value) VALUES('maintenance',$1) ON CONFLICT(key) DO UPDATE SET value=$1,updated_at=now()",
+    [JSON.stringify(val)]);
+  else mem.settings.set('maintenance', val);
+  return val;
 }
 async function upsertUser(u) {
   if (pool) await pool.query(
@@ -378,7 +402,9 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: 'h-premium-store.onrender.com' });
+      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: false, loginRequired: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: 'h-premium-store.onrender.com', maintenance: await getMaintenance() });
+    if (p === '/api/maintenance/status' && req.method === 'GET')
+      return send(res, 200, { maintenance: await getMaintenance() });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
       const { initData } = await readBody(req);
       const user = validateInitData(initData);
@@ -413,6 +439,7 @@ async function handler(req, res) {
       return send(res, 200, { ok: true });
     }
     if (p === '/api/web/orders' && req.method === 'POST') {
+      return send(res, 401, { error: 'login required' });
       const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'web';
       if (rateLimited('weborder:' + ip, 10)) return send(res, 429, { error: 'too many orders' });
       const b = await readBody(req);
@@ -462,6 +489,8 @@ async function handler(req, res) {
     }
     if (p === '/api/me') return send(res, 200, { id: authUser.id, username: authUser.username, firstName: authUser.first_name, photoUrl: authUser.photo_url || null, isAdmin: isAdmin(authUser) });
     if (p === '/api/orders' && req.method === 'POST') {
+      const maint = await getMaintenance();
+      if (maint.enabled && !isAdmin(authUser)) return send(res, 503, { error: 'maintenance', maintenance: maint });
       if (rateLimited('order:' + authUser.id, 10)) return send(res, 429, { error: 'too many orders' });
       const b = await readBody(req);
       const parsed = parseOrderInput(b);
@@ -497,6 +526,12 @@ async function handler(req, res) {
     }
     if (p.startsWith('/api/admin')) {
       if (!isAdmin(authUser)) return send(res, 403, { error: 'admin only' });
+      if (p === '/api/admin/maintenance' && req.method === 'GET')
+        return send(res, 200, { maintenance: await getMaintenance() });
+      if (p === '/api/admin/maintenance' && req.method === 'POST') {
+        const b = await readBody(req);
+        return send(res, 200, { maintenance: await setMaintenance(b || {}) });
+      }
       if (p === '/api/admin/orders' && req.method === 'GET') {
         const orders = await listOrders(null);
         return send(res, 200, { orders: await Promise.all(orders.map(o => withReview(o, true))),
