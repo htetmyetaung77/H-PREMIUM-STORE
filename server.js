@@ -298,8 +298,17 @@ async function notifyAdmins(text, replyMarkup) {
 const yangonTime = d => new Date(d || Date.now()).toLocaleString('en-GB',
   { timeZone: 'Asia/Yangon', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) + ' (Yangon)';
 const recipientLine = (planType, recipient) => planType === 'mlbb' ? '🎮 ' + recipient : '@' + recipient;
-function storeButton(label) {
-  return WEBAPP_URL ? { inline_keyboard: [[{ text: label, web_app: { url: WEBAPP_URL } }]] } : undefined;
+// Telegram Premium custom emoji icons for inline buttons (bot owner has Premium)
+const ICON = {
+  rocket: '5348035114532122116', orders: '5346207434148980520',
+  shield: '5348568648254529148', star: '5348221138155644425',
+};
+function storeButton(label, icon, style) {
+  if (!WEBAPP_URL) return undefined;
+  const btn = { text: label, web_app: { url: WEBAPP_URL } };
+  if (icon) btn.icon_custom_emoji_id = icon;
+  if (style) btn.style = style;
+  return { inline_keyboard: [[btn]] };
 }
 function adminOrderNotification(order, plan, payment, buyerLine) {
   return [
@@ -431,9 +440,9 @@ async function handler(req, res) {
       const update = await readBody(req);
       const msg = update.message;
       if (msg && typeof msg.text === 'string' && msg.text.startsWith('/start')) {
-        const payload = { chat_id: msg.chat.id,
-          text: '⭐ H-Premium Store မှ ကြိုဆိုပါတယ်!\nTelegram Premium ကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium safely.' };
-        if (WEBAPP_URL) payload.reply_markup = { inline_keyboard: [[{ text: '🛒 Open Store', web_app: { url: WEBAPP_URL } }]] };
+        const payload = { chat_id: msg.chat.id, parse_mode: 'HTML',
+          text: `<tg-emoji emoji-id="${ICON.star}">⭐</tg-emoji> <b>H-Premium Store</b> မှ ကြိုဆိုပါတယ်!\nTelegram Premium ကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium safely.` };
+        if (WEBAPP_URL) payload.reply_markup = storeButton('Open Store', ICON.rocket, 'primary');
         await telegramApi('sendMessage', payload);
       }
       return send(res, 200, { ok: true });
@@ -452,7 +461,7 @@ async function handler(req, res) {
         recipient: parsed.recipient, paymentMethod: parsed.payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone, orderCode: makeOrderCode(), source: 'web',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(adminOrderNotification(order, parsed.plan, parsed.payment, `📞 Phone: ${phone}`), storeButton('👑 Open Admin Inbox')).catch(() => {});
+      notifyAdmins(adminOrderNotification(order, parsed.plan, parsed.payment, `📞 Phone: ${phone}`), storeButton('Open Admin Inbox', ICON.shield)).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/web/orders/lookup' && req.method === 'POST') {
@@ -501,9 +510,9 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('👑 Open Admin Inbox')).catch(() => {});
+      notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('Open Admin Inbox', ICON.shield)).catch(() => {});
       telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
-        ...(storeButton('🧾 View My Orders') ? { reply_markup: storeButton('🧾 View My Orders') } : {}) }).catch(() => {});
+        ...(storeButton('View My Orders', ICON.orders) ? { reply_markup: storeButton('View My Orders', ICON.orders) } : {}) }).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/orders' && req.method === 'GET') {
@@ -564,7 +573,7 @@ async function handler(req, res) {
         const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
         if (order.telegramId) telegramApi('sendMessage', { chat_id: order.telegramId,
           text: buyerOrderNotification(updated, b.status, String(b.note || '').trim()),
-          ...(storeButton('🧾 View My Orders') ? { reply_markup: storeButton('🧾 View My Orders') } : {}) }).catch(() => {});
+          ...(storeButton('View My Orders', ICON.orders) ? { reply_markup: storeButton('View My Orders', ICON.orders) } : {}) }).catch(() => {});
         return send(res, 200, { order: publicOrder(updated, true) });
       }
     }
