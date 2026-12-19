@@ -298,6 +298,30 @@ async function notifyAdmins(text, replyMarkup) {
 const yangonTime = d => new Date(d || Date.now()).toLocaleString('en-GB',
   { timeZone: 'Asia/Yangon', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) + ' (Yangon)';
 const recipientLine = (planType, recipient) => planType === 'mlbb' ? '🎮 ' + recipient : '@' + recipient;
+// Bot profile text: current catalog, no prices/stats (prices change).
+const BOT_DESCRIPTION = '⭐ H-Premium Store — Telegram Premium (MMK VIP, RP Service, Premium MMK/USD, Gift Plan), Telegram Stars, MLBB Diamonds, AI & Apps နှင့် VPN များကို စိတ်ချစွာ ဝယ်ယူပါ။ ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ ဆက်သွယ်ရန် @player00h';
+const BOT_SHORT_DESCRIPTION = '⭐ Premium · Stars · MLBB · AI Apps · VPN';
+// Pure reply builder for bot webhook updates (testable without Telegram).
+function botReplyFor(update, maintenance, isAdminUser) {
+  const msg = update && update.message;
+  if (!msg || typeof msg.text !== 'string' || !msg.chat) return null;
+  const text = msg.text.trim();
+  if (maintenance && maintenance.enabled && !isAdminUser) {
+    return { chat_id: msg.chat.id, text: '🛠️ ' + (maintenance.messageMy || MAINT_DEFAULT.messageMy) + '\n' + (maintenance.messageEn || MAINT_DEFAULT.messageEn) + '\n💬 @player00h' };
+  }
+  if (/^\/start(@\w+)?(\s|$)/.test(text)) {
+    return { chat_id: msg.chat.id, parse_mode: 'HTML',
+      text: '⭐ <b>H-Premium Store</b> မှ ကြိုဆိုပါတယ်!\nTelegram Premium, Stars, MLBB Diamonds နှင့် အခြား digital service များကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium, Stars, MLBB Diamonds and more safely.' };
+  }
+  if (text.startsWith('/')) return null; // unknown command: stay silent
+  return { chat_id: msg.chat.id,
+    text: '⭐ H-Premium Store\nဝယ်ယူရန် အောက်က Store button ကို နှိပ်ပါ။ အကူအညီလိုရင် @player00h ကို ဆက်သွယ်ပါ။\nTap the Store button below to shop, or contact @player00h for help.' };
+}
+async function sendBotReply(payload) {
+  let r = await telegramApi('sendMessage', payload);
+  if (!r || r.ok === false) r = await telegramApi('sendMessage', payload); // one retry
+  return r;
+}
 // Plain unicode emoji in button text (premium custom-emoji icons don't render on this bot)
 function storeButton(label, style) {
   if (!WEBAPP_URL) return undefined;
@@ -433,12 +457,11 @@ async function handler(req, res) {
     if (p === '/telegram/webhook' && req.method === 'POST') {
       if (WEBHOOK_SECRET && req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET) return send(res, 401, { error: 'bad secret' });
       const update = await readBody(req);
-      const msg = update.message;
-      if (msg && typeof msg.text === 'string' && msg.text.startsWith('/start')) {
-        const payload = { chat_id: msg.chat.id, parse_mode: 'HTML',
-          text: '⭐ <b>H-Premium Store</b> မှ ကြိုဆိုပါတယ်!\nTelegram Premium ကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium safely.' };
+      const fromId = update.message && update.message.from && update.message.from.id;
+      const payload = botReplyFor(update, await getMaintenance(), ADMIN_IDS.has(String(fromId)));
+      if (payload) {
         if (WEBAPP_URL) payload.reply_markup = storeButton('🚀 Open Store', 'primary');
-        await telegramApi('sendMessage', payload);
+        await sendBotReply(payload);
       }
       return send(res, 200, { ok: true });
     }
@@ -576,7 +599,7 @@ async function handler(req, res) {
     // static
     const file = p === '/' ? 'index.html' : p.slice(1);
     const full = path.join(__dirname, 'public', path.normalize(file));
-    if (!full.startsWith(path.join(__dirname, 'public'))) return send(res, 404, 'not found', 'text/plain');
+    if (full !== path.join(__dirname, 'public') && !full.startsWith(path.join(__dirname, 'public') + path.sep)) return send(res, 404, 'not found', 'text/plain');
     res.setHeader('Cache-Control', 'no-cache');
     if (fs.existsSync(full) && !fs.statSync(full).isDirectory())
       return send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || 'application/octet-stream');
@@ -599,14 +622,19 @@ async function start() {
   if (BOT_TOKEN && WEBAPP_URL) {
     const wh = { url: WEBAPP_URL.replace(/\/$/, '') + '/telegram/webhook' };
     if (WEBHOOK_SECRET) wh.secret_token = WEBHOOK_SECRET;
-    await telegramApi('setWebhook', wh);
+    let whOk = false;
+    for (let attempt = 1; attempt <= 3 && !whOk; attempt++) {
+      const r = await telegramApi('setWebhook', wh);
+      whOk = !!(r && r.ok);
+      if (!whOk) console.warn(`setWebhook failed (attempt ${attempt}/3)`);
+    }
     await telegramApi('setChatMenuButton', { menu_button: { type: 'web_app', text: '🛒 Store', web_app: { url: WEBAPP_URL } } });
     await telegramApi('setMyCommands', [{ command: 'start', description: 'Open H-Premium Store' }]);
-    await telegramApi('setMyDescription', { description: '⭐ H-Premium Store — MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို စိတ်ချစွာ ဝယ်ယူပါ။ ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ ဆက်သွယ်ရန် @player00h' });
-    await telegramApi('setMyShortDescription', { short_description: '⭐ MMK VIP · RP Service · Premium · Gift Plan' });
-    console.log('bot webhook + menu configured');
+    await telegramApi('setMyDescription', { description: BOT_DESCRIPTION });
+    await telegramApi('setMyShortDescription', { short_description: BOT_SHORT_DESCRIPTION });
+    console.log('bot webhook + menu configured, webhookOk=' + whOk);
   }
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification };
+module.exports = { start, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION };

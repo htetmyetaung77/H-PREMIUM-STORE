@@ -432,8 +432,8 @@ const FAQ_ITEMS = [
     qEn:'Do I need to log in?', aEn:'You must log in with Telegram to enter the store. Premium only needs your username — never share your password with anyone.' },
   { qMy:'MLBB Diamond ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'MLBB ID နဲ့ Server ID လိုအပ်ပါသည် (ဥပမာ 12345678 (1234))။ ID မှားရင် Diamond မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
     qEn:'What do I need for MLBB Diamonds?', aEn:'Your MLBB ID and Server ID (e.g. 12345678 (1234)). Please double-check — diamonds go to the ID you enter.' },
-  { qMy:'အော်ဒါအခြေအနေ ဘယ်လိုစစ်ရမလဲ?', aMy:'Telegram ကနေ ဝယ်ထားရင် အော်ဒါများ (My Orders) ထဲမှာ ကြည့်နိုင်ပြီး အခြေအနေ ပြောင်းတိုင်း Bot က အကြောင်းကြားပေးပါမည်။ Web ကနေ ဝယ်ထားရင် Order Code နဲ့ ဖုန်းနံပါတ်ထည့်ပြီး စစ်နိုင်ပါသည်။',
-    qEn:'How do I track my order?', aEn:'Telegram orders appear in My Orders and the bot notifies you on every status change. Web orders can be tracked with your order code and phone number.' },
+  { qMy:'အော်ဒါအခြေအနေ ဘယ်လိုစစ်ရမလဲ?', aMy:'Login ဝင်ပြီး အော်ဒါများ (My Orders) ထဲမှာ ကြည့်နိုင်ပြီး အခြေအနေ ပြောင်းတိုင်း Bot က အကြောင်းကြားပေးပါမည်။',
+    qEn:'How do I track my order?', aEn:'Log in and check My Orders — the bot also notifies you on every status change.' },
   { qMy:'ဈေးနှုန်းတွေ ပြောင်းနိုင်လား?', aMy:'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ အော်ဒါတင်ချိန်က ဈေးနှုန်းအတိုင်းပဲ ပေးချေရပါမည်။',
     qEn:'Can prices change?', aEn:'Prices may change. You pay the price shown when you place your order.' },
   { qMy:'အကူအညီလိုရင် ဘယ်လိုဆက်သွယ်ရမလဲ?', aMy:'@player00h ကို Telegram ကနေ တိုက်ရိုက် ဆက်သွယ်နိုင်ပါသည်။ အော်ဒါနဲ့ ပတ်သက်ရင် Order Code လေး ပြောပေးပါ။',
@@ -453,15 +453,15 @@ function faqSection() {
 function guideSection() {
   const stepsMy = [
     ['၁', 'Plan ရွေးပါ', 'ကြိုက်တဲ့ Premium / Stars / MLBB package ကို ရွေးပြီး Cart ထဲ ထည့်ပါ။ အသေးစိတ်ကို Product နှိပ်ပြီး ကြည့်နိုင်ပါသည်။'],
-    ['၂', 'အချက်အလက် ထည့်ပါ', 'Premium ရမည့်သူ Telegram Username ထည့်ပါ။ MLBB ဆိုရင် MLBB ID + Server ID (ဥပမာ 12345678 (1234)) ထည့်ပါ။ Web ကနေ ဝယ်ရင် ဖုန်းနံပါတ်ပါ ထည့်ပါ။'],
+    ['၂', 'အချက်အလက် ထည့်ပါ', 'Premium ရမည့်သူ Telegram Username ထည့်ပါ။ MLBB ဆိုရင် MLBB ID + Server ID (ဥပမာ 12345678 (1234)) ထည့်ပါ။'],
     ['၃', 'ငွေလွှဲပြီး Screenshot တင်ပါ', 'KBZPay / WavePay / AYA Pay တစ်ခုခုကို ရွေးပြီး နံပါတ်ကို Copy ယူကာ ငွေလွှဲပါ။ ပြီးရင် Screenshot တင်ပြီး အော်ဒါ အတည်ပြုပါ။'],
-    ['၄', 'Order Code သိမ်းပြီး စောင့်ပါ', 'အော်ဒါတင်ပြီးရင် Order Code ရပါမည် — သိမ်းထားပါ။ ငွေလွှဲ စစ်ဆေးအတည်ပြုပြီး ပို့ပေးပြီးတာနဲ့ အခြေအနေ ပြောင်းလဲသွားပါမည်။ Telegram ကနေ ဝယ်ထားရင် Bot က အကြောင်းကြားပေးပါမည်။'],
+    ['၄', 'Order Code သိမ်းပြီး စောင့်ပါ', 'အော်ဒါတင်ပြီးရင် Order Code ရပါမည် — သိမ်းထားပါ။ ငွေလွှဲ စစ်ဆေးအတည်ပြုပြီး ပို့ပေးပြီးတာနဲ့ အခြေအနေ ပြောင်းလဲသွားပါမည်။ Bot ကလည်း အကြောင်းကြားပေးပါမည်။'],
   ];
   const stepsEn = [
     ['1', 'Choose a plan', 'Pick a Premium / Stars / MLBB package and add it to cart. Tap a product for details.'],
-    ['2', 'Enter your details', 'Enter the recipient Telegram username, or MLBB ID + Server ID (e.g. 12345678 (1234)) for game items. Web orders also need a phone number.'],
+    ['2', 'Enter your details', 'Enter the recipient Telegram username, or MLBB ID + Server ID (e.g. 12345678 (1234)) for game items.'],
     ['3', 'Pay & upload screenshot', 'Choose KBZPay / WavePay / AYA Pay, copy the number, pay, then upload the screenshot and place your order.'],
-    ['4', 'Keep your order code', 'Save the order code you receive. Once payment is verified and delivered, your status updates — Telegram buyers also get a bot notification.'],
+    ['4', 'Keep your order code', 'Save the order code you receive. Once payment is verified and delivered, your status updates and the bot notifies you.'],
   ];
   const steps = lang === 'my' ? stepsMy : stepsEn;
   return `<section class="sec" id="guide">

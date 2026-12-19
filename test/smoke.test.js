@@ -4,7 +4,7 @@ process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
 delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN;
 const assert = require('assert');
-const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification } = require('../server');
+const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
@@ -182,7 +182,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(idx.includes('id="authbar"'), 'auth bar mount');
   ok(appjs.includes('Telegram နဲ့ အရင် Login ဝင်ပါ') && appjs.includes("if (!me) { $('#app').innerHTML = renderLoginGate()") && appjs.includes('retryLogin'), 'login gate screen before store, miniapp retry');
   ok(css.includes('.login-gate') && css.includes('.gate-widget'), 'login gate styles');
-  ok(idx.includes('styles.css?v=9') && idx.includes('app.js?v=9'), 'cache bust v9');
+  ok(idx.includes('styles.css?v=10') && idx.includes('app.js?v=10'), 'cache bust v10');
   const crypto2 = require('crypto');
   const fakeToken = '123456:fake-test-token';
   const wuser = { id: 424242, first_name: 'Test', username: 'testuser', auth_date: Math.floor(Date.now() / 1000) };
@@ -209,6 +209,18 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j('/api/admin/maintenance', { method: 'POST', headers: ah, body: JSON.stringify({ enabled: false }) })).d.maintenance.enabled === false, 'admin turns maintenance OFF');
   ok((await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'regular order works after maintenance OFF');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
+  // 2026-12-20 proactive audit regressions
+  const upd = t => ({ message: { chat: { id: 7 }, from: { id: 7 }, text: t } });
+  ok(botReplyFor(upd('/start'), { enabled: false }, false).text.includes('H-Premium Store'), 'bot /start welcome');
+  ok(botReplyFor(upd('/start ref123'), { enabled: false }, false) !== null, 'bot /start payload handled');
+  ok(botReplyFor(upd('/start@h_premiumstorebot'), { enabled: false }, false) !== null, 'bot /start@bot handled');
+  ok(botReplyFor(upd('hello'), { enabled: false }, false).text.includes('@player00h'), 'bot fallback reply for plain text');
+  ok(botReplyFor(upd('/unknown'), { enabled: false }, false) === null, 'bot silent on unknown command');
+  ok(botReplyFor(upd('/start'), { enabled: true, messageMy: 'ခဏစောင့်ပါ', messageEn: 'Back soon' }, false).text.includes('Back soon'), 'bot /start maintenance notice');
+  ok(botReplyFor(upd('/start'), { enabled: true, messageMy: 'x', messageEn: 'Back soon' }, true).text.includes('Welcome'), 'bot admin bypasses maintenance notice');
+  ok(BOT_DESCRIPTION.includes('MLBB') && BOT_DESCRIPTION.includes('Stars') && BOT_DESCRIPTION.includes('VPN') && !/\d{4,}/.test(BOT_DESCRIPTION), 'bot description current catalog, no prices');
+  ok(BOT_SHORT_DESCRIPTION.includes('MLBB') && BOT_SHORT_DESCRIPTION.length <= 120, 'bot short description current');
+  ok(!appjs.includes('Web orders also need a phone number') && !appjs.includes('tracked with your order code and phone number'), 'faq/guide no outdated guest checkout');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
 })().catch(e => { console.error(e); process.exit(1); });
