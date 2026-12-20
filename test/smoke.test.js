@@ -13,24 +13,26 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     'premium-usd-1m': 24000, 'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000,
     'stars-50': 4200, 'stars-100': 8400, 'gemini-pro-6m': 20000, 'alight-motion-1y': 5000,
     'express-vpn': 3000, 'jp-outline': 4500, 'sg-outline': 5500,
-    'mlbb-weekly-pass': 6800, 'mlbb-twilight-pass': 35000, 'mlbb-dia-11': 1200, 'mlbb-dia-22': 2000,
-    'mlbb-dia-56': 4800, 'mlbb-dia-86': 5600, 'mlbb-dia-112': 8900, 'mlbb-dia-172': 10350,
-    'mlbb-dia-257': 17550, 'mlbb-dia-343': 24250, 'mlbb-dia-429': 28900, 'mlbb-dia-514': 32000,
-    'mlbb-dia-600': 39800, 'mlbb-dia-706': 40000, 'mlbb-dia-878': 49900, 'mlbb-dia-963': 59000,
-    'mlbb-dia-1049': 61000, 'mlbb-dia-1135': 64500, 'mlbb-dia-1412': 79200, 'mlbb-dia-2195': 132000,
-    'mlbb-dia-3688': 206500, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
-    'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400 };
-  ok(PLANS.length === 46 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 46 products exact prices incl mlbb diamonds');
-  ok(PLANS.filter(x => x.type === 'mlbb').length === 27, '27 mlbb products weekly/twilight/diamonds/double');
+    'mlbb-weekly-pass': 7500, 'mlbb-twilight-pass': 35000, 'mlbb-dia-11': 1200, 'mlbb-dia-22': 2000,
+    'mlbb-dia-56': 4800, 'mlbb-dia-86': 6100, 'mlbb-dia-112': 8900, 'mlbb-dia-172': 12100,
+    'mlbb-dia-257': 17550, 'mlbb-dia-275': 18700, 'mlbb-dia-343': 24200, 'mlbb-dia-429': 29700, 'mlbb-dia-514': 32000, 'mlbb-dia-565': 38000,
+    'mlbb-dia-600': 41300, 'mlbb-dia-706': 47900, 'mlbb-dia-878': 59400, 'mlbb-dia-963': 65500,
+    'mlbb-dia-1049': 71500, 'mlbb-dia-1135': 77000, 'mlbb-dia-1412': 95200, 'mlbb-dia-1584': 107300, 'mlbb-dia-1756': 118800, 'mlbb-dia-2195': 141900,
+    'mlbb-dia-3245': 214500, 'mlbb-dia-3688': 239800, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
+    'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400,
+    'pubg-uc-60': 4700, 'pubg-uc-120': 9400, 'pubg-uc-180': 14000, 'pubg-uc-325': 23000, 'pubg-uc-385': 27700, 'pubg-uc-660': 46100, 'pubg-uc-720': 50500, 'pubg-uc-985': 69200, 'pubg-uc-1320': 92300, 'pubg-uc-1800': 115400, 'pubg-uc-3850': 229900, 'pubg-uc-8100': 449900 };
+  ok(PLANS.length === 63 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 63 products exact prices incl mlbb diamonds + pubg uc');
+  ok(PLANS.filter(x => x.type === 'mlbb').length === 32, '32 mlbb products weekly/twilight/diamonds/double');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
   ok(!PLANS.some(x => /usdt|paypal|crypto|\bton\b|\bgram\b/i.test(x.id + x.labelEn + x.type)), 'no crypto/usdt/paypal/ton exchange products');
-  ok(new Set(PLANS.map(x => x.type)).size === 9, '9 categories incl mlbb');
+  ok(new Set(PLANS.map(x => x.type)).size === 10, '10 categories incl mlbb + pubg');
+  ok(PLANS.filter(x => x.type === 'pubg').length === 12, '12 pubg uc products');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   const server = await start();
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 46 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 63 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok((await j('/api/orders')).s === 401, 'unauth orders 401');
   const buyer = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '555', username: 'buyer1' }) });
@@ -131,10 +133,15 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-weekly-pass', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb username recipient 400');
   ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-dia-11', recipient: '12345678', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'mlbb missing server id 400');
   const mlbb = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-dia-706', recipient: '12345678 (1234)', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
-  ok(mlbb.s === 201 && mlbb.d.order.price === 40000 && mlbb.d.order.recipient === '12345678 (1234)', 'mlbb order with ID+Server');
+  ok(mlbb.s === 201 && mlbb.d.order.price === 47900 && mlbb.d.order.recipient === '12345678 (1234)', 'mlbb order with ID+Server');
   const mlbb2 = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'mlbb-double-500', recipient: '87654321 4321', paymentMethod: 'wavepay', screenshot: PNG }) });
   ok(mlbb2.s === 201 && mlbb2.d.order.price === 38400 && mlbb2.d.order.recipient === '87654321 (4321)', 'mlbb telegram order normalized ID (Server)');
   ok(appjs.includes('mlbb') && appjs.includes('MLBB Diamonds') && appjs.includes('mlbb-id') && appjs.includes('MLBB ID + Server ID'), 'mlbb category + ID field UI');
+  // PUBG UC order: numeric Player ID recipient, username rejected
+  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-60', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'pubg username recipient 400');
+  const pubg = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-660', recipient: '5123456789', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
+  ok(pubg.s === 201 && pubg.d.order.price === 46100 && pubg.d.order.recipient === '5123456789', 'pubg order with numeric Player ID');
+  ok(appjs.includes('pubg') && appjs.includes('PUBG UC') && appjs.includes('pubg-id') && appjs.includes('PUBG Player ID'), 'pubg category + Player ID field UI');
   // FAQ + guide + always open (no promo code)
   ok(cfg.d.alwaysOpen === true && cfg.d.storeStatus === 'ALWAYS_OPEN', 'config always open');
   ok(appjs.includes('မေးလေ့ရှိသော မေးခွန်းများ (FAQ)') && appjs.includes('faqSection()') && appjs.includes('FAQ_ITEMS'), 'faq section burmese');
@@ -147,7 +154,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const admMsg = adminOrderNotification(
     { orderCode:'HP-TEST1234', recipient:'12345678 (1234)', source:'web', createdAt:new Date().toISOString() },
     PLANS.find(x=>x.id==='mlbb-dia-706'), PAYMENTS[0], '📞 Phone: 09123456789');
-  ok(admMsg.includes('HP-TEST1234') && admMsg.includes('40,000 MMK') && admMsg.includes('KBZPay') && admMsg.includes('🎮 12345678 (1234)') && admMsg.includes('09123456789') && admMsg.includes('Web (guest)') && admMsg.includes('Yangon') && admMsg.includes('screenshot'), 'admin notification details+quick info');
+  ok(admMsg.includes('HP-TEST1234') && admMsg.includes('47,900 MMK') && admMsg.includes('KBZPay') && admMsg.includes('🎮 12345678 (1234)') && admMsg.includes('09123456789') && admMsg.includes('Web (guest)') && admMsg.includes('Yangon') && admMsg.includes('screenshot'), 'admin notification details+quick info');
   const buyPend = buyerOrderNotification({ orderCode:'HP-TEST1234', planLabel:'Premium MMK 1 month', price:20000 }, 'PENDING');
   const buyDel = buyerOrderNotification({ orderCode:'HP-TEST1234', planLabel:'Premium MMK 1 month', price:20000 }, 'DELIVERED');
   const buyRej = buyerOrderNotification({ orderCode:'HP-TEST1234', planLabel:'Premium MMK 1 month', price:20000 }, 'REJECTED', 'screenshot unclear');

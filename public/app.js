@@ -15,7 +15,7 @@ const T = {
   my: {
     searchPh: 'ရှာရန်… (ဥပမာ VIP, MLBB, Stars, VPN)', search: 'ရှာ',
     sub: 'MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -26,7 +26,7 @@ const T = {
     s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Premium သက်တမ်းကို ရွေးပြီး Cart ထဲ ထည့်ပါ။',
     s2t: 'ငွေလွှဲပါ', s2p: 'KBZPay / WavePay / AYA Pay နဲ့ လွှဲပြီး Screenshot တင်ပါ။',
     s3t: 'Premium ရယူပါ', s3p: 'စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ကို ချက်ချင်း ထည့်ပေးပါမယ်။',
-    recipient: 'Premium ရမည့်သူ Telegram Username', mlbbId: 'MLBB ID + Server ID (ဥပမာ 12345678 (1234))', needMlbb: 'MLBB ID + Server ID မှန်ကန်စွာ ထည့်ပေးပါ (ဥပမာ 12345678 (1234))', gameF1: 'MLBB ID + Server ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF2: 'ID မှန်ကန်ကြောင်း သေချာစစ်ပေးပါ', pkg: 'Package ရွေးပါ', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
+    recipient: 'Premium ရမည့်သူ Telegram Username', mlbbId: 'MLBB ID + Server ID (ဥပမာ 12345678 (1234))', needMlbb: 'MLBB ID + Server ID မှန်ကန်စွာ ထည့်ပေးပါ (ဥပမာ 12345678 (1234))', pubgId: 'PUBG Player ID (ဥပမာ 5123456789)', needPubg: 'PUBG Player ID မှန်ကန်စွာ ထည့်ပေးပါ (ကိန်းဂဏန်းသာ)', pubgF1: 'Player ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF1: 'MLBB ID + Server ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF2: 'ID မှန်ကန်ကြောင်း သေချာစစ်ပေးပါ', pkg: 'Package ရွေးပါ', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
     payMethod: 'ငွေပေးချေနည်း ရွေးပါ', shot: 'ငွေလွှဲ Screenshot တင်ပါ', shotHint: 'ပုံကို နှိပ်ပြီး ရွေးပါ (JPEG / PNG / WebP, အများဆုံး 3MB)',
     checkout: 'Checkout', submit: 'အော်ဒါ အတည်ပြုမယ်', copy: 'Copy', copied: 'Copy ပြီးပြီ ✅',
     cartTitle: '🛒 Product Cart', cartEmpty: 'Cart ထဲမှာ ဘာမှ မရှိသေးပါ', cartEmptySub: 'ကြိုက်တဲ့ Premium plan ကို ရွေးပြီး Cart ထဲ ထည့်လိုက်ပါ ⭐',
@@ -48,7 +48,7 @@ const T = {
   en: {
     searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
     sub: 'Buy MMK VIP, RP Service, Premium MMK/USD and Gift Plans safely with Myanmar payments.',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
+    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -59,7 +59,7 @@ const T = {
     s1t: 'Choose a plan', s1p: 'Pick the Premium duration you want and add it to cart.',
     s2t: 'Pay & upload', s2p: 'Pay via KBZPay / WavePay / AYA Pay and upload the screenshot.',
     s3t: 'Get Premium', s3p: 'Once verified, Premium is activated right away.',
-    recipient: 'Recipient Telegram username', mlbbId: 'MLBB ID + Server ID (e.g. 12345678 (1234))', needMlbb: 'Enter a valid MLBB ID + Server ID (e.g. 12345678 (1234))', gameF1: 'Topped up directly to your MLBB ID + Server ID', gameF2: 'Please double-check your ID is correct', pkg: 'Choose a package', phone: 'Phone number (for order tracking)',
+    recipient: 'Recipient Telegram username', mlbbId: 'MLBB ID + Server ID (e.g. 12345678 (1234))', needMlbb: 'Enter a valid MLBB ID + Server ID (e.g. 12345678 (1234))', pubgId: 'PUBG Player ID (e.g. 5123456789)', needPubg: 'Enter a valid PUBG Player ID (digits only)', pubgF1: 'Topped up directly to your Player ID', gameF1: 'Topped up directly to your MLBB ID + Server ID', gameF2: 'Please double-check your ID is correct', pkg: 'Choose a package', phone: 'Phone number (for order tracking)',
     payMethod: 'Choose payment method', shot: 'Upload payment screenshot', shotHint: 'Tap to choose an image (JPEG / PNG / WebP, max 3MB)',
     checkout: 'Checkout', submit: 'Place order', copy: 'Copy', copied: 'Copied ✅',
     cartTitle: '🛒 Product Cart', cartEmpty: 'Your cart is empty', cartEmptySub: 'Pick a Premium plan and add it to your cart ⭐',
@@ -81,14 +81,14 @@ const T = {
 };
 const t = k => T[lang][k];
 const BADGES = { 'mmk-vip-renewal-1m': 'best', 'premium-mmk-1m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular', 'mlbb-weekly-pass': 'popular', 'mlbb-dia-706': 'best', 'mlbb-double-500': 'popular' };
-const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮' };
+const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮', pubg: '🪖' };
 const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
 const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
-const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : '@' + (r || '');
+const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : /^\d{5,15}$/.test(String(r || '')) ? '🪖 ' + r : '@' + (r || '');
 const CATS = [
   ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
   ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
-  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['mlbb', '🎮', 'mlbb'], ['other-services', '💬', 'other-services'],
+  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['mlbb', '🎮', 'mlbb'], ['pubg', '🪖', 'pubg'], ['other-services', '💬', 'other-services'],
 ];
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
@@ -303,7 +303,7 @@ function planCard(p, i) {
     <div class="visual" onclick="openDetail('${p.id}')">${planIcon(p)}<span class="dur">${esc(t(p.type))}</span></div>
     <div class="body">
       <h3 onclick="openDetail('${p.id}')">${planIcon(p)} ${esc(label)}</h3>
-      ${p.type === 'mlbb' ? `<div class="permonth">🎮 Mobile Legends</div>` : `<div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>`}
+      ${p.type === 'mlbb' ? `<div class="permonth">🎮 Mobile Legends</div>` : p.type === 'pubg' ? `<div class="permonth">🪖 PUBG Mobile</div>` : `<div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>`}
       <div class="boostline">${esc(planNote(p))}</div>
       <div class="price-row">
         <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
@@ -432,6 +432,8 @@ const FAQ_ITEMS = [
     qEn:'Do I need to log in?', aEn:'You must log in with Telegram to enter the store. Premium only needs your username — never share your password with anyone.' },
   { qMy:'MLBB Diamond ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'MLBB ID နဲ့ Server ID လိုအပ်ပါသည် (ဥပမာ 12345678 (1234))။ ID မှားရင် Diamond မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
     qEn:'What do I need for MLBB Diamonds?', aEn:'Your MLBB ID and Server ID (e.g. 12345678 (1234)). Please double-check — diamonds go to the ID you enter.' },
+  { qMy:'PUBG UC ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'PUBG Player ID (ကိန်းဂဏန်းသာ) လိုအပ်ပါသည်။ ID မှားရင် UC မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
+    qEn:'What do I need for PUBG UC?', aEn:'Your PUBG Player ID (digits only). Please double-check — UC goes to the ID you enter.' },
   { qMy:'အော်ဒါအခြေအနေ ဘယ်လိုစစ်ရမလဲ?', aMy:'Login ဝင်ပြီး အော်ဒါများ (My Orders) ထဲမှာ ကြည့်နိုင်ပြီး အခြေအနေ ပြောင်းတိုင်း Bot က အကြောင်းကြားပေးပါမည်။',
     qEn:'How do I track my order?', aEn:'Log in and check My Orders — the bot also notifies you on every status change.' },
   { qMy:'ဈေးနှုန်းတွေ ပြောင်းနိုင်လား?', aMy:'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ အော်ဒါတင်ချိန်က ဈေးနှုန်းအတိုင်းပဲ ပေးချေရပါမည်။',
@@ -569,16 +571,17 @@ function renderDetail() {
     <p class="muted" style="margin:8px 0 0">${esc(planNote(p))}</p>
     <p class="muted" style="margin:4px 0 0">⚠️ ${t('priceNote')}</p>
     <div class="detail-price"><span class="amount">${p.price.toLocaleString()} MMK</span>
-    ${p.type === 'mlbb' ? '<span class="per">🎮 Mobile Legends</span>' : `<span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span>`}</div>
+    ${p.type === 'mlbb' ? '<span class="per">🎮 Mobile Legends</span>' : p.type === 'pubg' ? '<span class="per">🪖 PUBG Mobile</span>' : `<span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span>`}</div>
     <ul class="feat-lines">
-      ${p.type === 'mlbb' ? `<li><span class="fic">🎮</span>${t('gameF1')}</li>
+      ${p.type === 'pubg' ? `<li><span class="fic">🪖</span>${t('pubgF1')}</li>
+      <li><span class="fic">⚠️</span>${t('gameF2')}</li>` : p.type === 'mlbb' ? `<li><span class="fic">🎮</span>${t('gameF1')}</li>
       <li><span class="fic">⚠️</span>${t('gameF2')}</li>` : `<li><span class="fic">🚀</span>${t('f1')}</li>
       <li><span class="fic">📸</span>${t('f4')}</li>`}
       <li><span class="fic">🛡️</span>${t('f2')}</li>
       <li><span class="fic">⚡</span>${t('f3')}</li>
       <li><span class="fic">💳</span>KBZPay · WavePay · AYA Pay</li>
     </ul>
-    <label>${p.type === 'mlbb' ? t('pkg') : t('duration')}</label>
+    <label>${p.type === 'mlbb' || p.type === 'pubg' ? t('pkg') : t('duration')}</label>
     <div class="dur-chips">${siblings.map(x =>
       `<button class="dur-chip ${x.id === p.id ? 'active' : ''}" onclick="openDetail('${x.id}')">
         ${esc(lang === 'my' ? x.labelMy : x.labelEn)}<small>${x.price.toLocaleString()} MMK</small></button>`).join('')}</div>
@@ -625,10 +628,12 @@ function renderCart() {
   </div>
   <div class="panel" style="margin-top:18px">
     <h2 style="margin:0;font-size:21px">🧾 ${t('checkout')}</h2>
-    ${cart.some(i => { const p = planById(i.planId); return p && p.type !== 'mlbb'; }) ? `<label>${t('recipient')}</label>
+    ${cart.some(i => { const p = planById(i.planId); return p && p.type !== 'mlbb' && p.type !== 'pubg'; }) ? `<label>${t('recipient')}</label>
     <input id="recipient" placeholder="@username" autocomplete="off" value="${esc(me && me.username ? '@' + me.username : '')}">` : ''}
     ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'mlbb'; }) ? `<label>🎮 ${t('mlbbId')}</label>
     <input id="mlbb-id" placeholder="12345678 (1234)" inputmode="numeric" autocomplete="off">` : ''}
+    ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'pubg'; }) ? `<label>🪖 ${t('pubgId')}</label>
+    <input id="pubg-id" placeholder="5123456789" inputmode="numeric" autocomplete="off">` : ''}
     <label>${t('phone')} (${lang === 'my' ? 'မထည့်လည်း ရသည်' : 'optional'})</label><input id="phone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">
     <label>${t('payMethod')}</label>
     <div class="payopts">${config.payments.map(x =>
@@ -683,6 +688,9 @@ window.submitOrder = async () => {
   const mlbbEl = $('#mlbb-id');
   const mlbbId = mlbbEl ? mlbbEl.value.trim() : '';
   if (mlbbEl && !/^\d{5,15}(?:\s*\(\s*\d{3,6}\s*\)|\s+\d{3,6})$/.test(mlbbId)) return toast(t('needMlbb'));
+  const pubgEl = $('#pubg-id');
+  const pubgId = pubgEl ? pubgEl.value.trim() : '';
+  if (pubgEl && !/^\d{5,15}$/.test(pubgId)) return toast(t('needPubg'));
   const phoneEl = $('#phone');
   const phone = phoneEl ? phoneEl.value.trim() : '';
   if (phone && !/^(\+?95|0)9\d{7,11}$/.test(phone.replace(/[\s-]/g, ''))) return toast(t('needPhone'));
@@ -695,7 +703,7 @@ window.submitOrder = async () => {
   try {
     for (const planId of units) {
       const plan = planById(planId);
-      const body = { planId, recipient: plan && plan.type === 'mlbb' ? mlbbId : recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
+      const body = { planId, recipient: plan && plan.type === 'mlbb' ? mlbbId : plan && plan.type === 'pubg' ? pubgId : recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
       const d = await api('/api/orders', { method: 'POST', body: JSON.stringify(body) });
       placed.push(d.order);
     }
@@ -730,7 +738,7 @@ function renderSuccess() {
        <button class="btn ghost" style="margin-top:0" onclick="copyText('${esc(o.orderCode)}')">${t('copy')} Code</button></div>`).join('')}
     <div class="details-card">
       ${orders.map(o => `<div class="drow"><span>⭐ ${esc(o.planLabel || '')}</span><b>${(o.price || 0).toLocaleString()} MMK</b></div>`).join('')}
-      <div class="drow"><span>${/^\d+ \(\d+\)$/.test(String(first.recipient || '')) ? '🎮 MLBB ID' : t('recipient')}</span><b>${esc(recipientDisplay(first.recipient))}</b></div>
+      <div class="drow"><span>${/^\d+ \(\d+\)$/.test(String(first.recipient || '')) ? '🎮 MLBB ID' : /^\d{5,15}$/.test(String(first.recipient || '')) ? '🪖 PUBG Player ID' : t('recipient')}</span><b>${esc(recipientDisplay(first.recipient))}</b></div>
       <div class="drow"><span>${t('payMethod')}</span><b>${esc(first.paymentMethod || '')}</b></div>
       <div class="drow"><span>${t('total')}</span><b>${total.toLocaleString()} MMK</b></div>
       <div class="drow"><span>Status</span><span class="status ${esc(first.status || 'PENDING')}">${statusLabel(first.status || 'PENDING')}</span></div>
