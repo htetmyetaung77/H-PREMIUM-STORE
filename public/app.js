@@ -1,11 +1,11 @@
 'use strict';
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!(tg && tg.initData);
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#020b18'); tg.setBackgroundColor('#041830'); } catch (e) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0d0d0f'); tg.setBackgroundColor('#0d0d0f'); } catch (e) {} }
 let lang = localStorage.getItem('lang') || 'my';
 let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 let token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-let me = null, config = null, view = 'home', category = 'mmk-vip', filter = 'all', query = '';
+let me = null, config = null, view = 'home', category = 'pubg', filter = 'all', query = '';
 let detailPlan = null, screenshot = '', payMethod = 'kbzpay', lastOrders = [], submitting = false;
 let cart = []; let homeReviews = null, detailReviews = null; const reviewRating = {};
 try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch (e) { cart = []; }
@@ -43,7 +43,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', alwaysOpen:'ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', gameTopUp:'Game Top-Up ဈေးနှုန်းများ', gameTopUpSub:'PUBG UC နှင့် MLBB Diamond — package ကို နှိပ်ပြီး Cart ထည့်ပါ', ucPrices:'PUBG UC ဈေးနှုန်း', diaPrices:'MLBB Diamond ဈေးနှုန်း', tapAdd:'နှိပ်ပြီး Cart ထည့်ရန်', vpnRedirect:'VPN ဝယ်ယူရန် အရမ်းတန် Data စတိုးသို့ သွားပါ', vpnNotice:'VPN ကို ဒီဆိုင်မှာ မရောင်းတော့ပါ — အရမ်းတန် Data စတိုး @AyanTanStoreBot တွင် ဝယ်ယူပါ', vpnBtn:'အရမ်းတန် Data စတိုးသို့ သွားမယ်', alwaysOpen:'ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
   },
   en: {
     searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
@@ -76,7 +76,7 @@ const T = {
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', alwaysOpen:'Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', gameTopUp:'Game Top-Up Prices', gameTopUpSub:'PUBG UC and MLBB Diamonds — tap a package to add to cart', ucPrices:'PUBG UC Prices', diaPrices:'MLBB Diamond Prices', tapAdd:'Tap to add to cart', vpnRedirect:'Buy VPN at Ayan Tan Data Store', vpnNotice:'VPN is no longer sold here — buy it at အရမ်းတန် Data စတိုး @AyanTanStoreBot', vpnBtn:'Go to Ayan Tan Data Store', alwaysOpen:'Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
   },
 };
 const t = k => T[lang][k];
@@ -86,10 +86,12 @@ const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
 const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
 const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : /^\d{5,15}$/.test(String(r || '')) ? '🪖 ' + r : '@' + (r || '');
 const CATS = [
+  ['pubg', '🪖', 'pubg'], ['mlbb', '🎮', 'mlbb'],
   ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
   ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
-  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['mlbb', '🎮', 'mlbb'], ['pubg', '🪖', 'pubg'], ['other-services', '💬', 'other-services'],
+  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['other-services', '💬', 'other-services'],
 ];
+const AYANTAN_URL = 'https://t.me/AyanTanStoreBot';
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
@@ -117,6 +119,7 @@ const cartCount = () => cart.reduce((s, i) => s + i.qty, 0);
 const cartTotal = () => cart.reduce((s, i) => { const p = planById(i.planId); return s + (p ? p.price * i.qty : 0); }, 0);
 function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 window.addToCart = (id, goCart) => {
+  const _p = planById(id); if (_p && _p.type === 'vpn') { toast(t('vpnNotice')); window.open(AYANTAN_URL, '_blank'); return; }
   const found = cart.find(i => i.planId === id);
   if (found) found.qty = Math.min(found.qty + 1, 10); else cart.push({ planId: id, qty: 1 });
   saveCart();
@@ -305,10 +308,11 @@ function planCard(p, i) {
       <h3 onclick="openDetail('${p.id}')">${planIcon(p)} ${esc(label)}</h3>
       ${p.type === 'mlbb' ? `<div class="permonth">🎮 Mobile Legends</div>` : p.type === 'pubg' ? `<div class="permonth">🪖 PUBG Mobile</div>` : `<div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>`}
       <div class="boostline">${esc(planNote(p))}</div>
-      <div class="price-row">
+      ${p.type === 'vpn' ? `<div class="vpn-notice">${t('vpnNotice')}</div>
+      <a class="btn gold vpn-btn" href="${AYANTAN_URL}" target="_blank" rel="noopener">${t('vpnBtn')} →</a>` : `<div class="price-row">
         <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
         <button class="cart-circle" onclick="addToCart('${p.id}')" aria-label="add to cart">🛒</button>
-      </div>
+      </div>`}
     </div>
   </div>`;
 }
@@ -478,21 +482,44 @@ function alwaysOpenBanner() {
     <div><b>${t('alwaysOpen')}</b><small>${t('alwaysOpenSub')}</small></div>
     <a href="https://t.me/player00h" target="_blank" rel="noopener">💬 @player00h</a></div>`;
 }
+
+// ---------- GAME TOP-UP price lists (home first screen) ----------
+function priceRow(p) {
+  const label = lang === 'my' ? p.labelMy : p.labelEn;
+  return `<button class="price-row-item" onclick="addToCart('${p.id}')" title="${t('tapAdd')}">
+    <span class="pr-label">${esc(label)}</span>
+    <span class="pr-price">${p.price.toLocaleString()} <small>MMK</small></span>
+    <span class="pr-add" aria-hidden="true">+</span></button>`;
+}
+function gameTopUpSection() {
+  const uc = config.plans.filter(x => x.type === 'pubg');
+  const dia = config.plans.filter(x => x.type === 'mlbb');
+  return `<section class="sec game-first" id="game-topup">
+    <div class="sec-head"><div><div class="eyebrow-gold">GAME TOP-UP</div>
+    <h2>${t('gameTopUp')}</h2><p class="sub">${t('gameTopUpSub')}</p></div></div>
+    <div class="game-cols">
+      <div class="price-panel"><div class="price-panel-head"><span>🪖</span><h3>${t('ucPrices')}</h3>
+        <button class="seeall" onclick="setCategory('pubg')">${t('seeAll')}</button></div>
+        <div class="price-list">${uc.map(priceRow).join('')}</div></div>
+      <div class="price-panel"><div class="price-panel-head"><span>🎮</span><h3>${t('diaPrices')}</h3>
+        <button class="seeall" onclick="setCategory('mlbb')">${t('seeAll')}</button></div>
+        <div class="price-list">${dia.map(priceRow).join('')}</div></div>
+    </div>
+    <p class="hint">⚠️ ${t('priceNote')} · KBZPay · WavePay · AYA Pay</p>
+  </section>`;
+}
+function stickyCartBar() {
+  const n = cartCount(); if (!n) return '';
+  return `<button class="sticky-cart" onclick="go('cart')"><span>🛒 ${n} ${t('items')}</span><b>${cartTotal().toLocaleString()} MMK →</b></button>`;
+}
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
   const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'mlbb-weekly-pass', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
   const plans = featured.map(id => planById(id)).filter(Boolean);
   return `<main class="wrap">
   ${searchBar('home-search')}
+  ${gameTopUpSection()}
   ${alwaysOpenBanner()}
-  <section class="hero">
-    <span class="bigstar">⭐</span>
-    <div class="eyebrow">${t('heroEyebrow')}</div>
-    <h1>${t('heroTitle')}</h1>
-    <p>${t('sub')}</p>
-    <div class="hero-cta"><button class="shopnow" onclick="go('list')">${t('shopNow')} <span class="arr">→</span></button></div>
-    <div class="dots"><span class="on"></span><span></span><span></span></div>
-  </section>
   <section class="sec">
     <div class="sec-head"><div><h2>${t('categories')}</h2></div></div>
     <div class="cats">${CATS.map(([c, ic, key]) =>
@@ -526,6 +553,7 @@ function renderHome() {
   ${aboutSection()}
   <p class="hint" style="text-align:center">⚠️ ${t('priceNote')}</p>
   <footer><a href="#faq" onclick="goFaq();return false">❓ FAQ</a> · <a href="#about-store" onclick="goAbout();return false">ကျွန်တော်တို့ ဆိုင်အကြောင်း / About Our Store</a><br>${t('contact')}: <a href="https://t.me/player00h">@player00h</a> · <a href="https://t.me/h_premiumstorebot">@h_premiumstorebot</a><br>${t('footer')}</footer>
+  ${stickyCartBar()}
   </main>`;
 }
 // ---------- PRODUCT LIST (wireframe: search, filter chips, 2-col grid) ----------
@@ -585,10 +613,11 @@ function renderDetail() {
     <div class="dur-chips">${siblings.map(x =>
       `<button class="dur-chip ${x.id === p.id ? 'active' : ''}" onclick="openDetail('${x.id}')">
         ${esc(lang === 'my' ? x.labelMy : x.labelEn)}<small>${x.price.toLocaleString()} MMK</small></button>`).join('')}</div>
-    <div class="detail-acts">
+    ${p.type === 'vpn' ? `<div class="vpn-notice">${t('vpnNotice')}</div>
+    <a class="btn gold vpn-btn" href="${AYANTAN_URL}" target="_blank" rel="noopener">${t('vpnBtn')} →</a>` : `<div class="detail-acts">
       <button class="btn ghost" onclick="addToCart('${p.id}')">🛒 ${t('addCart')}</button>
       <button class="btn gold" onclick="addToCart('${p.id}',true)">${t('buy')} →</button>
-    </div>
+    </div>`}
     <p class="hint">${t('contact')}: <a href="https://t.me/player00h">@player00h</a></p>
   </div>
   ${reviewsSection(detailReviews)}
@@ -884,7 +913,7 @@ async function render() {
 (async () => {
   try {
     config = await api('/api/config');
-    cart = cart.filter(i => planById(i.planId) && i.qty > 0);
+    cart = cart.filter(i => { const p = planById(i.planId); return p && p.type !== 'vpn' && i.qty > 0; }); saveCart();
     await login(); render(); updateAuthBar(); loadReviews();
   } catch (e) {
     $('#app').innerHTML = `<main class="wrap narrow"><div class="empty"><span class="ic">⭐</span>H-Premium Store<br>${esc(e.message)}</div></main>`;

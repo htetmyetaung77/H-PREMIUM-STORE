@@ -403,6 +403,7 @@ function parseOrderInput(b) {
   const plan = PLANS.find(x => x.id === b.planId);
   const payment = PAYMENTS.find(x => x.id === b.paymentMethod);
   if (!plan) return { error: 'invalid plan' };
+  if (plan.type === 'vpn') return { error: 'VPN ကို အရမ်းတန် Data စတိုး @AyanTanStoreBot တွင် ဝယ်ယူပါ (https://t.me/AyanTanStoreBot)' };
   if (!payment) return { error: 'invalid payment method' };
   let recipient;
   if (plan.type === 'mlbb') {

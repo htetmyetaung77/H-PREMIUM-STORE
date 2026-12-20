@@ -142,6 +142,14 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const pubg = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-660', recipient: '5123456789', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
   ok(pubg.s === 201 && pubg.d.order.price === 46100 && pubg.d.order.recipient === '5123456789', 'pubg order with numeric Player ID');
   ok(appjs.includes('pubg') && appjs.includes('PUBG UC') && appjs.includes('pubg-id') && appjs.includes('PUBG Player ID'), 'pubg category + Player ID field UI');
+  // VPN redirected to Ayan Tan Data Store: order rejected server-side + UI notice/link
+  const vpnOrder = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'express-vpn', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
+  ok(vpnOrder.s === 400 && String(vpnOrder.d.error || '').includes('@AyanTanStoreBot'), 'vpn order rejected, directed to @AyanTanStoreBot');
+  ok(appjs.includes('https://t.me/AyanTanStoreBot') && appjs.includes('vpnNotice') && appjs.includes('အရမ်းတန် Data စတိုး'), 'vpn redirect UI notice + link');
+  // Game top-up first on home: UC + Dia price lists before categories/premium
+  ok(appjs.includes('gameTopUpSection()') && appjs.includes('game-first') && appjs.includes('PUBG UC ဈေးနှုန်း') && appjs.includes('MLBB Diamond ဈေးနှုန်း'), 'game top-up price lists on home');
+  ok(appjs.indexOf('${gameTopUpSection()}') < appjs.indexOf("${t('categories')}"), 'game prices before categories on home');
+  ok(css.includes('.price-panel') && css.includes('.price-row-item') && css.includes('#0d0d0f') && css.includes('#c9a24b'), 'charcoal+gold game-first styles');
   // FAQ + guide + always open (no promo code)
   ok(cfg.d.alwaysOpen === true && cfg.d.storeStatus === 'ALWAYS_OPEN', 'config always open');
   ok(appjs.includes('မေးလေ့ရှိသော မေးခွန်းများ (FAQ)') && appjs.includes('faqSection()') && appjs.includes('FAQ_ITEMS'), 'faq section burmese');
@@ -189,7 +197,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(idx.includes('id="authbar"'), 'auth bar mount');
   ok(appjs.includes('Telegram နဲ့ အရင် Login ဝင်ပါ') && appjs.includes("if (!me) { $('#app').innerHTML = renderLoginGate()") && appjs.includes('retryLogin'), 'login gate screen before store, miniapp retry');
   ok(css.includes('.login-gate') && css.includes('.gate-widget'), 'login gate styles');
-  ok(idx.includes('styles.css?v=10') && idx.includes('app.js?v=10'), 'cache bust v10');
+  ok(idx.includes('styles.css?v=11') && idx.includes('app.js?v=11'), 'cache bust v11');
   const crypto2 = require('crypto');
   const fakeToken = '123456:fake-test-token';
   const wuser = { id: 424242, first_name: 'Test', username: 'testuser', auth_date: Math.floor(Date.now() / 1000) };
