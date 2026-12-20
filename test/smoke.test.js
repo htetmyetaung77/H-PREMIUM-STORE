@@ -8,9 +8,8 @@ const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
-  const EXPECTED = { 'mmk-vip-first-1m': 26000, 'mmk-vip-renewal-1m': 16000, 'rp-no-login': 23000, 'rp-login': 26000,
-    'premium-mmk-1m': 20000, 'premium-mmk-3m': 50000, 'premium-mmk-6m': 75000, 'premium-mmk-1y': 130000,
-    'premium-usd-1m': 24000, 'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000,
+  const EXPECTED = { 'premium-mmk-3m': 50000, 'premium-mmk-6m': 75000, 'premium-mmk-1y': 130000,
+    'gift-3m': 63000, 'gift-6m': 83000, 'gift-1y': 150000,
     'stars-50': 4200, 'stars-100': 8400, 'gemini-pro-6m': 20000, 'alight-motion-1y': 5000,
     'express-vpn': 3000, 'jp-outline': 4500, 'sg-outline': 5500,
     'mlbb-weekly-pass': 7500, 'mlbb-twilight-pass': 35000, 'mlbb-dia-11': 1200, 'mlbb-dia-22': 2000,
@@ -21,24 +20,24 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     'mlbb-dia-3245': 214500, 'mlbb-dia-3688': 239800, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
     'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400,
     'pubg-uc-60': 4700, 'pubg-uc-120': 9400, 'pubg-uc-180': 14000, 'pubg-uc-325': 23000, 'pubg-uc-385': 27700, 'pubg-uc-660': 46100, 'pubg-uc-720': 50500, 'pubg-uc-985': 69200, 'pubg-uc-1320': 92300, 'pubg-uc-1800': 115400, 'pubg-uc-3850': 229900, 'pubg-uc-8100': 449900 };
-  ok(PLANS.length === 63 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 63 products exact prices incl mlbb diamonds + pubg uc');
+  ok(PLANS.length === 57 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 57 products exact prices incl mlbb diamonds + pubg uc');
   ok(PLANS.filter(x => x.type === 'mlbb').length === 32, '32 mlbb products weekly/twilight/diamonds/double');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
   ok(!PLANS.some(x => /usdt|paypal|crypto|\bton\b|\bgram\b/i.test(x.id + x.labelEn + x.type)), 'no crypto/usdt/paypal/ton exchange products');
-  ok(new Set(PLANS.map(x => x.type)).size === 10, '10 categories incl mlbb + pubg');
+  ok(new Set(PLANS.map(x => x.type)).size === 7, '7 categories incl mlbb + pubg');
   ok(PLANS.filter(x => x.type === 'pubg').length === 12, '12 pubg uc products');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   const server = await start();
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 63 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 57 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok((await j('/api/orders')).s === 401, 'unauth orders 401');
   const buyer = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '555', username: 'buyer1' }) });
   ok(buyer.d.token && !buyer.d.user.isAdmin, 'buyer login');
   const bh = { Authorization: 'Bearer ' + buyer.d.token };
-  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'buyer1', paymentMethod: 'kbzpay', screenshot: 'bad' }) })).s === 400, 'bad screenshot 400');
+  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'buyer1', paymentMethod: 'kbzpay', screenshot: 'bad' }) })).s === 400, 'bad screenshot 400');
   const ord = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'gift-3m', recipient: '@buyer1', paymentMethod: 'wavepay', screenshot: PNG }) });
   ok(ord.s === 201 && ord.d.order.status === 'PENDING' && ord.d.order.price === 63000, 'order created');
   const mine = await j('/api/orders', { headers: bh });
@@ -54,7 +53,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j(`/api/admin/orders/${ord.d.order.id}/status`, { method: 'POST', headers: ah, body: JSON.stringify({ status: 'DELIVERED' }) })).d.order.status === 'DELIVERED', 'delivered after approval');
   // web guest checkout (no auth)
   ok(cfg.d.webGuest === false && cfg.d.loginRequired === true, 'config login required, guest checkout closed');
-  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 401, 'guest checkout blocked 401 login required');
+  ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 401, 'guest checkout blocked 401 login required');
   const guest = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
   ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 75000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'logged-in web order created with code, no leak');
   const look = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode.toLowerCase(), phone: '09123456789' }) });
@@ -77,7 +76,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const css = await (await fetch(base + '/styles.css')).text();
   ok(css.includes('.cats') && css.includes('.checkwrap') && css.includes('#229ed9'), 'wireframe styles categories/check/blue');
   ok(appjs.includes('SHOP NOW') && appjs.includes('BESTSELLER') && appjs.includes('cart-circle') && !/\d\.\d \(/.test(appjs), 'technest style, no fake ratings');
-  ok(appjs.includes('stars') && appjs.includes('ai-apps') && appjs.includes('vpn') && appjs.includes('mmk-vip') && appjs.includes('premium-usd') && appjs.includes('16,000 MMK') && !appjs.includes('17,000'), 'new categories UI, vip promo, no old gift deal');
+  ok(appjs.includes('stars') && appjs.includes('ai-apps') && appjs.includes('vpn') && appjs.includes('Telegram Premium') && !appjs.includes('mmk-vip') && !appjs.includes('premium-usd') && !appjs.includes('16,000 MMK'), 'telegram premium labels, removed vip/usd categories');
+  ok(!PLANS.some(x => ['mmk-vip-first-1m','mmk-vip-renewal-1m','rp-no-login','rp-login','premium-mmk-1m','premium-usd-1m'].includes(x.id)), 'removed 1-month/login premium plans absent');
+  ok(PLANS.filter(x => x.type === 'premium-mmk' || x.type === 'gift').every(x => x.labelMy.includes('Telegram Premium') && x.labelEn.includes('Telegram Premium')), 'premium labels say Telegram Premium');
   ok(css.includes('#bottomnav button.center') && css.includes('.promo'), 'raised center shop + promo banner');
   ok(css.includes('#bottomnav button.center{position:absolute!important;left:50%!important') && css.includes('transform:translateX(-50%)!important;width:20%!important') && css.includes('#bottomnav button:nth-child(4){grid-column:4}') && css.includes('#bottomnav button:nth-child(5){grid-column:5}'), 'shop button dead-center of nav (absolute 50%), middle column reserved');
   ok(appjs.includes("['list', '🛍️', t('shop')], ['orders'") && appjs.includes("['shop', '🛍️', t('shop')], ['cart'"), 'shop is middle (3rd of 5) tab for admin and non-admin');
@@ -197,7 +198,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(idx.includes('id="authbar"'), 'auth bar mount');
   ok(appjs.includes('Telegram နဲ့ အရင် Login ဝင်ပါ') && appjs.includes("if (!me) { $('#app').innerHTML = renderLoginGate()") && appjs.includes('retryLogin'), 'login gate screen before store, miniapp retry');
   ok(css.includes('.login-gate') && css.includes('.gate-widget'), 'login gate styles');
-  ok(idx.includes('styles.css?v=11') && idx.includes('app.js?v=11'), 'cache bust v11');
+  ok(idx.includes('styles.css?v=12') && idx.includes('app.js?v=12'), 'cache bust v12');
   const crypto2 = require('crypto');
   const fakeToken = '123456:fake-test-token';
   const wuser = { id: 424242, first_name: 'Test', username: 'testuser', auth_date: Math.floor(Date.now() / 1000) };
@@ -217,12 +218,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j('/api/config')).d.maintenance.enabled === true, 'config reflects maintenance ON');
   const fresh = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '999001', username: 'fresh1' }) });
   const fh = { Authorization: 'Bearer ' + fresh.d.token };
-  const blocked = await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) });
+  const blocked = await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) });
   ok(blocked.s === 503 && blocked.d.error === 'maintenance', 'regular user order blocked 503 during maintenance');
-  ok((await j('/api/orders', { method: 'POST', headers: ah, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'player00h', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'admin bypasses maintenance order guard');
+  ok((await j('/api/orders', { method: 'POST', headers: ah, body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'player00h', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'admin bypasses maintenance order guard');
   ok(appjs.includes('renderMaintenance') && appjs.includes('toggleMaintenance') && appjs.includes('maint-panel') && appjs.includes('!me.isAdmin'), 'maintenance screen + admin toggle UI');
   ok((await j('/api/admin/maintenance', { method: 'POST', headers: ah, body: JSON.stringify({ enabled: false }) })).d.maintenance.enabled === false, 'admin turns maintenance OFF');
-  ok((await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-1m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'regular order works after maintenance OFF');
+  ok((await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'regular order works after maintenance OFF');
   ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
   // 2026-12-20 proactive audit regressions
   const upd = t => ({ message: { chat: { id: 7 }, from: { id: 7 }, text: t } });
@@ -233,7 +234,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(botReplyFor(upd('/unknown'), { enabled: false }, false) === null, 'bot silent on unknown command');
   ok(botReplyFor(upd('/start'), { enabled: true, messageMy: 'ခဏစောင့်ပါ', messageEn: 'Back soon' }, false).text.includes('Back soon'), 'bot /start maintenance notice');
   ok(botReplyFor(upd('/start'), { enabled: true, messageMy: 'x', messageEn: 'Back soon' }, true).text.includes('Welcome'), 'bot admin bypasses maintenance notice');
-  ok(BOT_DESCRIPTION.includes('MLBB') && BOT_DESCRIPTION.includes('Stars') && BOT_DESCRIPTION.includes('VPN') && !/\d{4,}/.test(BOT_DESCRIPTION), 'bot description current catalog, no prices');
+  ok(BOT_DESCRIPTION.includes('MLBB') && BOT_DESCRIPTION.includes('Stars') && BOT_DESCRIPTION.includes('PUBG UC') && BOT_DESCRIPTION.includes('Telegram Premium') && !/\d{4,}/.test(BOT_DESCRIPTION), 'bot description current catalog, no prices');
   ok(BOT_SHORT_DESCRIPTION.includes('MLBB') && BOT_SHORT_DESCRIPTION.length <= 120, 'bot short description current');
   ok(!appjs.includes('Web orders also need a phone number') && !appjs.includes('tracked with your order code and phone number'), 'faq/guide no outdated guest checkout');
   server.close();

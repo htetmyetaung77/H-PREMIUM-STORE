@@ -13,9 +13,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = {
   my: {
-    searchPh: 'ရှာရန်… (ဥပမာ VIP, MLBB, Stars, VPN)', search: 'ရှာ',
-    sub: 'MMK VIP, RP Service, Premium MMK/USD နှင့် Gift Plan များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
+    searchPh: 'ရှာရန်… (ဥပမာ Telegram Premium, MLBB, Stars)', search: 'ရှာ',
+    sub: 'Telegram Premium, MLBB Diamond, PUBG UC နှင့် Telegram Stars များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
+    premium: 'Telegram Premium', gift: 'Telegram Premium Gift', 'premium-mmk': 'Telegram Premium MMK', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -23,32 +23,32 @@ const T = {
     popular: 'BESTSELLER', best: 'POPULAR', perMonth: 'တစ်လ', duration: 'သက်တမ်း ရွေးပါ',
     f1: 'Boost အပြည့်ပါ', f2: 'အာမခံပါသည်', f3: 'မြန်ဆန်စွာ ပို့ပေးသည်', f4: 'Stories limit မရှိ တင်နိုင်သည်',
     how: 'ဘယ်လိုဝယ်ရမလဲ?', howSub: 'အဆင့် ၃ ဆင့်တည်းနဲ့ ပြီးပါပြီ',
-    s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Premium သက်တမ်းကို ရွေးပြီး Cart ထဲ ထည့်ပါ။',
+    s1t: 'Plan ရွေးပါ', s1p: 'ကိုယ်လိုချင်တဲ့ Telegram Premium သက်တမ်းကို ရွေးပြီး Cart ထဲ ထည့်ပါ။',
     s2t: 'ငွေလွှဲပါ', s2p: 'KBZPay / WavePay / AYA Pay နဲ့ လွှဲပြီး Screenshot တင်ပါ။',
-    s3t: 'Premium ရယူပါ', s3p: 'စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ကို ချက်ချင်း ထည့်ပေးပါမယ်။',
-    recipient: 'Premium ရမည့်သူ Telegram Username', mlbbId: 'MLBB ID + Server ID (ဥပမာ 12345678 (1234))', needMlbb: 'MLBB ID + Server ID မှန်ကန်စွာ ထည့်ပေးပါ (ဥပမာ 12345678 (1234))', pubgId: 'PUBG Player ID (ဥပမာ 5123456789)', needPubg: 'PUBG Player ID မှန်ကန်စွာ ထည့်ပေးပါ (ကိန်းဂဏန်းသာ)', pubgF1: 'Player ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF1: 'MLBB ID + Server ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF2: 'ID မှန်ကန်ကြောင်း သေချာစစ်ပေးပါ', pkg: 'Package ရွေးပါ', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
+    s3t: 'Telegram Premium ရယူပါ', s3p: 'စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Telegram Premium ကို ချက်ချင်း ထည့်ပေးပါမယ်။',
+    recipient: 'Telegram Premium ရမည့်သူ Telegram Username', mlbbId: 'MLBB ID + Server ID (ဥပမာ 12345678 (1234))', needMlbb: 'MLBB ID + Server ID မှန်ကန်စွာ ထည့်ပေးပါ (ဥပမာ 12345678 (1234))', pubgId: 'PUBG Player ID (ဥပမာ 5123456789)', needPubg: 'PUBG Player ID မှန်ကန်စွာ ထည့်ပေးပါ (ကိန်းဂဏန်းသာ)', pubgF1: 'Player ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF1: 'MLBB ID + Server ID ဖြင့် တိုက်ရိုက် ထည့်ပေးသည်', gameF2: 'ID မှန်ကန်ကြောင်း သေချာစစ်ပေးပါ', pkg: 'Package ရွေးပါ', phone: 'ဖုန်းနံပါတ် (အော်ဒါစစ်ရန်)',
     payMethod: 'ငွေပေးချေနည်း ရွေးပါ', shot: 'ငွေလွှဲ Screenshot တင်ပါ', shotHint: 'ပုံကို နှိပ်ပြီး ရွေးပါ (JPEG / PNG / WebP, အများဆုံး 3MB)',
     checkout: 'Checkout', submit: 'အော်ဒါ အတည်ပြုမယ်', copy: 'Copy', copied: 'Copy ပြီးပြီ ✅',
-    cartTitle: '🛒 Product Cart', cartEmpty: 'Cart ထဲမှာ ဘာမှ မရှိသေးပါ', cartEmptySub: 'ကြိုက်တဲ့ Premium plan ကို ရွေးပြီး Cart ထဲ ထည့်လိုက်ပါ ⭐',
+    cartTitle: '🛒 Product Cart', cartEmpty: 'Cart ထဲမှာ ဘာမှ မရှိသေးပါ', cartEmptySub: 'ကြိုက်တဲ့ Telegram Premium plan ကို ရွေးပြီး Cart ထဲ ထည့်လိုက်ပါ ⭐',
     remove: 'ဖယ်ရှားမယ်', subtotal: 'စုစုပေါင်း', total: 'ပေးချေရမည့်ပမာဏ', items: 'ပစ္စည်း',
-    noOrders: 'အော်ဒါ မရှိသေးပါ', noOrdersSub: 'ပထမဆုံး Premium ကို ယနေ့ပဲ ဝယ်ယူလိုက်ပါ ⭐',
+    noOrders: 'အော်ဒါ မရှိသေးပါ', noOrdersSub: 'ပထမဆုံး Telegram Premium ကို ယနေ့ပဲ ဝယ်ယူလိုက်ပါ ⭐',
     noResults: 'ရှာဖွေမှုနဲ့ ကိုက်ညီတာ မတွေ့ပါ', noResultsSub: 'အခြား စာလုံးနဲ့ ပြန်ရှာကြည့်ပါ',
     needShot: 'Screenshot တင်ပေးပါ', needUser: 'Username ထည့်ပေးပါ', needPhone: 'ဖုန်းနံပါတ် မှန်ကန်စွာ ထည့်ပေးပါ (09...)',
     contact: 'ဆက်သွယ်ရန်', back: 'နောက်သို့', accountName: 'အကောင့်အမည်',
     track: 'အော်ဒါ စစ်ဆေးရန်', trackSub: 'Order Code နဲ့ ဖုန်းနံပါတ် ထည့်ပြီး အခြေအနေ ကြည့်နိုင်ပါတယ်',
     orderCode: 'Order Code (ဥပမာ HP-1A2B3C4D)', check: 'စစ်ဆေးမယ်', notFound: 'အော်ဒါ မတွေ့ပါ။ Code နဲ့ ဖုန်းနံပါတ် ပြန်စစ်ပါ',
-    successT: 'အော်ဒါ တင်ပြီးပါပြီ!', successP: 'ငွေလွှဲကို စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Premium ထည့်ပေးပါမယ်။ ဒီ Order Code ကို သိမ်းထားပါ — အခြေအနေ စစ်ဖို့ လိုပါတယ်။',
+    successT: 'အော်ဒါ တင်ပြီးပါပြီ!', successP: 'ငွေလွှဲကို စစ်ဆေးအတည်ပြုပြီးတာနဲ့ Telegram Premium ထည့်ပေးပါမယ်။ ဒီ Order Code ကို သိမ်းထားပါ — အခြေအနေ စစ်ဖို့ လိုပါတယ်။',
     viewOrders: 'အော်ဒါ အခြေအနေ ကြည့်မယ်', continueShop: 'ဆက်ဝယ်မယ်',
     webBadge: '🌐 Web မှ တိုက်ရိုက်ဝယ်နိုင်ပြီ', tgBadge: '⭐ Boost အပြည့် · အာမခံပါ',
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'စစ်ဆေးနေသည်', approved: 'အတည်ပြုပြီး', deliveredS: 'ပို့ပေးပြီး', rejected: 'ငြင်းပယ်ထားသည်',
     fromWeb: '🌐 Web အော်ဒါ', fromTg: '✈️ Telegram အော်ဒါ', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'MMK VIP', promoTitle: 'လစဉ် <span class="blue">16,000 MMK</span><br>နဲ့ Premium သုံးပါ', promoSub: 'ပထမလ ဝင်ကြေး 26,000 MMK (MMK ဖြင့် ပထမဆုံးဝယ်ယူမှ VIP ဝင်နိုင်ပါသည်)။ Error ကင်းပါသည်။', explore: 'MMK VIP ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', gameTopUp:'Game Top-Up ဈေးနှုန်းများ', gameTopUpSub:'PUBG UC နှင့် MLBB Diamond — package ကို နှိပ်ပြီး Cart ထည့်ပါ', ucPrices:'PUBG UC ဈေးနှုန်း', diaPrices:'MLBB Diamond ဈေးနှုန်း', tapAdd:'နှိပ်ပြီး Cart ထည့်ရန်', vpnRedirect:'VPN ဝယ်ယူရန် အရမ်းတန် Data စတိုးသို့ သွားပါ', vpnNotice:'VPN ကို ဒီဆိုင်မှာ မရောင်းတော့ပါ — အရမ်းတန် Data စတိုး @AyanTanStoreBot တွင် ဝယ်ယူပါ', vpnBtn:'အရမ်းတန် Data စတိုးသို့ သွားမယ်', alwaysOpen:'ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
+    detailSub: 'Telegram Premium အပြည့်အဝ ခံစားနိုင်မည့် plan ဖြစ်ပါတယ်', trending: 'Trending Telegram Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'Telegram Premium အပြည့်အဝ<br><span class="blue">ခံစားလိုက်ပါ</span>', promoEyebrow: 'TELEGRAM PREMIUM', promoTitle: 'Telegram Premium ၃ လ<br><span class="blue">50,000 MMK</span>', promoSub: 'Telegram Premium MMK ၃ လ / ၆ လ / ၁ နှစ် နှင့် Gift Plan များ ရနိုင်ပါသည်။', explore: 'Telegram Premium ကြည့်ရန်', otherServices: 'အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ', contactBtn: '@player00h ကို ဆက်သွယ်မယ်', contactOnly: 'ဆိုင်တွင် တိုက်ရိုက် မရောင်းပါ — အသေးစိတ်အတွက် ဆက်သွယ်ပါ', contactOnlySub: 'ဈေးနှုန်း မဖော်ပြထားပါ။ Cart / Order မရှိပါ၊ chat မှာပဲ ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။', reviews:'Customer Review များ', reviewsSub:'ဝယ်ယူပြီး ပို့ပေးပြီးသော customer များ၏ အစစ် review များ', noReviews:'Review မရှိသေးပါ', noReviewsSub:'ပထမဆုံး review ကို ဝယ်ယူပြီးသူများက ရေးသားနိုင်ပါသည် ⭐', writeReview:'Review ရေးရန်', reviewPh:'အတွေ့အကြုံ ရေးပါ…', submitReview:'Review တင်မယ်', reviewPending:'⏳ Review စစ်ဆေးနေသည် — အတည်ပြုပြီးမှ ပေါ်ပါမည်', reviewApproved:'✅ Review အတည်ပြုပြီး', reviewRejected:'Review ငြင်းပယ်ထားသည်', reviewThanks:'Review တင်ပြီးပါပြီ ⭐ Admin အတည်ပြုပြီးမှ ပေါ်ပါမည်', needRating:'Star ရွေးပေးပါ', needReviewText:'Review စာ ရေးပေးပါ', verifiedBuyer:'ဝယ်ယူပြီး ✓', adminReviews:'Review များ စီမံရန်', reviewCount:'review', gameTopUp:'Game Top-Up ဈေးနှုန်းများ', gameTopUpSub:'PUBG UC နှင့် MLBB Diamond — package ကို နှိပ်ပြီး Cart ထည့်ပါ', ucPrices:'PUBG UC ဈေးနှုန်း', diaPrices:'MLBB Diamond ဈေးနှုန်း', tapAdd:'နှိပ်ပြီး Cart ထည့်ရန်', vpnRedirect:'VPN ဝယ်ယူရန် အရမ်းတန် Data စတိုးသို့ သွားပါ', vpnNotice:'VPN ကို ဒီဆိုင်မှာ မရောင်းတော့ပါ — အရမ်းတန် Data စတိုး @AyanTanStoreBot တွင် ဝယ်ယူပါ', vpnBtn:'အရမ်းတန် Data စတိုးသို့ သွားမယ်', alwaysOpen:'ဆိုင်အမြဲဖွင့်ပါသည် · Always Open', alwaysOpenSub:'၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်', faq:'မေးလေ့ရှိသော မေးခွန်းများ (FAQ)', faqSub:'ဝယ်ယူမှုနဲ့ ပတ်သက်ပြီး သိထားသင့်သည်များ', guide:'ဝယ်ယူနည်း အဆင့်ဆင့်', guideSub:'ပထမဆုံး ဝယ်မည့်သူများအတွက် လမ်းညွှန်',
   },
   en: {
     searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
-    sub: 'Buy MMK VIP, RP Service, Premium MMK/USD and Gift Plans safely with Myanmar payments.',
-    premium: 'Premium', gift: 'Gift Plan', 'mmk-vip': 'MMK VIP', rp: 'RP Service', 'premium-mmk': 'Premium MMK', 'premium-usd': 'Premium USD', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
+    sub: 'Buy Telegram Premium, MLBB Diamonds, PUBG UC and Telegram Stars safely with Myanmar payments.',
+    premium: 'Telegram Premium', gift: 'Telegram Premium Gift', 'premium-mmk': 'Telegram Premium MMK', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -56,39 +56,38 @@ const T = {
     popular: 'BESTSELLER', best: 'POPULAR', perMonth: '/ month', duration: 'Choose duration',
     f1: 'Full boost included', f2: 'Warranty covered', f3: 'Fast delivery', f4: 'Unlimited Stories',
     how: 'How to buy?', howSub: 'Just 3 simple steps',
-    s1t: 'Choose a plan', s1p: 'Pick the Premium duration you want and add it to cart.',
+    s1t: 'Choose a plan', s1p: 'Pick the Telegram Premium duration you want and add it to cart.',
     s2t: 'Pay & upload', s2p: 'Pay via KBZPay / WavePay / AYA Pay and upload the screenshot.',
-    s3t: 'Get Premium', s3p: 'Once verified, Premium is activated right away.',
+    s3t: 'Get Telegram Premium', s3p: 'Once verified, Telegram Premium is activated right away.',
     recipient: 'Recipient Telegram username', mlbbId: 'MLBB ID + Server ID (e.g. 12345678 (1234))', needMlbb: 'Enter a valid MLBB ID + Server ID (e.g. 12345678 (1234))', pubgId: 'PUBG Player ID (e.g. 5123456789)', needPubg: 'Enter a valid PUBG Player ID (digits only)', pubgF1: 'Topped up directly to your Player ID', gameF1: 'Topped up directly to your MLBB ID + Server ID', gameF2: 'Please double-check your ID is correct', pkg: 'Choose a package', phone: 'Phone number (for order tracking)',
     payMethod: 'Choose payment method', shot: 'Upload payment screenshot', shotHint: 'Tap to choose an image (JPEG / PNG / WebP, max 3MB)',
     checkout: 'Checkout', submit: 'Place order', copy: 'Copy', copied: 'Copied ✅',
-    cartTitle: '🛒 Product Cart', cartEmpty: 'Your cart is empty', cartEmptySub: 'Pick a Premium plan and add it to your cart ⭐',
+    cartTitle: '🛒 Product Cart', cartEmpty: 'Your cart is empty', cartEmptySub: 'Pick a Telegram Premium plan and add it to your cart ⭐',
     remove: 'Remove', subtotal: 'Subtotal', total: 'Total to pay', items: 'items',
-    noOrders: 'No orders yet', noOrdersSub: 'Get your first Premium today ⭐',
+    noOrders: 'No orders yet', noOrdersSub: 'Get your first Telegram Premium today ⭐',
     noResults: 'No matching plans', noResultsSub: 'Try a different search',
     needShot: 'Please upload screenshot', needUser: 'Enter username', needPhone: 'Enter a valid phone number (09...)',
     contact: 'Contact', back: 'Back', accountName: 'Account name',
     track: 'Track your order', trackSub: 'Enter your order code and phone number to check status',
     orderCode: 'Order code (e.g. HP-1A2B3C4D)', check: 'Check status', notFound: 'Order not found. Check code and phone',
-    successT: 'Order placed!', successP: 'Once payment is verified, Premium will be activated. Keep this order code to track your order.',
+    successT: 'Order placed!', successP: 'Once payment is verified, Telegram Premium will be activated. Keep this order code to track your order.',
     viewOrders: 'View order status', continueShop: 'Continue shopping',
     webBadge: '🌐 Order directly from the web', tgBadge: '⭐ Full boost · Warranty',
     approve: 'Approve', reject: 'Reject', delivered: 'Delivered',
     pending: 'Pending review', approved: 'Approved', deliveredS: 'Delivered', rejected: 'Rejected',
     fromWeb: '🌐 Web order', fromTg: '✈️ Telegram order', footer: 'Creator by HTET MYET AUNG',
-    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'SMART PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'MMK VIP', promoTitle: 'PREMIUM FOR<br><span class="blue">16,000 MMK / MONTH</span>', promoSub: 'First month 26,000 MMK (first purchase by MMK required to join VIP). Error-free.', explore: 'VIEW MMK VIP', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', gameTopUp:'Game Top-Up Prices', gameTopUpSub:'PUBG UC and MLBB Diamonds — tap a package to add to cart', ucPrices:'PUBG UC Prices', diaPrices:'MLBB Diamond Prices', tapAdd:'Tap to add to cart', vpnRedirect:'Buy VPN at Ayan Tan Data Store', vpnNotice:'VPN is no longer sold here — buy it at အရမ်းတန် Data စတိုး @AyanTanStoreBot', vpnBtn:'Go to Ayan Tan Data Store', alwaysOpen:'Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
+    detailSub: 'A plan with the full Telegram Premium experience', trending: 'Trending Telegram Premium', shopNow: 'SHOP NOW', heroEyebrow: 'TELEGRAM PREMIUM · MYANMAR', heroTitle: 'TELEGRAM PREMIUM<br><span class="blue">FOR EVERY NEED.</span>', promoEyebrow: 'TELEGRAM PREMIUM', promoTitle: 'TELEGRAM PREMIUM 3 MONTHS<br><span class="blue">50,000 MMK</span>', promoSub: 'Telegram Premium MMK 3 / 6 / 12 months and Gift Plans available.', explore: 'VIEW TELEGRAM PREMIUM', otherServices: 'For other services, contact @player00h', contactBtn: 'Contact @player00h', contactOnly: 'Not sold directly in the store — contact us for details', contactOnlySub: 'No prices listed. No cart / order — please ask via chat only.', reviews:'Customer Reviews', reviewsSub:'Real reviews from delivered orders', noReviews:'No reviews yet', noReviewsSub:'Delivered customers can write the first review ⭐', writeReview:'Write a review', reviewPh:'Share your experience…', submitReview:'Submit review', reviewPending:'⏳ Review pending admin approval', reviewApproved:'✅ Review approved', reviewRejected:'Review rejected', reviewThanks:'Review submitted ⭐ It will appear after admin approval', needRating:'Please choose stars', needReviewText:'Please write your review', verifiedBuyer:'Verified buyer ✓', adminReviews:'Manage reviews', reviewCount:'reviews', gameTopUp:'Game Top-Up Prices', gameTopUpSub:'PUBG UC and MLBB Diamonds — tap a package to add to cart', ucPrices:'PUBG UC Prices', diaPrices:'MLBB Diamond Prices', tapAdd:'Tap to add to cart', vpnRedirect:'Buy VPN at Ayan Tan Data Store', vpnNotice:'VPN is no longer sold here — buy it at အရမ်းတန် Data စတိုး @AyanTanStoreBot', vpnBtn:'Go to Ayan Tan Data Store', alwaysOpen:'Always Open', alwaysOpenSub:'Order anytime, 24 hours', faq:'Frequently Asked Questions (FAQ)', faqSub:'Good to know before you buy', guide:'Step-by-step buying guide', guideSub:'For first-time buyers',
   },
 };
 const t = k => T[lang][k];
-const BADGES = { 'mmk-vip-renewal-1m': 'best', 'premium-mmk-1m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular', 'mlbb-weekly-pass': 'popular', 'mlbb-dia-706': 'best', 'mlbb-double-500': 'popular' };
-const TYPE_ICON = { 'mmk-vip': '👑', rp: '🛡️', 'premium-mmk': '💎', 'premium-usd': '🌍', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮', pubg: '🪖' };
+const BADGES = { 'premium-mmk-3m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular', 'mlbb-weekly-pass': 'popular', 'mlbb-dia-706': 'best', 'mlbb-double-500': 'popular' };
+const TYPE_ICON = { 'premium-mmk': '💎', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮', pubg: '🪖' };
 const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
 const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
 const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : /^\d{5,15}$/.test(String(r || '')) ? '🪖 ' + r : '@' + (r || '');
 const CATS = [
   ['pubg', '🪖', 'pubg'], ['mlbb', '🎮', 'mlbb'],
-  ['mmk-vip', '👑', 'mmk-vip'], ['rp', '🛡️', 'rp'], ['premium-mmk', '💎', 'premium-mmk'],
-  ['premium-usd', '🌍', 'premium-usd'], ['gift', '🎁', 'gift'],
+  ['premium-mmk', '💎', 'premium-mmk'], ['gift', '🎁', 'gift'],
   ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['other-services', '💬', 'other-services'],
 ];
 const AYANTAN_URL = 'https://t.me/AyanTanStoreBot';
@@ -164,7 +163,7 @@ function chrome() {
   if (!me) { $('#bottomnav').innerHTML = ''; $('#bottomnav').style.display = 'none'; } else { $('#bottomnav').style.display = ''; }
   $('#topbar').innerHTML = `<div class="topin">
     <a class="logo" href="#" onclick="go('home');return false"><span class="mark">H</span>
-    <span>H-Premium<small>Premium · Boost · Warranty</small></span></a>
+    <span>H-Premium<small>Telegram Premium · Boost · Warranty</small></span></a>
     ${me ? `<nav class="topnav">${navItems().map(([v, ic, l]) => `<button class="${navActive(v) ? 'active' : ''}" onclick="go('${navTarget(v)}')">${ic} ${l}${v === 'cart' && n ? ` (${n})` : ''}</button>`).join('')}</nav>` : ''}
     ${deferredInstall && !isStandalone() ? `<button class="installbtn" onclick="installApp()">📲 ${lang === 'my' ? 'App ရယူရန်' : 'Install App'}</button>` : ''}
     ${me ? `<button class="iconbtn" onclick="go('orders')" aria-label="notifications">🔔</button>
@@ -426,14 +425,14 @@ function aboutSection() {
 
 // ---------- FAQ + HOW-TO-BUY GUIDE (Burmese / English) ----------
 const FAQ_ITEMS = [
-  { qMy:'ဘယ်လိုဝယ်ရမလဲ?', aMy:'Plan ရွေးပြီး Cart ထဲထည့်ပါ။ ပြီးရင် Premium ရမည့်သူ Username (MLBB ဆိုရင် MLBB ID + Server ID) ထည့်ပြီး KBZPay / WavePay / AYA Pay တစ်ခုခုနဲ့ ငွေလွှဲကာ Screenshot တင်ပြီး အော်ဒါ အတည်ပြုလိုက်ပါ။',
+  { qMy:'ဘယ်လိုဝယ်ရမလဲ?', aMy:'Plan ရွေးပြီး Cart ထဲထည့်ပါ။ ပြီးရင် Telegram Premium ရမည့်သူ Username (MLBB ဆိုရင် MLBB ID + Server ID) ထည့်ပြီး KBZPay / WavePay / AYA Pay တစ်ခုခုနဲ့ ငွေလွှဲကာ Screenshot တင်ပြီး အော်ဒါ အတည်ပြုလိုက်ပါ။',
     qEn:'How do I buy?', aEn:'Choose a plan and add it to cart. Enter the recipient username (MLBB ID + Server ID for game items), pay via KBZPay / WavePay / AYA Pay, upload the screenshot and place your order.' },
   { qMy:'ဆိုင်ဖွင့်ချိန် ဘယ်အချိန်လဲ?', aMy:'ဆိုင်အမြဲဖွင့်ပါသည် (Always Open) — ၂၄ နာရီ အချိန်မရွေး အော်ဒါတင်နိုင်ပါသည်။ ငွေလွှဲ စစ်ဆေးအတည်ပြုပြီးတာနဲ့ ပို့ပေးပါမည်။',
     qEn:'What are the opening hours?', aEn:'We are Always Open — you can order anytime, 24 hours. Delivery follows payment verification.' },
   { qMy:'ငွေပေးချေနည်း ဘာတွေရှိလဲ?', aMy:'KBZPay, WavePay နှင့် AYA Pay ဖြင့် ပေးချေနိုင်ပါသည်။ Checkout မှာ အကောင့်နံပါတ်နဲ့ အမည်ကို Copy ယူနိုင်ပါသည်။ ငွေလွှဲပြီးရင် Screenshot မဖြစ်မနေ တင်ပေးပါ။',
     qEn:'How can I pay?', aEn:'KBZPay, WavePay and AYA Pay. You can copy the account number at checkout. Please always upload your payment screenshot.' },
-  { qMy:'Login လိုအပ်လား?', aMy:'ဆိုင်ထဲ ဝင်ရန် Telegram နဲ့ Login အရင် ဝင်ရပါမည်။ Premium ထည့်ပေးရန် Username ပဲ လိုအပ်ပြီး Password ကို မည်သူ့ကိုမျှ မပေးပါနှင့်။',
-    qEn:'Do I need to log in?', aEn:'You must log in with Telegram to enter the store. Premium only needs your username — never share your password with anyone.' },
+  { qMy:'Login လိုအပ်လား?', aMy:'ဆိုင်ထဲ ဝင်ရန် Telegram နဲ့ Login အရင် ဝင်ရပါမည်။ Telegram Premium ထည့်ပေးရန် Username ပဲ လိုအပ်ပြီး Password ကို မည်သူ့ကိုမျှ မပေးပါနှင့်။',
+    qEn:'Do I need to log in?', aEn:'You must log in with Telegram to enter the store. Telegram Premium only needs your username — never share your password with anyone.' },
   { qMy:'MLBB Diamond ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'MLBB ID နဲ့ Server ID လိုအပ်ပါသည် (ဥပမာ 12345678 (1234))။ ID မှားရင် Diamond မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
     qEn:'What do I need for MLBB Diamonds?', aEn:'Your MLBB ID and Server ID (e.g. 12345678 (1234)). Please double-check — diamonds go to the ID you enter.' },
   { qMy:'PUBG UC ဝယ်ရင် ဘာလိုအပ်လဲ?', aMy:'PUBG Player ID (ကိန်းဂဏန်းသာ) လိုအပ်ပါသည်။ ID မှားရင် UC မှားဝင်နိုင်တာမို့ သေချာစစ်ပြီးမှ အော်ဒါတင်ပါ။',
@@ -458,13 +457,13 @@ function faqSection() {
 }
 function guideSection() {
   const stepsMy = [
-    ['၁', 'Plan ရွေးပါ', 'ကြိုက်တဲ့ Premium / Stars / MLBB package ကို ရွေးပြီး Cart ထဲ ထည့်ပါ။ အသေးစိတ်ကို Product နှိပ်ပြီး ကြည့်နိုင်ပါသည်။'],
-    ['၂', 'အချက်အလက် ထည့်ပါ', 'Premium ရမည့်သူ Telegram Username ထည့်ပါ။ MLBB ဆိုရင် MLBB ID + Server ID (ဥပမာ 12345678 (1234)) ထည့်ပါ။'],
+    ['၁', 'Plan ရွေးပါ', 'ကြိုက်တဲ့ Telegram Premium / Stars / MLBB package ကို ရွေးပြီး Cart ထဲ ထည့်ပါ။ အသေးစိတ်ကို Product နှိပ်ပြီး ကြည့်နိုင်ပါသည်။'],
+    ['၂', 'အချက်အလက် ထည့်ပါ', 'Telegram Premium ရမည့်သူ Telegram Username ထည့်ပါ။ MLBB ဆိုရင် MLBB ID + Server ID (ဥပမာ 12345678 (1234)) ထည့်ပါ။'],
     ['၃', 'ငွေလွှဲပြီး Screenshot တင်ပါ', 'KBZPay / WavePay / AYA Pay တစ်ခုခုကို ရွေးပြီး နံပါတ်ကို Copy ယူကာ ငွေလွှဲပါ။ ပြီးရင် Screenshot တင်ပြီး အော်ဒါ အတည်ပြုပါ။'],
     ['၄', 'Order Code သိမ်းပြီး စောင့်ပါ', 'အော်ဒါတင်ပြီးရင် Order Code ရပါမည် — သိမ်းထားပါ။ ငွေလွှဲ စစ်ဆေးအတည်ပြုပြီး ပို့ပေးပြီးတာနဲ့ အခြေအနေ ပြောင်းလဲသွားပါမည်။ Bot ကလည်း အကြောင်းကြားပေးပါမည်။'],
   ];
   const stepsEn = [
-    ['1', 'Choose a plan', 'Pick a Premium / Stars / MLBB package and add it to cart. Tap a product for details.'],
+    ['1', 'Choose a plan', 'Pick a Telegram Premium / Stars / MLBB package and add it to cart. Tap a product for details.'],
     ['2', 'Enter your details', 'Enter the recipient Telegram username, or MLBB ID + Server ID (e.g. 12345678 (1234)) for game items.'],
     ['3', 'Pay & upload screenshot', 'Choose KBZPay / WavePay / AYA Pay, copy the number, pay, then upload the screenshot and place your order.'],
     ['4', 'Keep your order code', 'Save the order code you receive. Once payment is verified and delivered, your status updates and the bot notifies you.'],
@@ -514,7 +513,7 @@ function stickyCartBar() {
 }
 // ---------- HOME (wireframe: search, hero, category circles, 2-col grid, bottom nav) ----------
 function renderHome() {
-  const featured = ['mmk-vip-first-1m', 'mmk-vip-renewal-1m', 'premium-mmk-1m', 'mlbb-weekly-pass', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
+  const featured = ['premium-mmk-3m', 'premium-mmk-1y', 'mlbb-weekly-pass', 'pubg-uc-660', 'stars-100', 'gemini-pro-6m', 'gift-3m'];
   const plans = featured.map(id => planById(id)).filter(Boolean);
   return `<main class="wrap">
   ${searchBar('home-search')}
@@ -536,7 +535,7 @@ function renderHome() {
     <div class="eyebrow">${t('promoEyebrow')}</div>
     <h2>${t('promoTitle')}</h2>
     <p>${t('promoSub')}</p>
-    <button class="shopnow" onclick="setCategory('mmk-vip')">${t('explore')} <span class="arr">→</span></button>
+    <button class="shopnow" onclick="setCategory('premium-mmk')">${t('explore')} <span class="arr">→</span></button>
   </section>
   ${contactServicesSection()}
   ${reviewsSection(homeReviews)}
