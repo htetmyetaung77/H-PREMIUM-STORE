@@ -177,7 +177,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(css.includes('.hero .bigstar{font-size:52px') && css.includes('.hero h1{font-size:27px;max-width:calc(100% - 58px)}'), 'hero star does not overlap headline mobile');
   ok(!appjs.includes('🟢 ဆိုင်အမြဲဖွင့်ပါသည်') && !appjs.includes('🟢 Always Open') && appjs.includes('open-dot'), 'always open single green dot');
   // telegram login widget
-  ok(cfg.d.telegramLoginBot === 'h_premiumstorebot' && cfg.d.telegramLoginDomain === 'h-premium-store.onrender.com', 'config telegram login bot+domain');
+  ok(cfg.d.telegramLoginBot === 'h_premiumstorebot' && cfg.d.telegramLoginDomain === 'h-premium-store.vercel.app', 'config telegram login bot+domain');
   ok(appjs.includes('telegram-widget.js') && appjs.includes('data-telegram-login') && appjs.includes('onTelegramAuth') && appjs.includes('/api/auth/telegram-widget') && appjs.includes('window.logout'), 'telegram login widget + logout UI');
   ok(idx.includes('id="authbar"'), 'auth bar mount');
   ok(appjs.includes('Telegram နဲ့ အရင် Login ဝင်ပါ') && appjs.includes("if (!me) { $('#app').innerHTML = renderLoginGate()") && appjs.includes('retryLogin'), 'login gate screen before store, miniapp retry');

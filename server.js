@@ -11,8 +11,8 @@ const DATABASE_URL = process.env.DATABASE_URL || '';
 const WEBAPP_URL = process.env.WEBAPP_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
 const TELEGRAM_LOGIN_DOMAIN = (() => {
-  try { return WEBAPP_URL ? new URL(WEBAPP_URL).hostname : 'h-premium-store.onrender.com'; }
-  catch { return 'h-premium-store.onrender.com'; }
+  try { return WEBAPP_URL ? new URL(WEBAPP_URL).hostname : 'h-premium-store.vercel.app'; }
+  catch { return 'h-premium-store.vercel.app'; }
 })();
 const SESSION_SECRET = process.env.SESSION_SECRET || BOT_TOKEN || 'dev-only-secret-change-me';
 const ADMIN_IDS = new Set((process.env.ADMIN_TELEGRAM_IDS || '8927464164').split(',').map(s => s.trim()).filter(Boolean));
