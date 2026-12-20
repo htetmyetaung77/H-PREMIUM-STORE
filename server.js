@@ -103,14 +103,25 @@ async function initDb() {
 const MAINT_DEFAULT = { enabled: false,
   messageMy: 'ဆိုင်ကို ခဏတာ ပြုပြင်ထိန်းသိမ်းနေပါသည်။ မကြာမီ ပြန်ဖွင့်ပါမည်။',
   messageEn: 'The store is temporarily under maintenance. We will be back soon.' };
+// Env override: MAINTENANCE_MODE=on/true/1/yes forces maintenance ON
+// (e.g. during host migration), whatever the DB toggle says. Unset/off
+// leaves the DB/default behaviour exactly as before. Read per call so
+// the effective state always reflects the current environment.
+const maintenanceEnvForced = () =>
+  ['on', 'true', '1', 'yes'].includes(String(process.env.MAINTENANCE_MODE || '').trim().toLowerCase());
+// Effective maintenance = env forced OR stored value. Messages always
+// come from the stored/default value. The stored value itself is never
+// rewritten by the env, so removing the env restores DB control.
+const withEnvMaintenance = (m) => ({ ...m, enabled: maintenanceEnvForced() || !!m.enabled });
 async function getMaintenance() {
+  let base = { ...MAINT_DEFAULT };
   try {
     if (pool) {
       const q = await pool.query("SELECT value FROM store_settings WHERE key='maintenance'");
-      if (q.rows[0] && q.rows[0].value) return { ...MAINT_DEFAULT, ...JSON.parse(q.rows[0].value) };
-    } else if (mem.settings.has('maintenance')) return { ...MAINT_DEFAULT, ...mem.settings.get('maintenance') };
+      if (q.rows[0] && q.rows[0].value) base = { ...MAINT_DEFAULT, ...JSON.parse(q.rows[0].value) };
+    } else if (mem.settings.has('maintenance')) base = { ...MAINT_DEFAULT, ...mem.settings.get('maintenance') };
   } catch (e) {}
-  return { ...MAINT_DEFAULT };
+  return withEnvMaintenance(base);
 }
 async function setMaintenance(m) {
   const val = { enabled: !!m.enabled,
@@ -120,7 +131,9 @@ async function setMaintenance(m) {
     "INSERT INTO store_settings(key,value) VALUES('maintenance',$1) ON CONFLICT(key) DO UPDATE SET value=$1,updated_at=now()",
     [JSON.stringify(val)]);
   else mem.settings.set('maintenance', val);
-  return val;
+  // Save the admin's DB choice as-is, but report the effective state:
+  // while MAINTENANCE_MODE forces ON this still returns enabled:true.
+  return withEnvMaintenance(val);
 }
 async function upsertUser(u) {
   if (pool) await pool.query(
@@ -649,4 +662,4 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION };
+module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance };
