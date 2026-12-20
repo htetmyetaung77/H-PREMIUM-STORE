@@ -7,7 +7,13 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const DATABASE_URL = process.env.DATABASE_URL || '';
-const WEBAPP_URL = process.env.WEBAPP_URL || '';
+// On Vercel, fall back to the production deployment URL if WEBAPP_URL is unset.
+const WEBAPP_URL = process.env.WEBAPP_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
+const TELEGRAM_LOGIN_DOMAIN = (() => {
+  try { return WEBAPP_URL ? new URL(WEBAPP_URL).hostname : 'h-premium-store.onrender.com'; }
+  catch { return 'h-premium-store.onrender.com'; }
+})();
 const SESSION_SECRET = process.env.SESSION_SECRET || BOT_TOKEN || 'dev-only-secret-change-me';
 const ADMIN_IDS = new Set((process.env.ADMIN_TELEGRAM_IDS || '8927464164').split(',').map(s => s.trim()).filter(Boolean));
 const ALLOW_DEV_AUTH = process.env.ALLOW_DEV_AUTH === 'true' && process.env.NODE_ENV !== 'production';
@@ -73,7 +79,7 @@ const mem = { users: new Map(), orders: [], reviews: [], settings: new Map() };
 async function initDb() {
   if (!DATABASE_URL) return;
   const { Pool } = require('pg');
-  pool = new Pool({ connectionString: DATABASE_URL, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
+  pool = new Pool({ connectionString: DATABASE_URL, max: process.env.VERCEL ? 3 : 10, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
   await pool.query(`CREATE TABLE IF NOT EXISTS store_users(
     telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT, created_at TIMESTAMPTZ DEFAULT now())`);
   await pool.query(`CREATE TABLE IF NOT EXISTS store_orders(
@@ -414,7 +420,7 @@ async function submitReview(order, b, displayName, telegramId) {
       planId: order.planId, planLabel: order.planLabel, telegramId: telegramId || null,
       displayName: displayName || 'Customer', rating: parsed.rating, text: parsed.text, status: 'PENDING',
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-    notifyAdmins(`⭐ New H-Premium review pending approval\n${'★'.repeat(parsed.rating)} ${parsed.rating}/5 · ${order.planLabel}\n${parsed.text}`).catch(() => {});
+    await notifyAdmins(`⭐ New H-Premium review pending approval\n${'★'.repeat(parsed.rating)} ${parsed.rating}/5 · ${order.planLabel}\n${parsed.text}`).catch(() => {});
     return { code: 201, review: publicReview(review) };
   } catch (e) {
     if (e && e.code === '23505') return { code: 409, error: 'review already submitted for this order' };
@@ -430,7 +436,7 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: false, loginRequired: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: 'h-premium-store.onrender.com', maintenance: await getMaintenance() });
+      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: false, loginRequired: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: TELEGRAM_LOGIN_DOMAIN, maintenance: await getMaintenance() });
     if (p === '/api/maintenance/status' && req.method === 'GET')
       return send(res, 200, { maintenance: await getMaintenance() });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
@@ -528,8 +534,8 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('🛡️ Open Admin Inbox')).catch(() => {});
-      telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
+      await notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('🛡️ Open Admin Inbox')).catch(() => {});
+      await telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
         ...(storeButton('📦 View My Orders') ? { reply_markup: storeButton('📦 View My Orders') } : {}) }).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
@@ -589,7 +595,7 @@ async function handler(req, res) {
         const allowed = { PENDING: ['APPROVED', 'REJECTED'], APPROVED: ['DELIVERED', 'REJECTED'], REJECTED: [], DELIVERED: [] };
         if (!allowed[order.status].includes(b.status)) return send(res, 400, { error: `cannot move ${order.status} -> ${b.status}` });
         const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
-        if (order.telegramId) telegramApi('sendMessage', { chat_id: order.telegramId,
+        if (order.telegramId) await telegramApi('sendMessage', { chat_id: order.telegramId,
           text: buyerOrderNotification(updated, b.status, String(b.note || '').trim()),
           ...(storeButton('📦 View My Orders') ? { reply_markup: storeButton('📦 View My Orders') } : {}) }).catch(() => {});
         return send(res, 200, { order: publicOrder(updated, true) });
@@ -614,11 +620,9 @@ async function handler(req, res) {
   }
 }
 
-async function start() {
-  await initDb();
-  const server = http.createServer(handler);
-  await new Promise(r => server.listen(PORT, r));
-  console.log(`H-Premium Store listening on ${PORT} db=${!!pool}`);
+// Telegram webhook/menu/description setup. Called once at startup on Render
+// (via start) and once per cold start on Vercel (via api/index.js).
+async function setupTelegram() {
   if (BOT_TOKEN && WEBAPP_URL) {
     const wh = { url: WEBAPP_URL.replace(/\/$/, '') + '/telegram/webhook' };
     if (WEBHOOK_SECRET) wh.secret_token = WEBHOOK_SECRET;
@@ -634,7 +638,15 @@ async function start() {
     await telegramApi('setMyShortDescription', { short_description: BOT_SHORT_DESCRIPTION });
     console.log('bot webhook + menu configured, webhookOk=' + whOk);
   }
+}
+
+async function start() {
+  await initDb();
+  const server = http.createServer(handler);
+  await new Promise(r => server.listen(PORT, r));
+  console.log(`H-Premium Store listening on ${PORT} db=${!!pool}`);
+  await setupTelegram();
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION };
+module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION };
