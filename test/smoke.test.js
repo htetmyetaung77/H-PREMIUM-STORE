@@ -19,7 +19,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     'mlbb-dia-1049': 71500, 'mlbb-dia-1135': 77000, 'mlbb-dia-1412': 95200, 'mlbb-dia-1584': 107300, 'mlbb-dia-1756': 118800, 'mlbb-dia-2195': 141900,
     'mlbb-dia-3245': 214500, 'mlbb-dia-3688': 239800, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
     'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400,
-    'pubg-uc-60': 4700, 'pubg-uc-120': 9400, 'pubg-uc-180': 14000, 'pubg-uc-325': 23000, 'pubg-uc-385': 27700, 'pubg-uc-660': 46100, 'pubg-uc-720': 50500, 'pubg-uc-985': 69200, 'pubg-uc-1320': 92300, 'pubg-uc-1800': 115400, 'pubg-uc-3850': 229900, 'pubg-uc-8100': 449900 };
+    'pubg-uc-60': 4700, 'pubg-uc-120': 9400, 'pubg-uc-180': 14000, 'pubg-uc-325': 23000, 'pubg-uc-385': 27500, 'pubg-uc-660': 46000, 'pubg-uc-720': 50500, 'pubg-uc-985': 69000, 'pubg-uc-1320': 92000, 'pubg-uc-1800': 115000, 'pubg-uc-3850': 230000, 'pubg-uc-8100': 450000 };
   ok(PLANS.length === 57 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 57 products exact prices incl mlbb diamonds + pubg uc');
   ok(PLANS.filter(x => x.type === 'mlbb').length === 32, '32 mlbb products weekly/twilight/diamonds/double');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
@@ -141,7 +141,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   // PUBG UC order: numeric Player ID recipient, username rejected
   ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-60', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'pubg username recipient 400');
   const pubg = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-660', recipient: '5123456789', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
-  ok(pubg.s === 201 && pubg.d.order.price === 46100 && pubg.d.order.recipient === '5123456789', 'pubg order with numeric Player ID');
+  ok(pubg.s === 201 && pubg.d.order.price === 46000 && pubg.d.order.recipient === '5123456789', 'pubg order with numeric Player ID');
   ok(appjs.includes('pubg') && appjs.includes('PUBG UC') && appjs.includes('pubg-id') && appjs.includes('PUBG Player ID'), 'pubg category + Player ID field UI');
   // VPN redirected to Ayan Tan Data Store: order rejected server-side + UI notice/link
   const vpnOrder = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'express-vpn', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
