@@ -5,12 +5,12 @@ Telegram Mini App + Web App storefront (same URL works in Telegram and any brows
 ## Features
 - MMK VIP: first month 26,000 / monthly renewal 16,000 MMK (first purchase by MMK required, error-free)
 - RP Service: RP fill + Premium 1 month — No Login 23,000 / Login 26,000 MMK (RP-restricted accounts)
-- Premium MMK (Myanmar/Android): 1m 20,000 / 3m 50,000 / 6m 75,000 / 1y 130,000 MMK
+- Telegram Premium Normal (Myanmar/Android): 3m 72,000 / 6m 92,000 / 1y 172,000 MMK
 - Premium USD (iOS/other country): 1m login 24,000 MMK
 - Telegram Stars: 50 = 4,200 / 100 = 8,400 MMK
 - AI & Apps: Gemini Pro 6 months 20,000 / Alight Motion 1 year 5,000 MMK
 - VPN: Express VPN 3,000 / JP Outline 4,500 / SG Outline 5,500 MMK
-- Gift Plan: 3m 63,000 / 6m 83,000 / 1y 150,000 MMK. Prices may change.
+- Telegram Premium Gift Link: 3m 66,000 / 6m 88,000 / 1y 165,000 MMK. Prices may change.
 - Manual payment: KBZPay / WavePay / AYA Pay with screenshot upload + preview
 - Order status tracking (PENDING → APPROVED → DELIVERED / REJECTED)
 - Admin inbox: approve/reject/delivered, stats, buyer notified via bot
