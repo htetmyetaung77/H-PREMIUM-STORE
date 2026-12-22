@@ -85,12 +85,27 @@ const PAYMENTS = [
 ];
 
 // ---------- storage: Postgres when DATABASE_URL set, else in-memory (dev/test) ----------
+// pg warns (and pg v9 changes semantics) when the connection string carries
+// sslmode=prefer/require/verify-ca. TLS is configured explicitly via the
+// `ssl` option at Pool creation, so strip sslmode/uselibpqcompat from the
+// string handed to pg: identical TLS behavior, no warning, and the
+// DATABASE_URL environment value itself is left untouched.
+function pgConnectionString(url) {
+  let out = String(url);
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(/([?&])(?:sslmode|uselibpqcompat)=[^&]*&?/gi, (m, p) => (p === '?' ? '?' : ''));
+  } while (out !== prev);
+  return out.replace(/\?&/, '?').replace(/[?&]$/, '');
+}
+
 let pool = null;
 const mem = { users: new Map(), orders: [], reviews: [], settings: new Map() };
 async function initDb() {
   if (!DATABASE_URL) return;
   const { Pool } = require('pg');
-  pool = new Pool({ connectionString: DATABASE_URL, max: process.env.VERCEL ? 3 : 10, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
+  pool = new Pool({ connectionString: pgConnectionString(DATABASE_URL), max: process.env.VERCEL ? 3 : 10, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
   await pool.query(`CREATE TABLE IF NOT EXISTS store_users(
     telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT, created_at TIMESTAMPTZ DEFAULT now())`);
   await pool.query(`CREATE TABLE IF NOT EXISTS store_orders(
@@ -677,4 +692,4 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance };
+module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, pgConnectionString };

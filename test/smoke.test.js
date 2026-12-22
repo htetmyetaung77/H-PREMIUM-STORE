@@ -4,10 +4,12 @@ process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
 delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN;
 const assert = require('assert');
-const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION } = require('../server');
+const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
+  ok(pgConnectionString('postgres://u:p@host/db?sslmode=require') === 'postgres://u:p@host/db', 'pgConnectionString strips sslmode (pg SSL warning)');
+  ok(pgConnectionString('postgres://u:p@host/db?sslmode=require&channel_binding=require') === 'postgres://u:p@host/db?channel_binding=require', 'pgConnectionString keeps other params');
   const EXPECTED = { 'premium-mmk-3m': 72000, 'premium-mmk-6m': 92000, 'premium-mmk-1y': 172000,
     'gift-3m': 66000, 'gift-6m': 88000, 'gift-1y': 165000,
     'stars-50': 4200, 'stars-100': 8400, 'gemini-pro-6m': 20000, 'alight-motion-1y': 5000,
