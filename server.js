@@ -300,7 +300,10 @@ function validateTelegramWidget(data, botToken = BOT_TOKEN) {
 // ---------- helpers ----------
 function send(res, code, body, type) {
   const data = type ? body : JSON.stringify(body);
-  res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+  // frame-ancestors (not X-Frame-Options) so the Mini App still loads
+  // inside Telegram clients; mirrored in vercel.json for static files.
+  res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org" });
   res.end(data);
 }
 function readBody(req) {

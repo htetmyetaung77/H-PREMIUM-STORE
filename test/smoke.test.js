@@ -35,6 +35,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok((await j('/api/health')).d.ok, 'health');
   const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 57 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
+  ok(home.headers.get('x-content-type-options') === 'nosniff'
+    && home.headers.get('content-security-policy') === "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+    && !home.headers.get('x-frame-options'), 'security headers: nosniff + frame-ancestors telegram, no X-Frame-Options');
   ok((await j('/api/orders')).s === 401, 'unauth orders 401');
   const buyer = await j('/api/auth/dev', { method: 'POST', body: JSON.stringify({ id: '555', username: 'buyer1' }) });
   ok(buyer.d.token && !buyer.d.user.isAdmin, 'buyer login');
