@@ -349,6 +349,15 @@ const recipientLine = (planType, recipient) => planType === 'mlbb' || planType =
 // Bot profile text: current catalog, no prices/stats (prices change).
 const BOT_DESCRIPTION = '⭐ H-Premium Store — Telegram Premium (MMK ၃ လ / ၆ လ / ၁ နှစ်, Gift Plan), Telegram Stars, MLBB Diamonds, PUBG UC နှင့် AI & Apps များကို စိတ်ချစွာ ဝယ်ယူပါ။ ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ ဆက်သွယ်ရန် @player00h';
 const BOT_SHORT_DESCRIPTION = '⭐ Telegram Premium · Stars · MLBB · PUBG UC';
+// Premium (custom) emoji icons — Golden Icon pack (gold metallic), NOT Pulsar.
+// Bot owner has Telegram Premium. IDs verified: telegram-bot-ui.hlixli.com/emoji/Golden_Icons
+const ICON = {
+  crown: '5242734542342595995', cart: '5242609103527746759',
+  fire: '5242722640988219255', sparkle: '5242390476807479264',
+  check: '5244698746851173535', percent: '5242619660557363271',
+  bolt: '5242686855320708155', arrow: '5240125469969361060',
+};
+const tgEmoji = (id, fallback) => `<tg-emoji emoji-id="${id}">${fallback}</tg-emoji>`;
 // Pure reply builder for bot webhook updates (testable without Telegram).
 function botReplyFor(update, maintenance, isAdminUser) {
   const msg = update && update.message;
@@ -359,7 +368,7 @@ function botReplyFor(update, maintenance, isAdminUser) {
   }
   if (/^\/start(@\w+)?(\s|$)/.test(text)) {
     return { chat_id: msg.chat.id, parse_mode: 'HTML',
-      text: '⭐ <b>H-Premium Store</b> မှ ကြိုဆိုပါတယ်!\nTelegram Premium, Stars, MLBB Diamonds နှင့် အခြား digital service များကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium, Stars, MLBB Diamonds and more safely.' };
+      text: tgEmoji(ICON.crown, '👑') + ' <b>H-Premium Store</b> မှ ကြိုဆိုပါတယ်!\n' + tgEmoji(ICON.sparkle, '✨') + ' Telegram Premium, Stars, ' + tgEmoji(ICON.fire, '🔥') + ' MLBB Diamonds နှင့် အခြား digital service များကို စိတ်ချစွာ ဝယ်ယူနိုင်ပါတယ်။\n\nWelcome to H-Premium Store! Buy Telegram Premium, Stars, MLBB Diamonds and more safely.' };
   }
   if (text.startsWith('/')) return null; // unknown command: stay silent
   return { chat_id: msg.chat.id,
@@ -370,10 +379,9 @@ async function sendBotReply(payload) {
   if (!r || r.ok === false) r = await telegramApi('sendMessage', payload); // one retry
   return r;
 }
-// Plain unicode emoji in button text (premium custom-emoji icons don't render on this bot)
-function storeButton(label, style) {
+function storeButton(label, style, icon) {
   if (!WEBAPP_URL) return undefined;
-  const btn = { text: label, web_app: { url: WEBAPP_URL } };
+  const btn = { text: label, icon_custom_emoji_id: icon || ICON.cart, web_app: { url: WEBAPP_URL } };
   if (style) btn.style = style;
   return { inline_keyboard: [[btn]] };
 }
@@ -512,7 +520,7 @@ async function handler(req, res) {
       const fromId = update.message && update.message.from && update.message.from.id;
       const payload = botReplyFor(update, await getMaintenance(), ADMIN_IDS.has(String(fromId)));
       if (payload) {
-        if (WEBAPP_URL) payload.reply_markup = storeButton('🚀 Open Store', 'primary');
+        if (WEBAPP_URL) payload.reply_markup = storeButton('Open Store', 'primary', ICON.cart);
         await sendBotReply(payload);
       }
       return send(res, 200, { ok: true });
@@ -531,7 +539,7 @@ async function handler(req, res) {
         recipient: parsed.recipient, paymentMethod: parsed.payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone, orderCode: makeOrderCode(), source: 'web',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      notifyAdmins(adminOrderNotification(order, parsed.plan, parsed.payment, `📞 Phone: ${phone}`), storeButton('🛡️ Open Admin Inbox')).catch(() => {});
+      notifyAdmins(adminOrderNotification(order, parsed.plan, parsed.payment, `📞 Phone: ${phone}`), storeButton('Open Admin Inbox', undefined, ICON.check)).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/web/orders/lookup' && req.method === 'POST') {
@@ -580,9 +588,9 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      await notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('🛡️ Open Admin Inbox')).catch(() => {});
+      await notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('Open Admin Inbox', undefined, ICON.check)).catch(() => {});
       await telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
-        ...(storeButton('📦 View My Orders') ? { reply_markup: storeButton('📦 View My Orders') } : {}) }).catch(() => {});
+        ...(storeButton('View My Orders', undefined, ICON.percent) ? { reply_markup: storeButton('View My Orders', undefined, ICON.percent) } : {}) }).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/orders' && req.method === 'GET') {
@@ -643,7 +651,7 @@ async function handler(req, res) {
         const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
         if (order.telegramId) await telegramApi('sendMessage', { chat_id: order.telegramId,
           text: buyerOrderNotification(updated, b.status, String(b.note || '').trim()),
-          ...(storeButton('📦 View My Orders') ? { reply_markup: storeButton('📦 View My Orders') } : {}) }).catch(() => {});
+          ...(storeButton('View My Orders', undefined, ICON.percent) ? { reply_markup: storeButton('View My Orders', undefined, ICON.percent) } : {}) }).catch(() => {});
         return send(res, 200, { order: publicOrder(updated, true) });
       }
     }
