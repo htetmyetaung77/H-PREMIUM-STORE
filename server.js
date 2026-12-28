@@ -380,12 +380,14 @@ async function telegramApi(method, payload) {
 }
 // Freemodel workflow webhook (owner order 2026-12-29): fired server-side,
 // fire-and-forget, after an order is successfully created. Key comes from
-// FREEMODEL_WORKFLOW_KEY env only (owner enters it in Vercel); unset = skip
-// silently. Never blocks/fails the order; logs carry no PII and no secret.
+// FREEMODEL_KEY env (owner entered it in Vercel 2026-12-29 under that name;
+// FREEMODEL_WORKFLOW_KEY kept as fallback). Unset/invalid = skip silently.
+// Never blocks/fails the order; logs carry no PII and no secret.
 const FREEMODEL_WORKFLOW_URL = 'https://hooks.freemodel.in/v1/workflows/w0my7qmpu3pvkysgw1/run';
 async function notifyFreemodelWorkflow(order, buyer = {}, deps = {}) {
-  const key = deps.key !== undefined ? deps.key : process.env.FREEMODEL_WORKFLOW_KEY;
-  if (!key) return { skipped: true };
+  const key = String(deps.key !== undefined ? deps.key
+    : (process.env.FREEMODEL_KEY || process.env.FREEMODEL_WORKFLOW_KEY || '')).trim();
+  if (!key || /\s/.test(key)) return { skipped: true };
   const name = String(buyer.first_name || buyer.username || order.username || order.recipient || '').trim();
   const payload = { name };
   const phone = String(order.phone || '').trim();

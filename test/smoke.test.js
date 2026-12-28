@@ -2,7 +2,7 @@
 process.env.ALLOW_DEV_AUTH = 'true';
 process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
-delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN; delete process.env.FREEMODEL_WORKFLOW_KEY;
+delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN; delete process.env.FREEMODEL_KEY; delete process.env.FREEMODEL_WORKFLOW_KEY;
 const assert = require('assert');
 const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
@@ -35,6 +35,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     const fakeFetch = async () => { calls++; return { ok: true, status: 200 }; };
     const skipped = await notifyFreemodelWorkflow({ username: 'buyer1', phone: '09123456789' }, {}, { fetch: fakeFetch });
     ok(skipped.skipped === true && calls === 0, 'freemodel webhook skipped silently when key unset');
+    const badKey = await notifyFreemodelWorkflow({ username: 'buyer1' }, {}, { key: 'curl -H Bearer YOUR_KEY', fetch: fakeFetch });
+    ok(badKey.skipped === true && calls === 0, 'freemodel webhook skipped when key value is not a bare key');
     let seen = null;
     const capture = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200 }; };
     const sent = await notifyFreemodelWorkflow({ username: 'buyer1', phone: '09123456789' }, { first_name: 'Buyer One' }, { key: 'test-key', fetch: capture });
