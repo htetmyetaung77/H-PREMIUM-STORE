@@ -103,28 +103,43 @@ function pgConnectionString(url) {
 let pool = null;
 const mem = { users: new Map(), orders: [], reviews: [], settings: new Map() };
 async function initDb() {
-  if (!DATABASE_URL) return;
+  if (!DATABASE_URL || pool) return;
   const { Pool } = require('pg');
-  pool = new Pool({ connectionString: pgConnectionString(DATABASE_URL), max: process.env.VERCEL ? 3 : 10, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
-  await pool.query(`CREATE TABLE IF NOT EXISTS store_users(
-    telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT, created_at TIMESTAMPTZ DEFAULT now())`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS store_orders(
-    id TEXT PRIMARY KEY, telegram_id TEXT NOT NULL, username TEXT, plan_id TEXT NOT NULL,
-    plan_label TEXT NOT NULL, price INTEGER NOT NULL, recipient TEXT NOT NULL,
-    payment_method TEXT NOT NULL, screenshot TEXT, status TEXT NOT NULL DEFAULT 'PENDING',
-    admin_note TEXT, created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now())`);
-  await pool.query('ALTER TABLE store_orders ALTER COLUMN telegram_id DROP NOT NULL');
-  await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS phone TEXT');
-  await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS order_code TEXT');
-  await pool.query('ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS source TEXT DEFAULT \'telegram\'');
-  await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS store_orders_code_idx ON store_orders(order_code) WHERE order_code IS NOT NULL');
-  await pool.query(`CREATE TABLE IF NOT EXISTS store_reviews(
-    id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE, plan_id TEXT NOT NULL, plan_label TEXT NOT NULL,
-    telegram_id TEXT, display_name TEXT, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
-    text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING',
-    created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now())`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS store_settings(
-    key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMPTZ DEFAULT now())`);
+  // Bounded waits: a Neon cold start / hang must never stall a request for
+  // ~1 minute (the old defaults had no timeouts at all).
+  pool = new Pool({ connectionString: pgConnectionString(DATABASE_URL), max: process.env.VERCEL ? 3 : 10,
+    ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
+    connectionTimeoutMillis: 5000, query_timeout: 15000, keepAlive: true, idleTimeoutMillis: 30000 });
+  pool.on('error', e => console.warn('pg pool error', e && e.message));
+  // One batched multi-statement query instead of 9 sequential round trips
+  // on every cold start. Same DDL, same order, idempotent as before.
+  try {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS store_users(
+      telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT, created_at TIMESTAMPTZ DEFAULT now());
+    CREATE TABLE IF NOT EXISTS store_orders(
+      id TEXT PRIMARY KEY, telegram_id TEXT NOT NULL, username TEXT, plan_id TEXT NOT NULL,
+      plan_label TEXT NOT NULL, price INTEGER NOT NULL, recipient TEXT NOT NULL,
+      payment_method TEXT NOT NULL, screenshot TEXT, status TEXT NOT NULL DEFAULT 'PENDING',
+      admin_note TEXT, created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now());
+    ALTER TABLE store_orders ALTER COLUMN telegram_id DROP NOT NULL;
+    ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS phone TEXT;
+    ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS order_code TEXT;
+    ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'telegram';
+    CREATE UNIQUE INDEX IF NOT EXISTS store_orders_code_idx ON store_orders(order_code) WHERE order_code IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS store_reviews(
+      id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE, plan_id TEXT NOT NULL, plan_label TEXT NOT NULL,
+      telegram_id TEXT, display_name TEXT, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+      text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING',
+      created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now());
+    CREATE TABLE IF NOT EXISTS store_settings(
+      key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMPTZ DEFAULT now())`);
+  } catch (e) {
+    // Let the next request retry init from scratch instead of serving
+    // against a half-initialised pool.
+    const p = pool; pool = null; if (p) p.end().catch(() => {});
+    throw e;
+  }
 }
 const MAINT_DEFAULT = { enabled: false,
   messageMy: 'ဆိုင်ကို ခဏတာ ပြုပြင်ထိန်းသိမ်းနေပါသည်။ မကြာမီ ပြန်ဖွင့်ပါမည်။',
@@ -139,7 +154,15 @@ const maintenanceEnvForced = () =>
 // come from the stored/default value. The stored value itself is never
 // rewritten by the env, so removing the env restores DB control.
 const withEnvMaintenance = (m) => ({ ...m, enabled: maintenanceEnvForced() || !!m.enabled });
+// Short in-memory cache: /start, /api/config and order creation all read
+// maintenance, and a DB round trip on every cold /start is exactly the
+// delay being fixed. The env override is applied per call (never cached),
+// and setMaintenance refreshes the cache so an admin toggle is instant
+// on the instance that served it; other instances converge within 15s.
+let maintCache = null; // { base, at }
 async function getMaintenance() {
+  if (maintCache && Date.now() - maintCache.at < 15000)
+    return withEnvMaintenance(maintCache.base);
   let base = { ...MAINT_DEFAULT };
   try {
     if (pool) {
@@ -147,7 +170,20 @@ async function getMaintenance() {
       if (q.rows[0] && q.rows[0].value) base = { ...MAINT_DEFAULT, ...JSON.parse(q.rows[0].value) };
     } else if (mem.settings.has('maintenance')) base = { ...MAINT_DEFAULT, ...mem.settings.get('maintenance') };
   } catch (e) {}
+  // Never cache the pre-init default: if the DB is configured but the pool
+  // is not up yet, the next call must re-read the real stored value.
+  if (pool || !DATABASE_URL) maintCache = { base, at: Date.now() };
   return withEnvMaintenance(base);
+}
+// Time-boxed maintenance read for /start and public status: if the DB is
+// still waking up, answer with the default (env override still applies)
+// after 1.5s instead of stalling the reply. Order creation keeps using
+// the unbounded getMaintenance() so the guard stays exact where it matters.
+async function maintenanceWithin(ms = 1500) {
+  return Promise.race([
+    getMaintenance(),
+    new Promise(r => { const t = setTimeout(() => r(withEnvMaintenance({ ...MAINT_DEFAULT })), ms); if (t.unref) t.unref(); }),
+  ]);
 }
 async function setMaintenance(m) {
   const val = { enabled: !!m.enabled,
@@ -157,6 +193,7 @@ async function setMaintenance(m) {
     "INSERT INTO store_settings(key,value) VALUES('maintenance',$1) ON CONFLICT(key) DO UPDATE SET value=$1,updated_at=now()",
     [JSON.stringify(val)]);
   else mem.settings.set('maintenance', val);
+  maintCache = { base: { ...MAINT_DEFAULT, ...val }, at: Date.now() };
   // Save the admin's DB choice as-is, but report the effective state:
   // while MAINTENANCE_MODE forces ON this still returns enabled:true.
   return withEnvMaintenance(val);
@@ -298,12 +335,13 @@ function validateTelegramWidget(data, botToken = BOT_TOKEN) {
 }
 
 // ---------- helpers ----------
-function send(res, code, body, type) {
+function send(res, code, body, type, extraHeaders) {
   const data = type ? body : JSON.stringify(body);
   // frame-ancestors (not X-Frame-Options) so the Mini App still loads
   // inside Telegram clients; mirrored in vercel.json for static files.
   res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org" });
+    'Content-Security-Policy': "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
+    ...(extraHeaders || {}) });
   res.end(data);
 }
 function readBody(req) {
@@ -331,8 +369,12 @@ function validScreenshot(s) {
 async function telegramApi(method, payload) {
   if (!BOT_TOKEN) return null;
   try {
+    // Hard 10s cap per call: previously a hung Telegram fetch could stall
+    // /start replies and cold-start setup indefinitely.
+    const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+      ? AbortSignal.timeout(10000) : undefined;
     const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal });
     return await r.json();
   } catch { return null; }
 }
@@ -490,9 +532,9 @@ async function handler(req, res) {
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
     if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
-      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: false, loginRequired: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: TELEGRAM_LOGIN_DOMAIN, maintenance: await getMaintenance() });
+      noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: false, loginRequired: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: TELEGRAM_LOGIN_DOMAIN, maintenance: await maintenanceWithin() });
     if (p === '/api/maintenance/status' && req.method === 'GET')
-      return send(res, 200, { maintenance: await getMaintenance() });
+      return send(res, 200, { maintenance: await maintenanceWithin() });
     if (p === '/api/auth/telegram' && req.method === 'POST') {
       const { initData } = await readBody(req);
       const user = validateInitData(initData);
@@ -518,7 +560,7 @@ async function handler(req, res) {
       if (WEBHOOK_SECRET && req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET) return send(res, 401, { error: 'bad secret' });
       const update = await readBody(req);
       const fromId = update.message && update.message.from && update.message.from.id;
-      const payload = botReplyFor(update, await getMaintenance(), ADMIN_IDS.has(String(fromId)));
+      const payload = botReplyFor(update, await maintenanceWithin(), ADMIN_IDS.has(String(fromId)));
       if (payload) {
         if (WEBAPP_URL) payload.reply_markup = storeButton('Open Store', 'primary', ICON.cart);
         await sendBotReply(payload);
@@ -556,7 +598,9 @@ async function handler(req, res) {
       const planId = url.searchParams.get('planId') || null;
       if (planId && !PLANS.some(x => x.id === planId)) return send(res, 400, { error: 'invalid plan' });
       const reviews = await listReviews('APPROVED', planId);
-      return send(res, 200, { reviews: reviews.slice(0, 50).map(publicReview), summary: reviewSummary(reviews) });
+      // Public, approved-only data: let the CDN absorb repeat reads.
+      return send(res, 200, { reviews: reviews.slice(0, 50).map(publicReview), summary: reviewSummary(reviews) },
+        undefined, { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' });
     }
     if (p === '/api/web/reviews' && req.method === 'POST') {
       const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'web';
@@ -588,9 +632,11 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-      await notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('Open Admin Inbox', undefined, ICON.check)).catch(() => {});
-      await telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
-        ...(storeButton('View My Orders', undefined, ICON.percent) ? { reply_markup: storeButton('View My Orders', undefined, ICON.percent) } : {}) }).catch(() => {});
+      await Promise.allSettled([
+        notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('Open Admin Inbox', undefined, ICON.check)),
+        telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
+          ...(storeButton('View My Orders', undefined, ICON.percent) ? { reply_markup: storeButton('View My Orders', undefined, ICON.percent) } : {}) }),
+      ]);
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/orders' && req.method === 'GET') {
@@ -607,9 +653,8 @@ async function handler(req, res) {
     }
     if (p === '/api/reviews/mine' && req.method === 'GET') {
       const orders = await listOrders(String(authUser.id));
-      const reviews = [];
-      for (const o of orders) { const r = await getReviewByOrder(o.id); if (r) reviews.push(publicReview(r)); }
-      return send(res, 200, { reviews });
+      const found = await Promise.all(orders.map(o => getReviewByOrder(o.id)));
+      return send(res, 200, { reviews: found.filter(Boolean).map(publicReview) });
     }
     if (p.startsWith('/api/admin')) {
       if (!isAdmin(authUser)) return send(res, 403, { error: 'admin only' });
@@ -686,10 +731,13 @@ async function setupTelegram() {
       whOk = !!(r && r.ok);
       if (!whOk) console.warn(`setWebhook failed (attempt ${attempt}/3)`);
     }
-    await telegramApi('setChatMenuButton', { menu_button: { type: 'web_app', text: '🛒 Store', web_app: { url: WEBAPP_URL } } });
-    await telegramApi('setMyCommands', [{ command: 'start', description: 'Open H-Premium Store' }]);
-    await telegramApi('setMyDescription', { description: BOT_DESCRIPTION });
-    await telegramApi('setMyShortDescription', { short_description: BOT_SHORT_DESCRIPTION });
+    // Independent registrations in parallel, not 4 sequential round trips.
+    await Promise.allSettled([
+      telegramApi('setChatMenuButton', { menu_button: { type: 'web_app', text: '🛒 Store', web_app: { url: WEBAPP_URL } } }),
+      telegramApi('setMyCommands', [{ command: 'start', description: 'Open H-Premium Store' }]),
+      telegramApi('setMyDescription', { description: BOT_DESCRIPTION }),
+      telegramApi('setMyShortDescription', { short_description: BOT_SHORT_DESCRIPTION }),
+    ]);
     console.log('bot webhook + menu configured, webhookOk=' + whOk);
   }
 }
@@ -699,8 +747,9 @@ async function start() {
   const server = http.createServer(handler);
   await new Promise(r => server.listen(PORT, r));
   console.log(`H-Premium Store listening on ${PORT} db=${!!pool}`);
-  await setupTelegram();
+  // Bot registration is background work; never block serving on it.
+  setupTelegram().catch(e => console.warn('setupTelegram failed', e && e.message));
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, pgConnectionString };
+module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, maintenanceWithin, pgConnectionString };

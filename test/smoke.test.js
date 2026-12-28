@@ -242,6 +242,19 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(BOT_DESCRIPTION.includes('MLBB') && BOT_DESCRIPTION.includes('Stars') && BOT_DESCRIPTION.includes('PUBG UC') && BOT_DESCRIPTION.includes('Telegram Premium') && !/\d{4,}/.test(BOT_DESCRIPTION), 'bot description current catalog, no prices');
   ok(BOT_SHORT_DESCRIPTION.includes('MLBB') && BOT_SHORT_DESCRIPTION.length <= 120, 'bot short description current');
   ok(!appjs.includes('Web orders also need a phone number') && !appjs.includes('tracked with your order code and phone number'), 'faq/guide no outdated guest checkout');
+  // Golden Icon premium emoji untouched by the cold-start fix
+  const startReply = botReplyFor(upd('/start'), { enabled: false }, false);
+  ok(startReply.text.includes('emoji-id="5242734542342595995"') && startReply.text.includes('emoji-id="5242390476807479264"') && startReply.text.includes('emoji-id="5242722640988219255"'), 'golden icon premium emoji ids in /start welcome');
+  // cold-start: Vercel entry serves health/home without waiting for init
+  const apiEntry = require('../api/index');
+  const mockRes = () => { const r = { headersSent: false, status: 0, body: '', setHeader() {}, writeHead(c) { r.status = c; r.headersSent = true; }, end(b) { r.body = b ? String(b) : ''; } }; return r; };
+  const t0 = Date.now();
+  const hRes = mockRes();
+  await apiEntry({ url: '/api/health', method: 'GET', headers: {} }, hRes);
+  ok(hRes.status === 200 && JSON.parse(hRes.body).ok === true && Date.now() - t0 < 1500, 'api entry health immediate, no init wait');
+  const homeRes = mockRes();
+  await apiEntry({ url: '/', method: 'GET', headers: {} }, homeRes);
+  ok(homeRes.status === 200 && homeRes.body.includes('H-Premium'), 'api entry home immediate, no init wait');
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
 })().catch(e => { console.error(e); process.exit(1); });
