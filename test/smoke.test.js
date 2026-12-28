@@ -2,9 +2,9 @@
 process.env.ALLOW_DEV_AUTH = 'true';
 process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
-delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN;
+delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN; delete process.env.FREEMODEL_WORKFLOW_KEY;
 const assert = require('assert');
-const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString } = require('../server');
+const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
@@ -29,6 +29,27 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(new Set(PLANS.map(x => x.type)).size === 7, '7 categories incl mlbb + pubg');
   ok(PLANS.filter(x => x.type === 'pubg').length === 12, '12 pubg uc products');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
+  // Freemodel workflow webhook: payload / skip / error paths (fake fetch only)
+  {
+    let calls = 0;
+    const fakeFetch = async () => { calls++; return { ok: true, status: 200 }; };
+    const skipped = await notifyFreemodelWorkflow({ username: 'buyer1', phone: '09123456789' }, {}, { fetch: fakeFetch });
+    ok(skipped.skipped === true && calls === 0, 'freemodel webhook skipped silently when key unset');
+    let seen = null;
+    const capture = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200 }; };
+    const sent = await notifyFreemodelWorkflow({ username: 'buyer1', phone: '09123456789' }, { first_name: 'Buyer One' }, { key: 'test-key', fetch: capture });
+    ok(sent.ok === true && seen.url === FREEMODEL_WORKFLOW_URL && seen.opts.method === 'POST'
+      && seen.opts.headers.Authorization === 'Bearer test-key'
+      && JSON.parse(seen.opts.body).name === 'Buyer One' && JSON.parse(seen.opts.body).phone === '09123456789',
+      'freemodel webhook payload name+phone with bearer key');
+    await notifyFreemodelWorkflow({ username: 'buyer2', phone: null }, {}, { key: 'test-key', fetch: capture });
+    const noPhone = JSON.parse(seen.opts.body);
+    ok(noPhone.name === 'buyer2' && !('phone' in noPhone), 'freemodel webhook omits phone when order has none');
+    const httpFail = await notifyFreemodelWorkflow({ username: 'b' }, {}, { key: 'k', fetch: async () => ({ ok: false, status: 500 }) });
+    ok(httpFail.ok === false && httpFail.status === 500, 'freemodel webhook HTTP error swallowed');
+    const netFail = await notifyFreemodelWorkflow({ username: 'b' }, {}, { key: 'k', fetch: async () => { throw new Error('down'); } });
+    ok(netFail.ok === false, 'freemodel webhook network error swallowed, never throws');
+  }
   const server = await start();
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };

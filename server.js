@@ -378,6 +378,33 @@ async function telegramApi(method, payload) {
     return await r.json();
   } catch { return null; }
 }
+// Freemodel workflow webhook (owner order 2026-12-29): fired server-side,
+// fire-and-forget, after an order is successfully created. Key comes from
+// FREEMODEL_WORKFLOW_KEY env only (owner enters it in Vercel); unset = skip
+// silently. Never blocks/fails the order; logs carry no PII and no secret.
+const FREEMODEL_WORKFLOW_URL = 'https://hooks.freemodel.in/v1/workflows/w0my7qmpu3pvkysgw1/run';
+async function notifyFreemodelWorkflow(order, buyer = {}, deps = {}) {
+  const key = deps.key !== undefined ? deps.key : process.env.FREEMODEL_WORKFLOW_KEY;
+  if (!key) return { skipped: true };
+  const name = String(buyer.first_name || buyer.username || order.username || order.recipient || '').trim();
+  const payload = { name };
+  const phone = String(order.phone || '').trim();
+  if (phone) payload.phone = phone;
+  const fetchImpl = deps.fetch || fetch;
+  try {
+    const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+      ? AbortSignal.timeout(deps.timeoutMs || 5000) : undefined;
+    const r = await fetchImpl(FREEMODEL_WORKFLOW_URL, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload), signal });
+    if (!r.ok) console.warn('freemodel workflow webhook failed: HTTP ' + r.status);
+    return { ok: !!r.ok, status: r.status };
+  } catch (e) {
+    console.warn('freemodel workflow webhook error: ' + (e && e.name ? e.name : 'unknown'));
+    return { ok: false };
+  }
+}
 async function notifyAdmins(text, replyMarkup) {
   for (const id of ADMIN_IDS) {
     const payload = { chat_id: id, text };
@@ -582,6 +609,7 @@ async function handler(req, res) {
         phone, orderCode: makeOrderCode(), source: 'web',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
       notifyAdmins(adminOrderNotification(order, parsed.plan, parsed.payment, `📞 Phone: ${phone}`), storeButton('Open Admin Inbox', undefined, ICON.check)).catch(() => {});
+      notifyFreemodelWorkflow(order, { username: parsed.recipient }).catch(() => {});
       return send(res, 201, { order: publicOrder(order) });
     }
     if (p === '/api/web/orders/lookup' && req.method === 'POST') {
@@ -632,6 +660,7 @@ async function handler(req, res) {
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
         phone: validPhone(b.phone) ? normalizePhone(b.phone) : null, orderCode: makeOrderCode(), source: 'telegram',
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+      notifyFreemodelWorkflow(order, authUser).catch(() => {});
       await Promise.allSettled([
         notifyAdmins(adminOrderNotification(order, plan, payment, `🙋 Buyer: ${authUser.username ? '@' + authUser.username : 'ID ' + authUser.id}`), storeButton('Open Admin Inbox', undefined, ICON.check)),
         telegramApi('sendMessage', { chat_id: authUser.id, text: buyerOrderNotification(order, 'PENDING'),
@@ -752,4 +781,4 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, maintenanceWithin, pgConnectionString };
+module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, maintenanceWithin, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL };
