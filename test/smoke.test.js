@@ -21,13 +21,13 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     'mlbb-dia-1049': 71500, 'mlbb-dia-1135': 77000, 'mlbb-dia-1412': 95200, 'mlbb-dia-1584': 107300, 'mlbb-dia-1756': 118800, 'mlbb-dia-2195': 141900,
     'mlbb-dia-3245': 214500, 'mlbb-dia-3688': 239800, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
     'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400,
-    'pubg-uc-60': 4700, 'pubg-uc-120': 9400, 'pubg-uc-180': 14000, 'pubg-uc-325': 23000, 'pubg-uc-385': 27500, 'pubg-uc-660': 46000, 'pubg-uc-720': 50500, 'pubg-uc-985': 69000, 'pubg-uc-1320': 92000, 'pubg-uc-1800': 115000, 'pubg-uc-3850': 230000, 'pubg-uc-8100': 450000 };
-  ok(PLANS.length === 57 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 57 products exact prices incl mlbb diamonds + pubg uc');
+    'pubg-uc-1800': 115000, 'pubg-uc-3850': 230000, 'pubg-uc-8100': 450000 };
+  ok(PLANS.length === 48 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 48 products exact prices incl mlbb diamonds + pubg uc');
   ok(PLANS.filter(x => x.type === 'mlbb').length === 32, '32 mlbb products weekly/twilight/diamonds/double');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
   ok(!PLANS.some(x => /usdt|paypal|crypto|\bton\b|\bgram\b/i.test(x.id + x.labelEn + x.type)), 'no crypto/usdt/paypal/ton exchange products');
   ok(new Set(PLANS.map(x => x.type)).size === 7, '7 categories incl mlbb + pubg');
-  ok(PLANS.filter(x => x.type === 'pubg').length === 12, '12 pubg uc products');
+  ok(PLANS.filter(x => x.type === 'pubg').length === 3, '3 pubg uc products');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   // Freemodel workflow webhook: payload / skip / error paths (fake fetch only)
   {
@@ -56,7 +56,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 57 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 48 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok(home.headers.get('x-content-type-options') === 'nosniff'
     && home.headers.get('content-security-policy') === "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
@@ -167,9 +167,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(mlbb2.s === 201 && mlbb2.d.order.price === 38400 && mlbb2.d.order.recipient === '87654321 (4321)', 'mlbb telegram order normalized ID (Server)');
   ok(appjs.includes('mlbb') && appjs.includes('MLBB Diamonds') && appjs.includes('mlbb-id') && appjs.includes('MLBB ID + Server ID'), 'mlbb category + ID field UI');
   // PUBG UC order: numeric Player ID recipient, username rejected
-  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-60', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'pubg username recipient 400');
-  const pubg = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-660', recipient: '5123456789', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
-  ok(pubg.s === 201 && pubg.d.order.price === 46000 && pubg.d.order.recipient === '5123456789', 'pubg order with numeric Player ID');
+  ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-1800', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 400, 'pubg username recipient 400');
+  const pubg = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'pubg-uc-1800', recipient: '5123456789', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
+  ok(pubg.s === 201 && pubg.d.order.price === 115000 && pubg.d.order.recipient === '5123456789', 'pubg order with numeric Player ID');
   ok(appjs.includes('pubg') && appjs.includes('PUBG UC') && appjs.includes('pubg-id') && appjs.includes('PUBG Player ID'), 'pubg category + Player ID field UI');
   // VPN redirected to Ayan Tan Data Store: order rejected server-side + UI notice/link
   const vpnOrder = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'express-vpn', recipient: '@webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) });
