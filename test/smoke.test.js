@@ -3,6 +3,7 @@ process.env.ALLOW_DEV_AUTH = 'true';
 process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
 delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN; delete process.env.FREEMODEL_KEY; delete process.env.FREEMODEL_WORKFLOW_KEY;
+process.env.TELEGRAM_WEBHOOK_SECRET = 'test-webhook-secret';
 const assert = require('assert');
 const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
@@ -252,7 +253,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(appjs.includes('renderMaintenance') && appjs.includes('toggleMaintenance') && appjs.includes('maint-panel') && appjs.includes('!me.isAdmin'), 'maintenance screen + admin toggle UI');
   ok((await j('/api/admin/maintenance', { method: 'POST', headers: ah, body: JSON.stringify({ enabled: false }) })).d.maintenance.enabled === false, 'admin turns maintenance OFF');
   ok((await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'fresh1', paymentMethod: 'kbzpay', screenshot: PNG }) })).s === 201, 'regular order works after maintenance OFF');
-  ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok');
+  ok((await j('/telegram/webhook', { method: 'POST', body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 401, 'webhook fail-closed without secret header (QA-36)');
+  ok((await j('/telegram/webhook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'wrong' }, body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 401, 'webhook rejects wrong secret (QA-36)');
+  ok((await j('/telegram/webhook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'test-webhook-secret' }, body: JSON.stringify({ message: { chat: { id: 1 }, text: '/start' } }) })).s === 200, 'webhook ok with correct secret');
+  ok(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'vercel.json'), 'utf8')).functions['api/index.js'].regions.join() === 'sin1', 'vercel function region pinned sin1 (QA-36)');
   // 2026-12-20 proactive audit regressions
   const upd = t => ({ message: { chat: { id: 7 }, from: { id: 7 }, text: t } });
   ok(botReplyFor(upd('/start'), { enabled: false }, false).text.includes('H-Premium Store'), 'bot /start welcome');

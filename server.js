@@ -577,7 +577,8 @@ async function handler(req, res) {
       return send(res, 200, { token: signSession(user), user: { id: user.id, username: user.username, firstName: user.first_name, isAdmin: isAdmin(user) } });
     }
     if (p === '/telegram/webhook' && req.method === 'POST') {
-      if (WEBHOOK_SECRET && req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET) return send(res, 401, { error: 'bad secret' });
+      // QA-36 fail-closed: missing TELEGRAM_WEBHOOK_SECRET must never open the webhook.
+      if (!WEBHOOK_SECRET || req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET) return send(res, 401, { error: 'bad secret' });
       const update = await readBody(req);
       const fromId = update.message && update.message.from && update.message.from.id;
       const payload = botReplyFor(update, await maintenanceWithin(), ADMIN_IDS.has(String(fromId)));
