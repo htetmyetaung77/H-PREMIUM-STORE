@@ -15,7 +15,7 @@ const T = {
   my: {
     searchPh: 'ရှာရန်… (ဥပမာ Telegram Premium, MLBB, Stars)', search: 'ရှာ',
     sub: 'Telegram Premium, MLBB Diamond, PUBG UC နှင့် Telegram Stars များကို မြန်မာငွေပေးချေမှုဖြင့် စိတ်ချစွာ ဝယ်ယူနိုင်ပါပြီ။',
-    premium: 'Telegram Premium', gift: 'Telegram Premium Gift', 'premium-mmk': 'Telegram Premium MMK', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'အခြား Service များ', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
+    premium: 'Telegram Premium', gift: 'Telegram Premium Gift', 'premium-mmk': 'Telegram Premium MMK', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'အခြား Service များ', smm: 'SMM Boost', smmLink: 'Boost လုပ်မည့် Link / Username (ဥပမာ https://t.me/channel/123)', needSmm: 'Link / Username မှန်ကန်စွာ ထည့်ပေးပါ', smmWarn: '⚠️ Fake engagement ကြောင့် account ကန့်သတ်/ပိတ်ခံရနိုင်ပါသည်။ ကိုယ့်တာဝန်ဖြင့် ဝယ်ယူပါ။', smmClosed: 'SMM Boost အော်ဒါ ခဏ ပိတ်ထားပါသည် — မကြာမီ ပြန်ဖွင့်ပါမည်', all: 'အားလုံး', priceNote: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်',
     buy: 'ဝယ်ယူမယ်', addCart: 'Cart ထည့်မယ်', added: 'Cart ထဲ ထည့်ပြီးပြီ 🛒',
     home: 'ပင်မ', shop: 'ဆိုင်ခန်း', cart: 'Cart', orders: 'အော်ဒါများ', admin: 'Admin',
     plans: 'ဈေးနှုန်းများ', plansSub: 'ကိုယ်နဲ့ ကိုက်ညီတဲ့ Plan ကို ရွေးချယ်ပါ', seeAll: 'အားလုံးကြည့်ရန် →',
@@ -48,7 +48,7 @@ const T = {
   en: {
     searchPh: 'Search… (e.g. VIP, MLBB, Stars, VPN)', search: 'Search',
     sub: 'Buy Telegram Premium, MLBB Diamonds, PUBG UC and Telegram Stars safely with Myanmar payments.',
-    premium: 'Telegram Premium', gift: 'Telegram Premium Gift', 'premium-mmk': 'Telegram Premium MMK', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'Other Services', all: 'All', priceNote: 'Prices may change',
+    premium: 'Telegram Premium', gift: 'Telegram Premium Gift', 'premium-mmk': 'Telegram Premium MMK', stars: 'Telegram Stars', 'ai-apps': 'AI & Apps', vpn: 'VPN', mlbb: 'MLBB Diamonds', pubg: 'PUBG UC', 'other-services': 'Other Services', smm: 'SMM Boost', smmLink: 'Link / username to boost (e.g. https://t.me/channel/123)', needSmm: 'Enter a valid link / username', smmWarn: '⚠️ Fake engagement can get accounts restricted or banned. Buy at your own risk.', smmClosed: 'SMM Boost ordering is temporarily closed — opening soon', all: 'All', priceNote: 'Prices may change',
     buy: 'Buy now', addCart: 'Add to cart', added: 'Added to cart 🛒',
     home: 'Home', shop: 'Shop', cart: 'Cart', orders: 'Orders', admin: 'Admin',
     plans: 'Pricing', plansSub: 'Choose the plan that fits you', seeAll: 'See all →',
@@ -81,14 +81,16 @@ const T = {
 };
 const t = k => T[lang][k];
 const BADGES = { 'premium-mmk-3m': 'popular', 'premium-mmk-1y': 'best', 'gift-1y': 'popular', 'mlbb-weekly-pass': 'popular', 'mlbb-dia-706': 'best', 'mlbb-double-500': 'popular' };
-const TYPE_ICON = { 'premium-mmk': '💎', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮', pubg: '🪖' };
+const TYPE_ICON = { 'premium-mmk': '💎', gift: '🎁', stars: '⭐', 'ai-apps': '🤖', vpn: '🫥', mlbb: '🎮', pubg: '🪖', smm: '🚀' };
+const smmOn = () => !!(config && config.smm && config.smm.enabled);
+const smmNotice = () => (config && config.smm && (lang === 'my' ? config.smm.noticeMy : config.smm.noticeEn)) || t('smmClosed');
 const planIcon = p => p.icon || TYPE_ICON[p.type] || '⭐';
 const planNote = p => (lang === 'my' ? p.noteMy : p.noteEn) || '';
-const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : /^\d{5,15}$/.test(String(r || '')) ? '🪖 ' + r : '@' + (r || '');
+const recipientDisplay = r => /^\d+ \(\d+\)$/.test(String(r || '')) ? '🎮 ' + r : /^https?:\/\//.test(String(r || '')) ? '🔗 ' + r : /^\d{5,15}$/.test(String(r || '')) ? '🪖 ' + r : '@' + (r || '');
 const CATS = [
   ['pubg', '🪖', 'pubg'], ['mlbb', '🎮', 'mlbb'],
   ['premium-mmk', '💎', 'premium-mmk'], ['gift', '🎁', 'gift'],
-  ['stars', '⭐', 'stars'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['other-services', '💬', 'other-services'],
+  ['stars', '⭐', 'stars'], ['smm', '🚀', 'smm'], ['ai-apps', '🤖', 'ai-apps'], ['vpn', '🫥', 'vpn'], ['other-services', '💬', 'other-services'],
 ];
 const AYANTAN_URL = 'https://t.me/AyanTanStoreBot';
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
@@ -119,6 +121,7 @@ const cartTotal = () => cart.reduce((s, i) => { const p = planById(i.planId); re
 function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 window.addToCart = (id, goCart) => {
   const _p = planById(id); if (_p && _p.type === 'vpn') { toast(t('vpnNotice')); window.open(AYANTAN_URL, '_blank'); return; }
+  if (_p && _p.type === 'smm' && !smmOn()) { toast(smmNotice()); return; }
   const found = cart.find(i => i.planId === id);
   if (found) found.qty = Math.min(found.qty + 1, 10); else cart.push({ planId: id, qty: 1 });
   saveCart();
@@ -305,10 +308,11 @@ function planCard(p, i) {
     <div class="visual" onclick="openDetail('${p.id}')">${planIcon(p)}<span class="dur">${esc(t(p.type))}</span></div>
     <div class="body">
       <h3 onclick="openDetail('${p.id}')">${planIcon(p)} ${esc(label)}</h3>
-      ${p.type === 'mlbb' ? `<div class="permonth">🎮 Mobile Legends</div>` : p.type === 'pubg' ? `<div class="permonth">🪖 PUBG Mobile</div>` : `<div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>`}
+      ${p.type === 'mlbb' ? `<div class="permonth">🎮 Mobile Legends</div>` : p.type === 'pubg' ? `<div class="permonth">🪖 PUBG Mobile</div>` : p.type === 'smm' ? `<div class="permonth">🚀 SMM Boost</div>` : `<div class="permonth">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</div>`}
       <div class="boostline">${esc(planNote(p))}</div>
       ${p.type === 'vpn' ? `<div class="vpn-notice">${t('vpnNotice')}</div>
-      <a class="btn gold vpn-btn" href="${AYANTAN_URL}" target="_blank" rel="noopener">${t('vpnBtn')} →</a>` : `<div class="price-row">
+      <a class="btn gold vpn-btn" href="${AYANTAN_URL}" target="_blank" rel="noopener">${t('vpnBtn')} →</a>` : p.type === 'smm' && !smmOn() ? `<div class="vpn-notice">🚀 ${esc(smmNotice())}</div>
+      <div class="price-row"><div class="price">${p.price.toLocaleString()} <small>MMK</small></div></div>` : `<div class="price-row">
         <div class="price">${p.price.toLocaleString()} <small>MMK</small></div>
         <button class="cart-circle" onclick="addToCart('${p.id}')" aria-label="add to cart">🛒</button>
       </div>`}
@@ -325,8 +329,6 @@ const CONTACT_SERVICES = [
   { icon: '🪙', my: 'TON (GRAM) အဝယ်', en: 'Buy TON (GRAM)' },
   { icon: '⭐', my: 'Telegram Stars အဝယ်', en: 'Buy Telegram Stars' },
   { icon: '📱', my: 'Telegram Account', en: 'Telegram Account' },
-  { icon: '📱', my: 'TikTok Like / View Service', en: 'TikTok Like / View Service' },
-  { icon: '👥', my: 'Telegram Member Service', en: 'Telegram Member Service' },
 ];
 function contactServiceCard(svc, i) {
   const name = lang === 'my' ? svc.my : svc.en;
@@ -598,9 +600,10 @@ function renderDetail() {
     <p class="muted" style="margin:8px 0 0">${esc(planNote(p))}</p>
     <p class="muted" style="margin:4px 0 0">⚠️ ${t('priceNote')}</p>
     <div class="detail-price"><span class="amount">${p.price.toLocaleString()} MMK</span>
-    ${p.type === 'mlbb' ? '<span class="per">🎮 Mobile Legends</span>' : p.type === 'pubg' ? '<span class="per">🪖 PUBG Mobile</span>' : `<span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span>`}</div>
+    ${p.type === 'mlbb' ? '<span class="per">🎮 Mobile Legends</span>' : p.type === 'pubg' ? '<span class="per">🪖 PUBG Mobile</span>' : p.type === 'smm' ? '<span class="per">🚀 SMM Boost</span>' : `<span class="per">≈ ${per.toLocaleString()} MMK ${t('perMonth')}</span>`}</div>
     <ul class="feat-lines">
-      ${p.type === 'pubg' ? `<li><span class="fic">🪖</span>${t('pubgF1')}</li>
+      ${p.type === 'smm' ? `<li><span class="fic">🔗</span>${t('smmLink')}</li>
+      <li><span class="fic">⚠️</span>${t('smmWarn')}</li>` : p.type === 'pubg' ? `<li><span class="fic">🪖</span>${t('pubgF1')}</li>
       <li><span class="fic">⚠️</span>${t('gameF2')}</li>` : p.type === 'mlbb' ? `<li><span class="fic">🎮</span>${t('gameF1')}</li>
       <li><span class="fic">⚠️</span>${t('gameF2')}</li>` : `<li><span class="fic">🚀</span>${t('f1')}</li>
       <li><span class="fic">📸</span>${t('f4')}</li>`}
@@ -608,12 +611,12 @@ function renderDetail() {
       <li><span class="fic">⚡</span>${t('f3')}</li>
       <li><span class="fic">💳</span>KBZPay · WavePay · AYA Pay</li>
     </ul>
-    <label>${p.type === 'mlbb' || p.type === 'pubg' ? t('pkg') : t('duration')}</label>
+    <label>${p.type === 'mlbb' || p.type === 'pubg' || p.type === 'smm' ? t('pkg') : t('duration')}</label>
     <div class="dur-chips">${siblings.map(x =>
       `<button class="dur-chip ${x.id === p.id ? 'active' : ''}" onclick="openDetail('${x.id}')">
         ${esc(lang === 'my' ? x.labelMy : x.labelEn)}<small>${x.price.toLocaleString()} MMK</small></button>`).join('')}</div>
     ${p.type === 'vpn' ? `<div class="vpn-notice">${t('vpnNotice')}</div>
-    <a class="btn gold vpn-btn" href="${AYANTAN_URL}" target="_blank" rel="noopener">${t('vpnBtn')} →</a>` : `<div class="detail-acts">
+    <a class="btn gold vpn-btn" href="${AYANTAN_URL}" target="_blank" rel="noopener">${t('vpnBtn')} →</a>` : p.type === 'smm' && !smmOn() ? `<div class="vpn-notice">🚀 ${esc(smmNotice())}</div>` : `<div class="detail-acts">
       <button class="btn ghost" onclick="addToCart('${p.id}')">🛒 ${t('addCart')}</button>
       <button class="btn gold" onclick="addToCart('${p.id}',true)">${t('buy')} →</button>
     </div>`}
@@ -656,12 +659,15 @@ function renderCart() {
   </div>
   <div class="panel" style="margin-top:18px">
     <h2 style="margin:0;font-size:21px">🧾 ${t('checkout')}</h2>
-    ${cart.some(i => { const p = planById(i.planId); return p && p.type !== 'mlbb' && p.type !== 'pubg'; }) ? `<label>${t('recipient')}</label>
+    ${cart.some(i => { const p = planById(i.planId); return p && p.type !== 'mlbb' && p.type !== 'pubg' && p.type !== 'smm'; }) ? `<label>${t('recipient')}</label>
     <input id="recipient" placeholder="@username" autocomplete="off" value="${esc(me && me.username ? '@' + me.username : '')}">` : ''}
     ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'mlbb'; }) ? `<label>🎮 ${t('mlbbId')}</label>
     <input id="mlbb-id" placeholder="12345678 (1234)" inputmode="numeric" autocomplete="off">` : ''}
     ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'pubg'; }) ? `<label>🪖 ${t('pubgId')}</label>
     <input id="pubg-id" placeholder="5123456789" inputmode="numeric" autocomplete="off">` : ''}
+    ${cart.some(i => { const p = planById(i.planId); return p && p.type === 'smm'; }) ? `<label>🚀 ${t('smmLink')}</label>
+    <input id="smm-link" placeholder="https://t.me/channel/123" autocomplete="off">
+    <p class="hint">${t('smmWarn')}</p>` : ''}
     <label>${t('phone')} (${lang === 'my' ? 'မထည့်လည်း ရသည်' : 'optional'})</label><input id="phone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">
     <label>${t('payMethod')}</label>
     <div class="payopts">${config.payments.map(x =>
@@ -719,6 +725,9 @@ window.submitOrder = async () => {
   const pubgEl = $('#pubg-id');
   const pubgId = pubgEl ? pubgEl.value.trim() : '';
   if (pubgEl && !/^\d{5,15}$/.test(pubgId)) return toast(t('needPubg'));
+  const smmEl = $('#smm-link');
+  const smmLink = smmEl ? smmEl.value.trim() : '';
+  if (smmEl && !/^(https:\/\/[^\s]{4,290}|@?[A-Za-z0-9_.]{3,64})$/.test(smmLink)) return toast(t('needSmm'));
   const phoneEl = $('#phone');
   const phone = phoneEl ? phoneEl.value.trim() : '';
   if (phone && !/^(\+?95|0)9\d{7,11}$/.test(phone.replace(/[\s-]/g, ''))) return toast(t('needPhone'));
@@ -731,7 +740,7 @@ window.submitOrder = async () => {
   try {
     for (const planId of units) {
       const plan = planById(planId);
-      const body = { planId, recipient: plan && plan.type === 'mlbb' ? mlbbId : plan && plan.type === 'pubg' ? pubgId : recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
+      const body = { planId, recipient: plan && plan.type === 'mlbb' ? mlbbId : plan && plan.type === 'pubg' ? pubgId : plan && plan.type === 'smm' ? smmLink : recipient, paymentMethod: payMethod, screenshot, ...(phone ? { phone } : {}) };
       const d = await api('/api/orders', { method: 'POST', body: JSON.stringify(body) });
       placed.push(d.order);
     }
@@ -789,10 +798,12 @@ function orderCard(o, admin, guest) {
   ${admin ? `<br>${o.source === 'web' ? t('fromWeb') : t('fromTg')}${o.phone ? ' · 📞 ' + esc(o.phone) : ''}` : ''}
   <br>${new Date(o.createdAt).toLocaleString()}</div>
   ${o.adminNote ? `<div class="muted">📝 ${esc(o.adminNote)}</div>` : ''}
+  ${admin && o.providerStatus ? `<div class="muted">🚀 SMM: ${esc(o.providerStatus)}${o.providerOrderId ? ' · #' + esc(o.providerOrderId) : ''}${o.providerError ? '<br>❌ ' + esc(o.providerError) : ''}</div>` : ''}
   ${admin && o.screenshot ? `<img class="shot" src="${o.screenshot}" alt="payment screenshot">` : ''}
   ${admin ? `<div class="actions">
     ${o.status === 'PENDING' ? `<button class="btn ok" onclick="setStatus('${o.id}','APPROVED')">${t('approve')}</button><button class="btn danger" onclick="setStatus('${o.id}','REJECTED')">${t('reject')}</button>` : ''}
     ${o.status === 'APPROVED' ? `<button class="btn ok" onclick="setStatus('${o.id}','DELIVERED')">${t('delivered')}</button><button class="btn danger" onclick="setStatus('${o.id}','REJECTED')">${t('reject')}</button>` : ''}
+    ${o.status === 'APPROVED' && o.providerStatus === 'FAILED' ? `<button class="btn gold" onclick="smmRetry('${o.id}')">🚀 SMM Retry</button>` : ''}
   </div>` : ''}
   ${admin && o.review ? `<div class="review-state">${starsHtml(o.review.rating)} <span class="muted">“${esc(o.review.text)}” · ${esc(o.review.status)}</span></div>` : ''}
   ${!admin ? reviewBlock(o, guest) : ''}</div>`;
@@ -885,6 +896,11 @@ window.setReviewStatus = async (id, status) => {
   try { await api(`/api/admin/reviews/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }); toast('✅ ' + status); homeReviews = null; loadReviews(); render(); }
   catch (e) { toast(e.message); }
 };
+window.smmRetry = async id => {
+  try { const d = await api(`/api/admin/orders/${id}/smm-retry`, { method: 'POST', body: '{}' });
+    toast(d.order.providerStatus === 'PLACED' ? '🚀 SMM order placed #' + d.order.providerOrderId : '❌ ' + (d.order.providerError || 'SMM failed')); render(); }
+  catch (e) { toast(e.message); }
+};
 window.setStatus = async (id, status) => {
   try { await api(`/api/admin/orders/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }); toast('✅ ' + status); render(); }
   catch (e) { toast(e.message); }
@@ -912,7 +928,7 @@ async function render() {
 (async () => {
   try {
     config = await api('/api/config');
-    cart = cart.filter(i => { const p = planById(i.planId); return p && p.type !== 'vpn' && i.qty > 0; }); saveCart();
+    cart = cart.filter(i => { const p = planById(i.planId); return p && p.type !== 'vpn' && !(p.type === 'smm' && !smmOn()) && i.qty > 0; }); saveCart();
     await login(); render(); updateAuthBar(); loadReviews();
   } catch (e) {
     $('#app').innerHTML = `<main class="wrap narrow"><div class="empty"><span class="ic">⭐</span>H-Premium Store<br>${esc(e.message)}</div></main>`;

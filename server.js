@@ -68,6 +68,20 @@ const PLANS = [
   { id: 'pubg-uc-1800', type: 'pubg', icon: '🪖', labelMy: 'PUBG UC 1800', labelEn: 'PUBG 1800 UC', months: 1, price: 115000, noteMy: 'PUBG Mobile · Player ID လိုအပ်ပါသည်', noteEn: 'PUBG Mobile · Player ID required', search: 'pubg uc unknown cash 1800' },
   { id: 'pubg-uc-3850', type: 'pubg', icon: '🪖', labelMy: 'PUBG UC 3850', labelEn: 'PUBG 3850 UC', months: 1, price: 230000, noteMy: 'PUBG Mobile · Player ID လိုအပ်ပါသည်', noteEn: 'PUBG Mobile · Player ID required', search: 'pubg uc unknown cash 3850' },
   { id: 'pubg-uc-8100', type: 'pubg', icon: '🪖', labelMy: 'PUBG UC 8100', labelEn: 'PUBG 8100 UC', months: 1, price: 450000, noteMy: 'PUBG Mobile · Player ID လိုအပ်ပါသည်', noteEn: 'PUBG Mobile · Player ID required', search: 'pubg uc unknown cash 8100' },
+  // SMM reseller (Feeling Boost, 2027-01-01): fixed packs, sell price incl.
+  // ~50-100%+ markup over provider rate/1000 (cost kept server-side only).
+  { id: 'smm-tg-views-10k', type: 'smm', icon: '👀', labelMy: 'Telegram Post Views 10,000', labelEn: 'Telegram Post Views 10,000', months: 1, price: 500, noteMy: 'SMM Boost · Post link လိုအပ်ပါသည်', noteEn: 'SMM Boost · post link required', search: 'smm telegram views boost', smmService: 216, smmQuantity: 10000, smmCostRate: 18 },
+  { id: 'smm-tg-views-50k', type: 'smm', icon: '👀', labelMy: 'Telegram Post Views 50,000', labelEn: 'Telegram Post Views 50,000', months: 1, price: 2000, noteMy: 'SMM Boost · Post link လိုအပ်ပါသည်', noteEn: 'SMM Boost · post link required', search: 'smm telegram views boost', smmService: 216, smmQuantity: 50000, smmCostRate: 18 },
+  { id: 'smm-tg-reactions-1k', type: 'smm', icon: '❤️', labelMy: 'Telegram Reactions 1,000', labelEn: 'Telegram Reactions 1,000', months: 1, price: 500, noteMy: 'SMM Boost · Post link လိုအပ်ပါသည်', noteEn: 'SMM Boost · post link required', search: 'smm telegram reactions boost', smmService: 263, smmQuantity: 1000, smmCostRate: 196 },
+  { id: 'smm-tg-reactions-5k', type: 'smm', icon: '❤️', labelMy: 'Telegram Reactions 5,000', labelEn: 'Telegram Reactions 5,000', months: 1, price: 2000, noteMy: 'SMM Boost · Post link လိုအပ်ပါသည်', noteEn: 'SMM Boost · post link required', search: 'smm telegram reactions boost', smmService: 263, smmQuantity: 5000, smmCostRate: 196 },
+  { id: 'smm-tg-members-1k', type: 'smm', icon: '👥', labelMy: 'Telegram Members 1,000', labelEn: 'Telegram Members 1,000', months: 1, price: 2500, noteMy: 'SMM Boost · Channel/Group link · ရက် ၃၀ refill', noteEn: 'SMM Boost · channel/group link · 30-day refill', search: 'smm telegram members subscribers boost', smmService: 556, smmQuantity: 1000, smmCostRate: 1176 },
+  { id: 'smm-tg-members-5k', type: 'smm', icon: '👥', labelMy: 'Telegram Members 5,000', labelEn: 'Telegram Members 5,000', months: 1, price: 12000, noteMy: 'SMM Boost · Channel/Group link · ရက် ၃၀ refill', noteEn: 'SMM Boost · channel/group link · 30-day refill', search: 'smm telegram members subscribers boost', smmService: 556, smmQuantity: 5000, smmCostRate: 1176 },
+  { id: 'smm-fb-followers-1k', type: 'smm', icon: '📘', labelMy: 'Facebook Followers 1,000', labelEn: 'Facebook Followers 1,000', months: 1, price: 3000, noteMy: 'SMM Boost · Page/Profile link လိုအပ်ပါသည်', noteEn: 'SMM Boost · page/profile link required', search: 'smm facebook followers boost', smmService: 552, smmQuantity: 1000, smmCostRate: 1323 },
+  { id: 'smm-fb-followers-5k', type: 'smm', icon: '📘', labelMy: 'Facebook Followers 5,000', labelEn: 'Facebook Followers 5,000', months: 1, price: 13000, noteMy: 'SMM Boost · Page/Profile link လိုအပ်ပါသည်', noteEn: 'SMM Boost · page/profile link required', search: 'smm facebook followers boost', smmService: 552, smmQuantity: 5000, smmCostRate: 1323 },
+  { id: 'smm-tt-views-10k', type: 'smm', icon: '🎵', labelMy: 'TikTok Views 10,000', labelEn: 'TikTok Views 10,000', months: 1, price: 2000, noteMy: 'SMM Boost · Video link လိုအပ်ပါသည်', noteEn: 'SMM Boost · video link required', search: 'smm tiktok views boost', smmService: 358, smmQuantity: 10000, smmCostRate: 89 },
+  { id: 'smm-tt-views-50k', type: 'smm', icon: '🎵', labelMy: 'TikTok Views 50,000', labelEn: 'TikTok Views 50,000', months: 1, price: 9000, noteMy: 'SMM Boost · Video link လိုအပ်ပါသည်', noteEn: 'SMM Boost · video link required', search: 'smm tiktok views boost', smmService: 358, smmQuantity: 50000, smmCostRate: 89 },
+  { id: 'smm-tt-likes-1k', type: 'smm', icon: '🎵', labelMy: 'TikTok Likes 1,000', labelEn: 'TikTok Likes 1,000', months: 1, price: 4000, noteMy: 'SMM Boost · Video link လိုအပ်ပါသည်', noteEn: 'SMM Boost · video link required', search: 'smm tiktok likes boost', smmService: 553, smmQuantity: 1000, smmCostRate: 1984 },
+  { id: 'smm-tt-likes-5k', type: 'smm', icon: '🎵', labelMy: 'TikTok Likes 5,000', labelEn: 'TikTok Likes 5,000', months: 1, price: 20000, noteMy: 'SMM Boost · Video link လိုအပ်ပါသည်', noteEn: 'SMM Boost · video link required', search: 'smm tiktok likes boost', smmService: 553, smmQuantity: 5000, smmCostRate: 1984 },
 ];
 const PAYMENTS = [
   { id: 'kbzpay', name: 'KBZPay', number: '09420236393', accountName: 'MG Htet MYET Aung' },
@@ -117,6 +131,9 @@ async function initDb() {
     ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS phone TEXT;
     ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS order_code TEXT;
     ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'telegram';
+    ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS provider_order_id TEXT;
+    ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS provider_status TEXT;
+    ALTER TABLE store_orders ADD COLUMN IF NOT EXISTS provider_error TEXT;
     CREATE UNIQUE INDEX IF NOT EXISTS store_orders_code_idx ON store_orders(order_code) WHERE order_code IS NOT NULL;
     CREATE TABLE IF NOT EXISTS store_reviews(
       id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE, plan_id TEXT NOT NULL, plan_label TEXT NOT NULL,
@@ -206,7 +223,8 @@ function rowToOrder(r) {
   return { id: r.id, telegramId: r.telegram_id, username: r.username, planId: r.plan_id, planLabel: r.plan_label,
     price: r.price, recipient: r.recipient, paymentMethod: r.payment_method, screenshot: r.screenshot,
     status: r.status, adminNote: r.admin_note, createdAt: r.created_at, updatedAt: r.updated_at,
-    phone: r.phone || null, orderCode: r.order_code || null, source: r.source || 'telegram' };
+    phone: r.phone || null, orderCode: r.order_code || null, source: r.source || 'telegram',
+    providerOrderId: r.provider_order_id || null, providerStatus: r.provider_status || null, providerError: r.provider_error || null };
 }
 async function listOrders(telegramId) {
   if (pool) {
@@ -225,6 +243,18 @@ async function updateOrderStatus(id, status, note) {
   const o = mem.orders.find(x => x.id === id);
   if (!o) return null;
   o.status = status; o.adminNote = note || null; o.updatedAt = new Date().toISOString();
+  return o;
+}
+async function updateOrderProvider(id, providerOrderId, providerStatus, providerError) {
+  if (pool) {
+    const q = await pool.query('UPDATE store_orders SET provider_order_id=$2,provider_status=$3,provider_error=$4,updated_at=now() WHERE id=$1 RETURNING *',
+      [id, providerOrderId || null, providerStatus || null, providerError || null]);
+    return q.rows[0] ? rowToOrder(q.rows[0]) : null;
+  }
+  const o = mem.orders.find(x => x.id === id);
+  if (!o) return null;
+  o.providerOrderId = providerOrderId || null; o.providerStatus = providerStatus || null; o.providerError = providerError || null;
+  o.updatedAt = new Date().toISOString();
   return o;
 }
 async function getOrderByCode(code) {
@@ -407,7 +437,7 @@ async function notifyAdmins(text, replyMarkup) {
 }
 const yangonTime = d => new Date(d || Date.now()).toLocaleString('en-GB',
   { timeZone: 'Asia/Yangon', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) + ' (Yangon)';
-const recipientLine = (planType, recipient) => planType === 'mlbb' || planType === 'pubg' ? '🎮 ' + recipient : '@' + recipient;
+const recipientLine = (planType, recipient) => planType === 'mlbb' || planType === 'pubg' ? '🎮 ' + recipient : planType === 'smm' ? '🔗 ' + recipient : '@' + recipient;
 // Bot profile text: current catalog, no prices/stats (prices change).
 const BOT_DESCRIPTION = '⭐ H-Premium Store — Telegram Premium (MMK ၃ လ / ၆ လ / ၁ နှစ်, Gift Plan), Telegram Stars, MLBB Diamonds, PUBG UC နှင့် AI & Apps များကို စိတ်ချစွာ ဝယ်ယူပါ။ ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်။ ဆက်သွယ်ရန် @player00h';
 const BOT_SHORT_DESCRIPTION = '⭐ Telegram Premium · Stars · MLBB · PUBG UC';
@@ -495,6 +525,10 @@ function parseOrderInput(b) {
   } else if (plan.type === 'pubg') {
     recipient = String(b.recipient || '').trim();
     if (!/^\d{5,15}$/.test(recipient)) return { error: 'invalid PUBG Player ID (digits only)' };
+  } else if (plan.type === 'smm') {
+    recipient = String(b.recipient || '').trim();
+    if (!/^(https:\/\/[^\s]{4,290}|@?[A-Za-z0-9_.]{3,64})$/.test(recipient))
+      return { error: 'invalid link / username (e.g. https://t.me/channel/123)' };
   } else {
     recipient = String(b.recipient || '').trim().replace(/^@/, '');
     if (!/^[A-Za-z0-9_]{3,64}$/.test(recipient)) return { error: 'invalid recipient username' };
@@ -507,6 +541,9 @@ const publicOrder = (o, withScreenshot) => ({ id: o.id, planId: o.planId, planLa
   username: o.username || null, telegramId: o.telegramId, createdAt: o.createdAt,
   orderCode: o.orderCode || null, source: o.source || 'telegram',
   phone: withScreenshot ? (o.phone || null) : undefined,
+  providerOrderId: withScreenshot ? (o.providerOrderId || null) : undefined,
+  providerStatus: withScreenshot ? (o.providerStatus || null) : undefined,
+  providerError: withScreenshot ? (o.providerError || null) : undefined,
   screenshot: withScreenshot ? o.screenshot : undefined });
 
 const publicReview = r => ({ id: r.id, orderId: r.orderId, planId: r.planId, planLabel: r.planLabel,
@@ -546,12 +583,56 @@ async function submitReview(order, b, displayName, telegramId) {
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/manifest+json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 
+// ---------- SMM reseller (Feeling Boost) ----------
+// Key ONLY from FEELING_BOOST_API_KEY env (owner adds it in Vercel himself;
+// never in chat/code). Missing key = SMM ordering disabled in UI + API.
+const smmEnabled = () => !!String(process.env.FEELING_BOOST_API_KEY || '').trim();
+const SMM_NOTICE_MY = 'SMM Boost အော်ဒါကို ခဏ ပိတ်ထားပါသည် — မကြာမီ ပြန်ဖွင့်ပါမည်။ အသေးစိတ် @player00h';
+const SMM_NOTICE_EN = 'SMM Boost ordering is temporarily closed — opening soon. Contact @player00h';
+const publicPlan = p => { const { smmService, smmCostRate, ...rest } = p; return rest; };
+// Place provider order server-side AFTER owner approves payment.
+// request_id = our order id (idempotency per provider docs). Never throws.
+async function placeSmmOrder(order, deps = {}) {
+  const plan = PLANS.find(x => x.id === order.planId);
+  if (!plan || plan.type !== 'smm') return { skipped: true };
+  if (order.providerOrderId) return { ok: true, providerOrderId: order.providerOrderId, already: true };
+  const key = String(deps.key !== undefined ? deps.key : (process.env.FEELING_BOOST_API_KEY || '')).trim();
+  if (!key) return { ok: false, error: 'FEELING_BOOST_API_KEY not set in Vercel env' };
+  const fetchImpl = deps.fetch || fetch;
+  try {
+    const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
+    const body = new URLSearchParams({ key, action: 'add', service: String(plan.smmService),
+      link: order.recipient, quantity: String(plan.smmQuantity), request_id: order.id });
+    const r = await fetchImpl('https://feelingstore.asia/api/v2', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': 'Mozilla/5.0 (compatible; H-Premium-Store/2.0)' },
+      body: body.toString(), signal, redirect: 'manual' });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok && data && (data.order !== undefined && data.order !== null && data.order !== ''))
+      return { ok: true, providerOrderId: String(data.order) };
+    const msg = (data && (data.error || data.message)) || ('HTTP ' + r.status);
+    return { ok: false, error: String(msg).slice(0, 300) };
+  } catch (e) {
+    return { ok: false, error: 'provider request failed: ' + (e && e.name ? e.name : 'unknown') };
+  }
+}
+async function runSmmPlacement(order) {
+  const result = await placeSmmOrder(order);
+  if (result.skipped) return order;
+  const updated = await updateOrderProvider(order.id,
+    result.ok ? result.providerOrderId : (order.providerOrderId || null),
+    result.ok ? 'PLACED' : 'FAILED', result.ok ? null : result.error);
+  if (!result.ok)
+    await notifyAdmins(`⚠️ SMM provider order FAILED — ${order.orderCode || order.id}\n📦 ${order.planLabel}\n🔗 ${order.recipient}\n❌ ${result.error}\nAdmin inbox မှာ Retry နှိပ်နိုင်ပါသည် (balance/key စစ်ပါ)`).catch(() => {});
+  return updated || order;
+}
+
 async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, service: 'h-premium-store', db: !!pool, telegramConfigured: !!BOT_TOKEN });
-    if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS, payments: PAYMENTS,
+    if (p === '/api/config') return send(res, 200, { storeName: 'H-Premium Store', owner: '@player00h', plans: PLANS.map(publicPlan), payments: PAYMENTS, smm: { enabled: smmEnabled(), noticeMy: SMM_NOTICE_MY, noticeEn: SMM_NOTICE_EN },
       noteMy: 'ဈေးနှုန်းများ အတက်အကျ ရှိနိုင်ပါသည်', noteEn: 'Prices may change', devAuth: ALLOW_DEV_AUTH, webGuest: false, loginRequired: true, alwaysOpen: true, storeStatus: 'ALWAYS_OPEN', telegramLoginBot: 'h_premiumstorebot', telegramLoginDomain: TELEGRAM_LOGIN_DOMAIN, maintenance: await maintenanceWithin() });
     if (p === '/api/maintenance/status' && req.method === 'GET')
       return send(res, 200, { maintenance: await maintenanceWithin() });
@@ -649,6 +730,8 @@ async function handler(req, res) {
       const parsed = parseOrderInput(b);
       if (parsed.error) return send(res, 400, { error: parsed.error });
       const { plan, payment, recipient } = parsed;
+      if (plan.type === 'smm' && !smmEnabled())
+        return send(res, 503, { error: SMM_NOTICE_MY, smmDisabled: true });
       const order = await createOrder({ id: 'ord_' + crypto.randomBytes(6).toString('hex'), telegramId: String(authUser.id),
         username: authUser.username || null, planId: plan.id, planLabel: plan.labelEn, price: plan.price,
         recipient, paymentMethod: payment.id, screenshot: b.screenshot, status: 'PENDING',
@@ -709,6 +792,16 @@ async function handler(req, res) {
         const updated = await updateReviewStatus(review.id, b.status);
         return send(res, 200, { review: publicReview(updated) });
       }
+      const sm = p.match(/^\/api\/admin\/orders\/([\w-]+)\/smm-retry$/);
+      if (sm && req.method === 'POST') {
+        const order = await getOrder(sm[1]);
+        if (!order) return send(res, 404, { error: 'order not found' });
+        const plan = PLANS.find(x => x.id === order.planId);
+        if (!plan || plan.type !== 'smm') return send(res, 400, { error: 'not an SMM order' });
+        if (order.status !== 'APPROVED') return send(res, 400, { error: 'approve payment first' });
+        const updated = await runSmmPlacement(order);
+        return send(res, 200, { order: publicOrder(updated, true) });
+      }
       const m = p.match(/^\/api\/admin\/orders\/([\w-]+)\/status$/);
       if (m && req.method === 'POST') {
         const b = await readBody(req);
@@ -716,7 +809,9 @@ async function handler(req, res) {
         if (!order) return send(res, 404, { error: 'order not found' });
         const allowed = { PENDING: ['APPROVED', 'REJECTED'], APPROVED: ['DELIVERED', 'REJECTED'], REJECTED: [], DELIVERED: [] };
         if (!allowed[order.status].includes(b.status)) return send(res, 400, { error: `cannot move ${order.status} -> ${b.status}` });
-        const updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
+        let updated = await updateOrderStatus(order.id, b.status, String(b.note || '').slice(0, 500));
+        // Owner approved payment -> place SMM provider order server-side.
+        if (b.status === 'APPROVED') updated = await runSmmPlacement(updated);
         if (order.telegramId) await telegramApi('sendMessage', { chat_id: order.telegramId,
           text: buyerOrderNotification(updated, b.status, String(b.note || '').trim()),
           ...(storeButton('View My Orders', undefined, ICON.percent) ? { reply_markup: storeButton('View My Orders', undefined, ICON.percent) } : {}) }).catch(() => {});
@@ -775,4 +870,4 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(e => { console.error(e); process.exit(1); });
-module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, maintenanceWithin, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL };
+module.exports = { start, handler, initDb, setupTelegram, PLANS, PAYMENTS, validateInitData, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, maintenanceEnvForced, getMaintenance, setMaintenance, maintenanceWithin, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL, placeSmmOrder, smmEnabled, publicPlan };

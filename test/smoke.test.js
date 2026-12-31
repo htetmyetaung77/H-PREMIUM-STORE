@@ -2,10 +2,10 @@
 process.env.ALLOW_DEV_AUTH = 'true';
 process.env.ADMIN_TELEGRAM_IDS = '8927464164';
 process.env.PORT = '0';
-delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN; delete process.env.FREEMODEL_KEY; delete process.env.FREEMODEL_WORKFLOW_KEY;
+delete process.env.DATABASE_URL; delete process.env.BOT_TOKEN; delete process.env.FREEMODEL_KEY; delete process.env.FREEMODEL_WORKFLOW_KEY; delete process.env.FEELING_BOOST_API_KEY;
 process.env.TELEGRAM_WEBHOOK_SECRET = 'test-webhook-secret';
 const assert = require('assert');
-const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL } = require('../server');
+const { start, PLANS, PAYMENTS, validateTelegramWidget, adminOrderNotification, buyerOrderNotification, botReplyFor, BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, pgConnectionString, notifyFreemodelWorkflow, FREEMODEL_WORKFLOW_URL, placeSmmOrder, smmEnabled, publicPlan } = require('../server');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 (async () => {
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
@@ -22,12 +22,15 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
     'mlbb-dia-1049': 71500, 'mlbb-dia-1135': 77000, 'mlbb-dia-1412': 95200, 'mlbb-dia-1584': 107300, 'mlbb-dia-1756': 118800, 'mlbb-dia-2195': 141900,
     'mlbb-dia-3245': 214500, 'mlbb-dia-3688': 239800, 'mlbb-dia-5532': 291000, 'mlbb-dia-9288': 485000,
     'mlbb-double-50': 4000, 'mlbb-double-150': 10000, 'mlbb-double-250': 18350, 'mlbb-double-500': 38400,
-    'pubg-uc-1800': 115000, 'pubg-uc-3850': 230000, 'pubg-uc-8100': 450000 };
-  ok(PLANS.length === 48 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 48 products exact prices incl mlbb diamonds + pubg uc');
+    'pubg-uc-1800': 115000, 'pubg-uc-3850': 230000, 'pubg-uc-8100': 450000,
+    'smm-tg-views-10k': 500, 'smm-tg-views-50k': 2000, 'smm-tg-reactions-1k': 500, 'smm-tg-reactions-5k': 2000,
+    'smm-tg-members-1k': 2500, 'smm-tg-members-5k': 12000, 'smm-fb-followers-1k': 3000, 'smm-fb-followers-5k': 13000,
+    'smm-tt-views-10k': 2000, 'smm-tt-views-50k': 9000, 'smm-tt-likes-1k': 4000, 'smm-tt-likes-5k': 20000 };
+  ok(PLANS.length === 60 && PLANS.every(x => EXPECTED[x.id] === x.price), 'catalog 60 products exact prices incl mlbb + pubg + smm');
   ok(PLANS.filter(x => x.type === 'mlbb').length === 32, '32 mlbb products weekly/twilight/diamonds/double');
   ok(!PLANS.some(x => /account|acc\b/i.test(x.id + x.labelEn)), 'no telegram account selling products');
   ok(!PLANS.some(x => /usdt|paypal|crypto|\bton\b|\bgram\b/i.test(x.id + x.labelEn + x.type)), 'no crypto/usdt/paypal/ton exchange products');
-  ok(new Set(PLANS.map(x => x.type)).size === 7, '7 categories incl mlbb + pubg');
+  ok(new Set(PLANS.map(x => x.type)).size === 8, '8 categories incl mlbb + pubg + smm');
   ok(PLANS.filter(x => x.type === 'pubg').length === 3, '3 pubg uc products');
   ok(PAYMENTS[0].number === '09420236393' && PAYMENTS[1].accountName === 'Htet Myat Aung', 'payment accounts exact');
   // Freemodel workflow webhook: payload / skip / error paths (fake fetch only)
@@ -57,7 +60,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = async (p, opts = {}) => { const r = await fetch(base + p, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
   ok((await j('/api/health')).d.ok, 'health');
-  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 48 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
+  const cfg = await j('/api/config'); ok(cfg.d.storeName === 'H-Premium Store' && cfg.d.plans.length === 60 && cfg.d.noteEn === 'Prices may change', 'config H-Premium new catalog');
   const home = await fetch(base + '/'); ok(home.status === 200 && (await home.text()).includes('H-Premium'), 'index');
   ok(home.headers.get('x-content-type-options') === 'nosniff'
     && home.headers.get('content-security-policy') === "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
@@ -115,7 +118,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(css.includes('linear-gradient(180deg,#020b18') && css.includes('#0a3d75') && css.includes('.card,.panel'), 'blue + dark navy gradient bg, white cards');
   ok(appjs.includes('အခြား service များ အတွက် @player00h ကို ဆက်သွယ်ပါ') && appjs.includes('https://t.me/player00h'), 'contact banner other services');
   ok(appjs.includes('အခြား Service များ') && appjs.includes('other-services') && appjs.includes('CONTACT_SERVICES'), 'other services category section');
-  ok(['USDT အဝယ်','PayPal အဝယ်','TON (GRAM) အဝယ်','Telegram Stars အဝယ်','Telegram Account','TikTok Like / View Service','Telegram Member Service'].every(x => appjs.includes(x)), 'contact-only service names listed');
+  ok(['USDT အဝယ်','PayPal အဝယ်','TON (GRAM) အဝယ်','Telegram Stars အဝယ်','Telegram Account'].every(x => appjs.includes(x)), 'contact-only service names listed');
   const contactBlock = appjs.slice(appjs.indexOf('const CONTACT_SERVICES'), appjs.indexOf('function contactServicesSection'));
   ok(appjs.includes('CONTACT ONLY') && appjs.includes('ဆက်သွယ်ရန်') && !/price|addToCart|MMK/.test(contactBlock), 'contact-only cards: contact button, no price/cart');
   ok(css.includes('.contact-card') && css.includes('.contact-btn'), 'contact-only card styles');
@@ -227,7 +230,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(idx.includes('id="authbar"'), 'auth bar mount');
   ok(appjs.includes('Telegram နဲ့ အရင် Login ဝင်ပါ') && appjs.includes("if (!me) { $('#app').innerHTML = renderLoginGate()") && appjs.includes('retryLogin'), 'login gate screen before store, miniapp retry');
   ok(css.includes('.login-gate') && css.includes('.gate-widget'), 'login gate styles');
-  ok(idx.includes('styles.css?v=12') && idx.includes('app.js?v=12'), 'cache bust v12');
+  ok(idx.includes('styles.css?v=13') && idx.includes('app.js?v=13'), 'cache bust v13');
   const crypto2 = require('crypto');
   const fakeToken = '123456:fake-test-token';
   const wuser = { id: 424242, first_name: 'Test', username: 'testuser', auth_date: Math.floor(Date.now() / 1000) };
@@ -282,6 +285,31 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const homeRes = mockRes();
   await apiEntry({ url: '/', method: 'GET', headers: {} }, homeRes);
   ok(homeRes.status === 200 && homeRes.body.includes('H-Premium'), 'api entry home immediate, no init wait');
+  // SMM reseller: disabled without env key, cost hidden, provider placement
+  ok(smmEnabled() === false && cfg.d.smm.enabled === false && cfg.d.smm.noticeMy.includes('SMM'), 'smm disabled + notice when env key missing');
+  ok(cfg.d.plans.filter(x => x.type === 'smm').length === 12 && cfg.d.plans.every(x => !('smmCostRate' in x) && !('smmService' in x)), 'smm 12 packs in config, cost/service hidden');
+  ok(PLANS.filter(x => x.type === 'smm').every(x => x.price >= x.smmCostRate * x.smmQuantity / 1000 * 1.5), 'smm markup at least +50% over cost');
+  ok(publicPlan(PLANS.find(x => x.id === 'smm-tg-views-10k')).smmQuantity === 10000, 'publicPlan keeps quantity, strips internals');
+  const smmBlocked = await j('/api/orders', { method: 'POST', headers: fh, body: JSON.stringify({ planId: 'smm-tg-views-10k', recipient: 'https://t.me/channel/123', paymentMethod: 'kbzpay', screenshot: PNG }) });
+  ok(smmBlocked.s === 503 && smmBlocked.d.smmDisabled === true, 'smm order blocked 503 while key missing');
+  ok(appjs.includes("'smm'") && appjs.includes('smm-link') && appjs.includes('smmNotice') && appjs.includes('Fake engagement'), 'smm category/link field/disabled notice/warning UI');
+  {
+    let seen = null;
+    const fakeOk = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200, json: async () => ({ order: 23501 }) }; };
+    const placed = await placeSmmOrder({ id: 'ord_test1', planId: 'smm-tg-members-1k', recipient: 'https://t.me/mychannel' }, { key: 'test-key', fetch: fakeOk });
+    const form = new URLSearchParams(seen.opts.body);
+    ok(placed.ok && placed.providerOrderId === '23501' && seen.url === 'https://feelingstore.asia/api/v2'
+      && form.get('action') === 'add' && form.get('service') === '556' && form.get('quantity') === '1000'
+      && form.get('link') === 'https://t.me/mychannel' && form.get('request_id') === 'ord_test1',
+      'smm provider order payload service/link/quantity/request_id');
+    const noKey = await placeSmmOrder({ id: 'ord_test2', planId: 'smm-tg-views-10k', recipient: 'https://t.me/c/1' }, { key: '', fetch: fakeOk });
+    ok(noKey.ok === false && noKey.error.includes('FEELING_BOOST_API_KEY'), 'smm placement fails clearly without key');
+    const balFail = await placeSmmOrder({ id: 'ord_test3', planId: 'smm-tt-likes-1k', recipient: 'https://tiktok.com/@x/video/1' },
+      { key: 'k', fetch: async () => ({ ok: true, status: 200, json: async () => ({ error: 'Insufficient balance' }) }) });
+    ok(balFail.ok === false && balFail.error === 'Insufficient balance', 'smm provider error surfaced, never throws');
+    const already = await placeSmmOrder({ id: 'ord_test4', planId: 'smm-tg-views-10k', recipient: 'x', providerOrderId: '999' }, { key: 'k', fetch: async () => { throw new Error('must not call'); } });
+    ok(already.ok && already.already === true, 'smm placement idempotent when provider order exists');
+  }
   server.close();
   console.log(`\nALL ${n} TESTS PASSED`);
 })().catch(e => { console.error(e); process.exit(1); });
