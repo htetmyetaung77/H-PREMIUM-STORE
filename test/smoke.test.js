@@ -11,8 +11,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
   ok(pgConnectionString('postgres://u:p@host/db?sslmode=require') === 'postgres://u:p@host/db', 'pgConnectionString strips sslmode (pg SSL warning)');
   ok(pgConnectionString('postgres://u:p@host/db?sslmode=require&channel_binding=require') === 'postgres://u:p@host/db?channel_binding=require', 'pgConnectionString keeps other params');
-  const EXPECTED = { 'premium-mmk-3m': 72000, 'premium-mmk-6m': 92000, 'premium-mmk-1y': 172000,
-    'gift-3m': 66000, 'gift-6m': 88000, 'gift-1y': 165000,
+  const EXPECTED = { 'premium-mmk-3m': 70000, 'premium-mmk-6m': 95000, 'premium-mmk-1y': 170000,
+    'gift-3m': 64000, 'gift-6m': 91000, 'gift-1y': 163000,
     'stars-50': 4200, 'stars-100': 8400, 'gemini-pro-6m': 20000, 'alight-motion-1y': 5000,
     'express-vpn': 3000, 'jp-outline': 4500, 'sg-outline': 5500,
     'mlbb-weekly-pass': 7500, 'mlbb-twilight-pass': 35000, 'mlbb-dia-11': 1200, 'mlbb-dia-22': 2000,
@@ -71,7 +71,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   const bh = { Authorization: 'Bearer ' + buyer.d.token };
   ok((await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'buyer1', paymentMethod: 'kbzpay', screenshot: 'bad' }) })).s === 400, 'bad screenshot 400');
   const ord = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'gift-3m', recipient: '@buyer1', paymentMethod: 'wavepay', screenshot: PNG }) });
-  ok(ord.s === 201 && ord.d.order.status === 'PENDING' && ord.d.order.price === 66000, 'order created');
+  ok(ord.s === 201 && ord.d.order.status === 'PENDING' && ord.d.order.price === 64000, 'order created');
   const mine = await j('/api/orders', { headers: bh });
   ok(mine.d.orders.length === 1 && !mine.d.orders[0].screenshot, 'my orders no screenshot leak');
   ok((await j('/api/admin/orders', { headers: bh })).s === 403, 'buyer admin 403');
@@ -87,7 +87,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
   ok(cfg.d.webGuest === false && cfg.d.loginRequired === true, 'config login required, guest checkout closed');
   ok((await j('/api/web/orders', { method: 'POST', body: JSON.stringify({ planId: 'premium-mmk-3m', recipient: 'webbuyer', paymentMethod: 'kbzpay', screenshot: PNG, phone: '09123456789' }) })).s === 401, 'guest checkout blocked 401 login required');
   const guest = await j('/api/orders', { method: 'POST', headers: bh, body: JSON.stringify({ planId: 'premium-mmk-6m', recipient: '@webbuyer', paymentMethod: 'ayapay', screenshot: PNG, phone: '+95 9123456789' }) });
-  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 92000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'logged-in web order created with code, no leak');
+  ok(guest.s === 201 && guest.d.order.status === 'PENDING' && guest.d.order.price === 95000 && /^HP-[0-9A-F]{8}$/.test(guest.d.order.orderCode) && !guest.d.order.screenshot && guest.d.order.phone === undefined, 'logged-in web order created with code, no leak');
   const look = await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode.toLowerCase(), phone: '09123456789' }) });
   ok(look.s === 200 && look.d.order.id === guest.d.order.id && !look.d.order.screenshot, 'guest lookup by code+phone');
   ok((await j('/api/web/orders/lookup', { method: 'POST', body: JSON.stringify({ code: guest.d.order.orderCode, phone: '09999999999' }) })).s === 404, 'guest lookup wrong phone 404');
